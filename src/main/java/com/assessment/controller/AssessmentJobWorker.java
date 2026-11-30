@@ -1,5 +1,6 @@
 package com.assessment.controller;
 
+import com.assessment.config.InstitutionAccounts;
 import com.assessment.model.Workspace;
 import com.assessment.service.*;
 import java.io.IOException;
@@ -16,10 +17,12 @@ public class AssessmentJobWorker {
     private static final Logger LOG = LoggerFactory.getLogger(AssessmentJobWorker.class);
     private final WorkspaceService workspaces;
     private final OcrWorker ocr;
+    private final InstitutionAccounts accounts;
 
-    public AssessmentJobWorker(WorkspaceService workspaces, OcrWorker ocr) {
+    public AssessmentJobWorker(WorkspaceService workspaces, OcrWorker ocr, InstitutionAccounts accounts) {
         this.workspaces = workspaces;
         this.ocr = ocr;
+        this.accounts = accounts;
     }
 
     @Scheduled(fixedDelay = 2000, initialDelay = 2000)
@@ -40,8 +43,8 @@ public class AssessmentJobWorker {
         String tenant = workspace.id;
         String id = job.get("id").toString(), scriptId = job.get("scriptId").toString();
         var script = WorkspaceService.script(workspace, scriptId);
-        if (!OcrWorker.MODEL.equals(job.get("modelVersion")) || !requestStillAuthorized(job, script)) {
-            workspaces.change(tenant, workspace.version, w -> stale(AssessmentJobs.find(w, id)));
+        if (!OcrWorker.MODEL.equals(job.get("modelVersion")) || !requestStillAuthorized(tenant, job, script)) {
+            workspaces.change(tenant, workspace.version, w -> stale(w, AssessmentJobs.find(w, id)));
             return;
         }
         int pages = ((Number) job.getOrDefault("pageCount", 0)).intValue();
@@ -57,11 +60,7 @@ public class AssessmentJobWorker {
         int question = ((Number) input.get("question")).intValue();
         var answer = DocumentApi.answer(script, question);
         if (!AssessmentJobs.matches(job, input, answer)) {
-            workspaces.change(tenant, workspace.version, w -> {
-                var current = AssessmentJobs.find(w, id);
-                current.put("status", "STALE");
-                current.put("completedAt", Instant.now().toString());
-            });
+            workspaces.change(tenant, workspace.version, w -> stale(w, AssessmentJobs.find(w, id)));
             return;
         }
         String lease = UUID.randomUUID().toString();
@@ -77,7 +76,7 @@ public class AssessmentJobWorker {
         var extracted = regions.isEmpty() || Boolean.TRUE.equals(job.get("wholeScriptAnswer"))
             ? ScriptTranscription.forAnswer(ScriptTranscription.pages(script), AssessmentApi.answers(script), question)
             : attempt >= 3 ? Map.<String, Object>of("status", "MANUAL_REVIEW", "candidate", "", "message", OcrWorker.MANUAL, "sourceSpans", List.of())
-            : ocr.recognize(script, regions);
+            : ocr.recognize(script, regions, job.get("documentSha256"));
         for (int retry = 0; retry < 5; retry++) {
             var latest = workspaces.readWithoutAudit(tenant);
             try {
@@ -85,13 +84,13 @@ public class AssessmentJobWorker {
                     var current = AssessmentJobs.find(w, id);
                     if (!lease.equals(current.get("lease"))) return;
                     var latestScript = WorkspaceService.script(w, scriptId);
-                    if (!requestStillAuthorized(current, latestScript)) {
-                        stale(current);
+                    if (!requestStillAuthorized(tenant, current, latestScript)) {
+                        stale(w, current);
                         return;
                     }
                     var latestAnswer = DocumentApi.answer(latestScript, question);
                     if (!matches(current, input, latestAnswer)) {
-                        stale(current);
+                        stale(w, current);
                         return;
                     }
                     var extraction = new LinkedHashMap<>(extracted);
@@ -114,7 +113,10 @@ public class AssessmentJobWorker {
                     boolean complete = results.size() == inputs.size();
                     boolean anyReadable = results.stream().anyMatch(row -> "NEEDS_REVIEW".equals(row.get("ocr_state")));
                     current.put("status", complete ? anyReadable ? "NEEDS_REVIEW" : "MANUAL_REVIEW" : "PENDING");
-                    if (complete) current.put("completedAt", Instant.now().toString());
+                    if (complete) {
+                        current.put("completedAt", Instant.now().toString());
+                        w.recordAudit("SYSTEM", "ASSESSMENT_COMPLETED", scriptId, id);
+                    }
                 });
                 return;
             } catch (ResponseStatusException ex) {
@@ -137,7 +139,7 @@ public class AssessmentJobWorker {
             if (page == 1) WorkspaceService.script(w, scriptId).remove("automationPages");
         });
         var result = attempts >= 3 ? Map.<String, Object>of("status", "FAILED", "candidate", "")
-            : ocr.recognize(script, List.of(ScriptTranscription.pageRegion(page)));
+            : ocr.recognize(script, List.of(ScriptTranscription.pageRegion(page)), job.get("documentSha256"));
         for (int retry = 0; retry < 5; retry++) {
             var latest = workspaces.readWithoutAudit(tenant);
             try {
@@ -145,8 +147,8 @@ public class AssessmentJobWorker {
                     var current = AssessmentJobs.find(w, id);
                     if (!lease.equals(current.get("lease"))) return;
                     var target = WorkspaceService.script(w, scriptId);
-                    if (!requestStillAuthorized(current, target)) {
-                        stale(current);
+                    if (!requestStillAuthorized(tenant, current, target)) {
+                        stale(w, current);
                         return;
                     }
                     var extracted = new ArrayList<>(ScriptTranscription.pages(target));
@@ -165,9 +167,10 @@ public class AssessmentJobWorker {
         }
     }
 
-    private static void stale(Map<String, Object> job) {
+    private static void stale(Workspace workspace, Map<String, Object> job) {
         job.put("status", "STALE");
         job.put("completedAt", Instant.now().toString());
+        workspace.recordAudit("SYSTEM", "ASSESSMENT_STALE", job.get("scriptId").toString(), job.get("id").toString());
     }
 
     private static boolean matches(Map<String, Object> job, Map<String, Object> input, Map<String, Object> answer) {
@@ -175,9 +178,8 @@ public class AssessmentJobWorker {
         catch (IOException ex) { return false; }
     }
 
-    private static boolean requestStillAuthorized(Map<String, Object> job, Map<String, Object> script) {
+    private boolean requestStillAuthorized(String tenant, Map<String, Object> job, Map<String, Object> script) {
         return Objects.equals(job.getOrDefault("bindingVersion", AssessmentJobs.rubricReference(script)), AssessmentJobs.rubricReference(script))
-            && !List.of("Approved", "Pending Moderation").contains(script.get("status"))
-            && (!script.containsKey("marker") || Objects.equals(script.get("marker"), job.get("requestedBy")));
+            && AccessScope.canRunMarkerJob(accounts, tenant, script, job.get("requestedBy"));
     }
 }

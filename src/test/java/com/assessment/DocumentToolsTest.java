@@ -1,6 +1,7 @@
 package com.assessment;
 
 import com.assessment.model.Workspace;
+import com.assessment.config.InstitutionAccounts;
 import com.assessment.service.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -43,8 +44,20 @@ class DocumentToolsTest {
     }
     @Test void detachedSignatureDetectsTamperingAndPersistsIdentity() throws Exception {
         Files.writeString(temp.resolve("SCR-test"),"original document");
-        var report=new ReportService(new DocumentService(temp.toString()));
-        var first=bundle(report.signedBundle(workspace()));var second=bundle(report.signedBundle(workspace()));
+        var docs = new DocumentService(temp.toString());
+        var report = new ReportService(docs);
+        var workspace = workspace();
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> report.signedBundle(workspace));
+        var script = workspace.scripts.getFirst();
+        var snapshot = new LinkedHashMap<String, Object>(Map.of("score", 6, "maximum", 7,
+            "approvedBy", "moderator@school.local", "revisionId", "REV-test"));
+        var refs = ReportService.approvalReferences(script, snapshot);
+        var seal = new ArtifactSigner(docs).sign(workspace.id, "MARK_APPROVAL", ArtifactSigner.canonical(refs), refs);
+        snapshot.put("seal", Map.of("manifest", seal.manifest(), "signature", seal.signature()));
+        script.put("approvedSnapshot", snapshot);
+        var legacy = new LinkedHashMap<>(Map.<String, Object>of("id", "SCR-legacy", "exam", "EX-test", "status", "Approved", "score", 4, "maximum", 7));
+        workspace.scripts.add(legacy);
+        var first=bundle(report.signedBundle(workspace));var second=bundle(report.signedBundle(workspace));
         assertArrayEquals(first.get("public-key.pem"),second.get("public-key.pem"));
         String pem=new String(first.get("public-key.pem"),java.nio.charset.StandardCharsets.US_ASCII).replaceAll("-----[A-Z ]+-----", "").replaceAll("\\s", "");
         var key=KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(pem)));
@@ -53,18 +66,48 @@ class DocumentToolsTest {
         verifier.initVerify(key);verifier.update(changed);assertFalse(verifier.verify(first.get("manifest.sig")));
         var manifest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
         assertEquals(ReportService.hex(first.get("approved-marks.pdf")),manifest.get("pdfSha256").asText());
+        assertEquals(1, manifest.path("results").size());
+        try (var pdf = Loader.loadPDF(first.get("approved-marks.pdf"))) {
+            assertFalse(new PDFTextStripper().getText(pdf).contains("SCR-legacy"));
+        }
+        snapshot.put("score", 5);
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> report.signedBundle(workspace));
     }
     @Test @SuppressWarnings("unchecked") void failedOcrNeverReplacesTranscriptionOrScore() throws Exception {
         var documents=new DocumentService(temp.toString());
         ImageIO.write(new BufferedImage(100,100,BufferedImage.TYPE_INT_RGB),"png",temp.resolve("SCR-test").toFile());
         var a=new LinkedHashMap<String,Object>(Map.of("question",1,"ocr","Verified manual text","score",5,"maximum",7));
-        a.put("ocrJob",new LinkedHashMap<>(Map.of("id","job-1","status","PENDING","region",Map.of("page",1,"x",0,"y",0,"width",1,"height",1))));
+        a.put("ocrJob",new LinkedHashMap<>(Map.of("id","job-1","status","RUNNING","requestedBy","marker@school.local",
+            "lease","crashed-worker","attempts",1,"startedAt","2000-01-01T00:00:00Z","region",Map.of("page",1,"x",0,"y",0,"width",1,"height",1))));
         var s=new LinkedHashMap<String,Object>(Map.of("id","SCR-test","mime","image/png","answers",new ArrayList<>(java.util.List.of(a))));
         var w=new Workspace();w.version=1L;w.scripts.add(s);
         var service=mock(WorkspaceService.class);when(service.read()).thenReturn(w);
         when(service.change(anyLong(),any())).thenAnswer(i->{((Consumer<Workspace>)i.getArgument(1)).accept(w);return w;});
-        new OcrWorker(service,documents,temp.resolve("missing-engine").toString()).tick();
+        var worker = new OcrWorker(service, documents, markerAccounts(true), temp.resolve("missing-engine").toString());
+        worker.tick();
+        worker.tick();
         assertEquals("FAILED",((Map<?,?>)a.get("ocrJob")).get("status"));assertEquals("Verified manual text",a.get("ocr"));assertEquals(5,a.get("score"));
+        assertEquals(2, ((Map<?, ?>) a.get("ocrJob")).get("attempts"));
+        assertEquals(1, w.audit.size());
+    }
+
+    @Test @SuppressWarnings("unchecked") void disabledMarkerJobIsStoppedBeforeReadingTheDocument() {
+        var docs = mock(DocumentService.class);
+        var service = mock(WorkspaceService.class);
+        var workspace = new Workspace();
+        workspace.version = 1L;
+        var ocr = new LinkedHashMap<String,Object>(Map.of("id", "job-disabled", "status", "PENDING", "requestedBy", "marker@school.local"));
+        workspace.scripts.add(new LinkedHashMap<>(Map.of("id", "SCR-disabled", "status", "To Review", "marker", "marker@school.local",
+            "answers", java.util.List.of(Map.of("question", 1, "ocrJob", ocr)))));
+        when(service.read()).thenReturn(workspace);
+        when(service.change(anyLong(),any())).thenAnswer(call -> {
+            ((Consumer<Workspace>) call.getArgument(1)).accept(workspace);
+            return workspace;
+        });
+        new OcrWorker(service, docs, markerAccounts(false), "tesseract").tick();
+        assertEquals("STALE", ocr.get("status"));
+        assertEquals("OCR_STALE", workspace.audit.getFirst().get("action"));
+        verifyNoInteractions(docs);
     }
 
     @Test @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="OCR_NATIVE_TEST", matches="true")
@@ -88,7 +131,7 @@ class DocumentToolsTest {
         ImageIO.write(image, "png", temp.resolve("SCR-bengali").toFile());
         var script = Map.<String, Object>of("id", "SCR-bengali", "mime", "image/png");
         var wholePage = Map.<String, Object>of("page", 1, "x", 0, "y", 0, "width", 1, "height", 1);
-        var worker = new OcrWorker(mock(WorkspaceService.class), new DocumentService(temp.toString()), "tesseract");
+        var worker = new OcrWorker(mock(WorkspaceService.class), new DocumentService(temp.toString()), markerAccounts(true), "tesseract");
         var result = worker.recognize(script, java.util.List.of(wholePage));
         var text = java.text.Normalizer.normalize(result.get("candidate").toString(), java.text.Normalizer.Form.NFC);
         assertTrue(text.contains(java.text.Normalizer.normalize(bengali, java.text.Normalizer.Form.NFC)), text);
@@ -103,14 +146,20 @@ class DocumentToolsTest {
         g.setFont(new Font("SansSerif",Font.BOLD,48));g.drawString("HELLO WORLD",40,90);g.dispose();
         ImageIO.write(image,"png",temp.resolve("SCR-native").toFile());
         var a=new LinkedHashMap<String,Object>(Map.of("question",1,"ocr","Human text","score",5));
-        a.put("ocrJob",new LinkedHashMap<>(Map.of("id","native","status","PENDING","region",Map.of("page",1,"x",0,"y",0,"width",1,"height",1))));
+        a.put("ocrJob",new LinkedHashMap<>(Map.of("id","native","status","PENDING","requestedBy","marker@school.local","region",Map.of("page",1,"x",0,"y",0,"width",1,"height",1))));
         var w=new Workspace();w.version=1L;w.scripts.add(new LinkedHashMap<>(Map.of("id","SCR-native","mime","image/png","answers",new ArrayList<>(java.util.List.of(a)))));
         var service=mock(WorkspaceService.class);when(service.read()).thenReturn(w);
         when(service.change(anyLong(),any())).thenAnswer(i->{((Consumer<Workspace>)i.getArgument(1)).accept(w);return w;});
-        new OcrWorker(service,documents,"tesseract").tick();
+        new OcrWorker(service,documents,markerAccounts(true),"tesseract").tick();
         var job=(Map<?,?>)a.get("ocrJob");assertEquals("NEEDS_REVIEW",job.get("status"));assertTrue(job.get("candidate").toString().contains("HELLO"));
         assertEquals("Human text",a.get("ocr"));assertEquals(5,a.get("score"));
     }
+    private static InstitutionAccounts markerAccounts(boolean active) {
+        var accounts = mock(InstitutionAccounts.class);
+        when(accounts.members()).thenReturn(java.util.List.of(new InstitutionAccounts.Member("marker@school.local", "school", "MARKER", active, "")));
+        return accounts;
+    }
+
     private static Workspace workspace(){var w=new Workspace();w.version=3L;
         w.scripts.add(new LinkedHashMap<>(Map.of("id","SCR-test","exam","EX-test","status","Appeal Review","score",2,"maximum",7,
             "approvedSnapshot",Map.of("score",6,"maximum",7))));return w;}

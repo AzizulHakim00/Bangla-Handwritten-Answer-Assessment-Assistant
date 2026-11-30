@@ -477,14 +477,7 @@ public class AssessmentApi {
     }
     private void signApproval(Workspace w, Map<String, Object> script, Map<String, Object> snapshot) {
         try {
-            var markRefs = answers(script).stream().map(answer -> Map.of(
-                "question", answer.get("question"),
-                "rubricVersion", answer.getOrDefault("rubricVersion", "legacy"),
-                "markRevision", answer.getOrDefault("markRevision", "legacy"),
-                "score", answer.get("score"))).toList();
-            var references = Map.of("revisionId", snapshot.get("revisionId"), "scriptId", script.get("id"),
-                "documentSha256", script.getOrDefault("sha256", "legacy"), "score", snapshot.get("score"),
-                "approver", snapshot.get("approvedBy"), "markRevisions", markRefs);
+            var references = ReportService.approvalReferences(script, snapshot);
             var seal = signer.sign(w.id, "MARK_APPROVAL", ArtifactSigner.canonical(references), references);
             snapshot.put("seal", Map.of("manifest", seal.manifest(), "signature", seal.signature(), "keyId", seal.keyId()));
         } catch (Exception ex) {
@@ -578,15 +571,21 @@ public class AssessmentApi {
         if (value instanceof List<?> list) return new ArrayList<>(list.stream().map(AssessmentApi::copy).toList());
         return value;
     }
-    @GetMapping(value="/exports/marks.csv", produces="text/csv;charset=UTF-8") public ResponseEntity<String> export() {
-        StringBuilder csv = new StringBuilder("\ufeffScript ID,Exam ID,Score,Maximum,Status,Candidate Token,Revision,Issuer,Approved At,Source SHA-256\r\n");
-        for (var s : AccessScope.view(service.read()).scripts) {
-            Map<?,?> approved = s.get("approvedSnapshot") instanceof Map<?,?> m ? m : "Approved".equals(s.get("status")) ? s : null;
-            if (approved != null) csv.append(s.get("id")).append(',').append(s.get("exam")).append(',').append(approved.get("score"))
+    @GetMapping(value="/exports/marks.csv", produces="text/csv;charset=UTF-8")
+    public ResponseEntity<String> export(@RequestParam(required=false) String exam) {
+        StringBuilder csv = new StringBuilder("\ufeffScript ID,Exam ID,Score,Maximum,Status,Candidate Token,Revision,Issuer,Approved At,Source SHA-256,Rubric Versions,Mark Revisions,Approval Signature\r\n");
+        for (var s : ReportService.selection(service.readWithoutAudit(), exam).scripts) {
+            Map<?,?> approved = ReportService.approved(s);
+            if (approved == null) continue;
+            var questions = ReportService.questionReferences(approved);
+            csv.append(s.get("id")).append(',').append(s.get("exam")).append(',').append(approved.get("score"))
                 .append(',').append(approved.get("maximum")).append(",Approved,")
                 .append(s.getOrDefault("candidateToken", "")).append(',').append(ReportService.revisionId(approved)).append(',')
                 .append(AccessScope.tenant()).append(',').append(Objects.toString(approved.get("approvedAt"), "")).append(',')
-                .append(s.getOrDefault("sha256", "")).append("\r\n");
+                .append(s.getOrDefault("sha256", "")).append(',')
+                .append(questions.stream().map(q -> q.get("rubricVersion").toString()).distinct().collect(java.util.stream.Collectors.joining(" | "))).append(',')
+                .append(questions.stream().map(q -> q.get("markRevision").toString()).distinct().collect(java.util.stream.Collectors.joining(" | "))).append(',')
+                .append(ReportService.hasSeal(approved) ? "Recorded" : "Unsigned legacy approval").append("\r\n");
         }
         return ResponseEntity.ok().header("Content-Disposition", "attachment; filename=approved-mark-sheet.csv")
             .cacheControl(CacheControl.noStore()).body(csv.toString());
@@ -612,13 +611,14 @@ public class AssessmentApi {
     }
 
     static void audit(Workspace w, String action, String object, String revision) {
-        w.audit.add(Map.of("id", UUID.randomUUID().toString(), "actor", AccessScope.user(), "action", action,
-            "object", object, "revision", revision, "version", w.version + 1, "time", Instant.now().toString()));
+        w.recordAudit(AccessScope.user(), action, object, revision);
     }
 
-    @GetMapping("/audit") public ResponseEntity<List<Map<String, Object>>> auditLog() {
+    @GetMapping("/audit") public ResponseEntity<List<Map<String, Object>>> auditLog(
+        @RequestParam(defaultValue="0") int offset, @RequestParam(required=false) Integer limit) {
         if (!"TEACHER".equals(AccessScope.role())) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.read().audit);
+        if (offset < 0 || limit != null && (limit < 1 || limit > 100)) throw DocumentApi.invalid("Invalid audit page");
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.audit(offset, limit));
     }
 
     private static String detect(byte[] b) {

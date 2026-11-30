@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.11.27-r4.1';
+const release='2026.11.30-r5';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const knownPageCounts=new Map();
@@ -300,7 +300,60 @@ function assignment(id){
   modal.showModal();
 }
 function moderation(){const pending=state.scripts.filter(s=>s.status==='Pending Moderation');return shell(`${heading('Moderation & Approval','Review submitted marks before approving the final result.')}<section class="panel">${pending.length?pending.map(s=>`<article class="moderation-row"><div><h2>${s.id}</h2><p>${examName(s.exam)} · Reviewed score: ${s.score} / ${s.maximum}</p><p>${esc(s.remarks)}</p></div>${link('Inspect Answer','/review?script='+s.id,'eye',true)}${state.role==='MODERATOR'?`<button class="button secondary" data-return="${s.id}">Return for Correction</button><button class="button" data-approve="${s.id}">${icon('shield')} Approve Final Marks</button>`:''}</article>`).join(''):'<div class="empty">'+icon('shield')+'<h2>No marks awaiting approval</h2><p>Submit a reviewed answer to see it here.</p>'+link('Review Answers','/review','rubric')+'</div>'}</section><p class="notice">Approval requires the moderator account. Submitted revisions are preserved and approved marks cannot be edited.</p>`,'Reports')}
-function reports(){return shell(`${heading('Reports & Export','Download the approved marks for your records.',`<div class=export-actions>${btn('CSV','export','download',true)}${btn('PDF','export-pdf','file',true)}${btn('Signed Bundle','export-signed','shield')}</div>`)}<section class="panel"><div class="section-heading"><h2>Approved Mark Sheet</h2>${link('Moderation Queue','/moderation','shield',true)}</div>${table(state.scripts.filter(s=>s.status==='Approved'||s.approvedSnapshot))}<div class=appeals-list>${state.scripts.filter(s=>s.status==='Approved'||s.approvedSnapshot).map(s=>`<article class=moderation-row><div><h3>${esc(s.id)}</h3><p>Approved score: ${s.approvedSnapshot?.score??s.score} / ${s.approvedSnapshot?.maximum??s.maximum}</p>${(s.appeals||[]).map(a=>`<p class=small>Appeal ${esc(a.status)}: ${esc(a.reason)} ${a.decisionReason?'· '+esc(a.decisionReason):''}</p>`).join('')}</div>${s.status==='Approved'&&(teacher()||moderator())?`<button class="button secondary" data-appeal="${s.id}">Open Appeal</button>`:''}${moderator()&&s.activeAppeal?`<button class="button secondary" data-uphold="${s.id}">Uphold Prior Approval</button>`:''}</article>`).join('')}</div><p class="muted">The last approved result remains available while an appeal is under review. Use the signed ZIP to verify its mark sheet with your institution’s trusted key.</p></section>`,'Reports')}
+let reportExam=routeParams.get('exam')||'';
+function reports(){
+  const approved=state.scripts.filter(row=>(!reportExam||row.exam===reportExam)&&(row.status==='Approved'||row.approvedSnapshot));
+  const signed=approved.some(row=>(row.approvedSnapshot||row).seal);
+  const actions=`<div class="export-actions">${teacher()?link('Audit Log','/audit','file',true):''}
+    <button class="button secondary" data-action="export" ${approved.length?'':'disabled'}>CSV</button>
+    <button class="button secondary" data-action="export-pdf" ${approved.length?'':'disabled'}>PDF</button>
+    <button class="button" data-action="export-signed" ${signed?'':'disabled'}>${icon('download')} Signed Bundle</button></div>`;
+  return shell(`${heading('Reports & Export','Download approved marks for the selected exam.',actions)}
+    <section class="panel"><div class="form-grid">
+    <label><span id="report-exam-label">Examination</span><select id="report-exam" aria-labelledby="report-exam-label"><option value="">All examinations</option>
+      ${state.exams.map(exam=>`<option value="${esc(exam.id)}" ${reportExam===exam.id?'selected':''}>${esc(exam.name)}</option>`).join('')}</select></label>
+    </div><div class="section-heading"><h2>Approved Mark Sheet</h2>${moderator()?link('Moderation Queue','/moderation','shield',true):''}</div>
+    ${table(approved)}
+    ${approved.some(row=>!(row.approvedSnapshot||row).seal)?'<p class="small muted">Legacy approvals without a signature are available in CSV and PDF.</p>':''}
+    <div class="appeals-list">${approved.map(s=>`<article class="moderation-row"><div><h3>${esc(s.candidateToken||s.id)}</h3>
+      <p>Approved score: ${s.approvedSnapshot?.score??s.score} / ${s.approvedSnapshot?.maximum??s.maximum}</p>
+      ${(s.appeals||[]).map(a=>`<p class="small">Appeal ${esc(a.status)} · ${esc(a.reason)} ${a.decisionReason?'· '+esc(a.decisionReason):''}</p>`).join('')}</div>
+      ${s.status==='Approved'&&(teacher()||moderator())?`<button class="button secondary" data-appeal="${s.id}">Open Appeal</button>`:''}
+      ${moderator()&&s.activeAppeal?`<button class="button secondary" data-uphold="${s.id}">Uphold Prior Decision</button>`:''}</article>`).join('')}</div></section>`,'Reports');
+}
+async function downloadReport(extension){
+  const suffix=reportExam?'?'+new URLSearchParams({exam:reportExam}):'';
+  const response=await fetch('/api/exports/marks.'+extension+suffix,{cache:'no-store'});
+  if(!response.ok){
+    const error=await response.json().catch(()=>null);
+    throw Error(error?.message||'The report could not be downloaded.');
+  }
+  const url=URL.createObjectURL(await response.blob());
+  const download=document.createElement('a');
+  download.href=url;
+  download.download='approved-mark-sheet.'+extension;
+  download.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const auditBatch=50;
+const auditOffset=Math.max(0, Math.floor(Number(routeParams.get('offset')))||0);
+let auditRows=null;
+let auditError='';
+function auditPage(){
+  const rows=auditRows?.slice(0,auditBatch);
+  return shell(`${heading('Audit Log','Review changes to exams, rubrics, scripts and approvals.',link('Reports','/reports','back',true))}
+    <section class="panel">${auditError?`<p role="alert" class="notice">${esc(auditError)}</p>`:!rows?'<p role="status">Loading audit events…</p>':!rows.length?'<p>No events on this page.</p>':`<div class="table-wrap"><table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Object</th><th>Revision</th><th>Version</th></tr></thead>
+    <tbody>${rows.map(event=>`<tr><td>${esc(event.time)}</td><td>${esc(event.actor)}</td><td>${esc(String(event.action).replaceAll('_',' '))}</td><td>${esc(event.object)}</td><td>${esc(event.revision||'—')}</td><td>${esc(event.version)}</td></tr>`).join('')}</tbody></table></div>`}
+    <div class="form-actions">${auditOffset?link('Previous Events','/audit?offset='+Math.max(0,auditOffset-auditBatch),'back',true):''}
+    ${auditRows?.length>auditBatch?link('Older Events','/audit?offset='+(auditOffset+auditBatch),'arrow',true):''}</div></section>`,'Reports');
+}
+async function loadAudit(){
+  const response=await fetch('/api/audit?'+new URLSearchParams({offset:auditOffset,limit:auditBatch+1}),{cache:'no-store'});
+  if(response.ok)auditRows=await response.json();
+  else auditError='Could not load the audit events.';
+  render();
+}
 function verifyPage(){
   return shell(`${heading('Verify Signed Artifact','Check a signed rubric or approved mark sheet against your institution’s trusted keys.')}
     <section class="panel narrow"><form id="verify-form"><label>Signed ZIP bundle<input name="file" type="file" accept=".zip,application/zip" required></label>
@@ -357,7 +410,7 @@ function render(){
   const path=location.pathname;
   const previousPage=path==='/review'?$('#review-image'):null;
   const previousScroll=previousPage?.parentElement.scrollTop||0;
-  $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
+  $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/audit':auditPage,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
   document.title=(`${path.slice(1)||'Dashboard'} · Answer Assessment Assistant`);
   if(path!=='/review')return;
   const page=$('#review-image');
@@ -617,9 +670,9 @@ document.addEventListener('click',async event=>{
       case 'refresh-job': await refreshJob();break;
       case 'refresh-ocr': await refresh(true);break;
       case 'use-ocr': if($('#ocr-text')){$('#ocr-text').value=answer().ocrJob?.candidate||'';toast('OCR draft copied. Verify it against the original before saving.')}break;
-      case 'export': location.href='/api/exports/marks.csv';break;
-      case 'export-pdf': location.href='/api/exports/marks.pdf';break;
-      case 'export-signed': location.href='/api/exports/marks.zip';break;
+      case 'export': await downloadReport('csv');break;
+      case 'export-pdf': await downloadReport('pdf');break;
+      case 'export-signed': await downloadReport('zip');break;
       case 'logout': {
         const c=await fetch('/api/csrf').then(r=>r.json());
         await fetch('/logout',{method:'POST',headers:{[c.headerName]:c.token}});
@@ -650,6 +703,12 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
   const target=event.target;
   if(location.pathname==='/rubrics'&&target.name==='exam'){rubricExam=target.value;rubricQuestion=1;rememberRubric();render()}
+  if(target.id==='report-exam'){
+    reportExam=target.value;
+    history.replaceState(null,'','/reports'+(reportExam?'?'+new URLSearchParams({exam:reportExam}):''));
+    render();
+    $('#report-exam').focus();
+  }
   if(target.name==='rubricQuestion'){rubricQuestion=Number(target.value);rememberRubric();render()}
   if(target.id==='upload-exam'||target.id==='binding-exam')
     target.form.elements.rubricScope.innerHTML=rubricOptions(target.value,null);
@@ -731,7 +790,7 @@ if(location.pathname==='/login'){
   }
 }else refresh().then(()=>{
   if(location.pathname==='/review')loadLegacyPageCount().catch(error=>toast(error.message));
-  scheduleReviewPoll();if(location.pathname==='/exams'&&location.search.includes('create=1'))createExam()}).catch(err=>{$('#app').innerHTML='<main><h1>Workspace unavailable</h1><p>'+esc(err.message)+'</p><a href="/login">Sign in</a></main>'});
+  scheduleReviewPoll();if(location.pathname==='/audit')return loadAudit();if(location.pathname==='/exams'&&location.search.includes('create=1'))createExam()}).catch(err=>{$('#app').innerHTML='<main><h1>Workspace unavailable</h1><p>'+esc(err.message)+'</p><a href="/login">Sign in</a></main>'});
 
 // File selection and drag/drop share the same validated server upload path.
 document.addEventListener('dragover', e=>{if(e.target.closest('#dropzone'))e.preventDefault()});

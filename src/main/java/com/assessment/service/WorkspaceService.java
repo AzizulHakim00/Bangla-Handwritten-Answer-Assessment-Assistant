@@ -42,6 +42,13 @@ public class WorkspaceService {
         return readWithoutAudit(AccessScope.tenant());
     }
 
+    public List<Map<String, Object>> audit(int offset, Integer limit) {
+        String tenant = AccessScope.tenant();
+        if (repository != null) return repository.audit(tenant, offset, limit);
+        var events = read(tenant).audit;
+        return limit == null ? events : events.reversed().stream().skip(offset).limit(limit).toList();
+    }
+
     public Workspace readWithoutAudit(String tenant) {
         return repository == null ? read(tenant) : readPartitioned(tenant, false);
     }

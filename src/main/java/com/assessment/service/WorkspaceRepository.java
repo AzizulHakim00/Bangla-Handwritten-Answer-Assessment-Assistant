@@ -83,8 +83,24 @@ final class WorkspaceRepository {
         return privacy.unseal(workspace);
     }
 
+    List<Map<String, Object>> audit(String tenant, int offset, Integer limit) {
+        return transactions.execute(status -> {
+            var workspace = mongo.findById(tenant, Workspace.class);
+            if (workspace == null) return List.of();
+            if (!workspace.partitioned)
+                return limit == null ? workspace.audit : workspace.audit.reversed().stream().skip(offset).limit(limit).toList();
+            var query = Query.query(Criteria.where("tenant").is(tenant));
+            if (limit == null) query.with(Sort.by("position"));
+            else query.with(Sort.by(Sort.Direction.DESC, "position")).skip(offset).limit(limit);
+            return find(query, "audit_events");
+        });
+    }
+
     private List<Map<String, Object>> find(String tenant, String collection) {
-        var query = Query.query(Criteria.where("tenant").is(tenant)).with(Sort.by("position"));
+        return find(Query.query(Criteria.where("tenant").is(tenant)).with(Sort.by("position")), collection);
+    }
+
+    private List<Map<String, Object>> find(Query query, String collection) {
         return new ArrayList<>(mongo.find(query, Document.class, collection).stream().map(row ->
             WorkspaceRepository.<Map<String, Object>>normalized(row.get("record", Document.class))).toList());
     }

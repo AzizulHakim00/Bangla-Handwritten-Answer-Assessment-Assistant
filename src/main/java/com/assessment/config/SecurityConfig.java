@@ -72,7 +72,7 @@ public class SecurityConfig {
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/reviews").hasRole("MODERATOR")
             .requestMatchers("/api/exports/**", "/reports").hasAnyRole("TEACHER", "MODERATOR")
             .requestMatchers("/moderation").hasRole("MODERATOR")
-            .requestMatchers("/exams", "/upload", "/rubrics").hasRole("TEACHER")
+            .requestMatchers("/exams", "/upload", "/rubrics", "/audit", "/api/audit").hasRole("TEACHER")
             .anyRequest().authenticated())
             .formLogin(f -> f.loginPage("/login").successHandler(localDemoLogin.successHandler())
                 .authenticationDetailsSource(request -> new PilotMfa.Code(request.getParameter("otp"))).permitAll())

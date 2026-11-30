@@ -66,9 +66,11 @@ public class AssessmentJobs {
                 throw DocumentApi.invalid("Automatic OCR supports up to 100 pages. For longer files, select answer regions.");
             }
             job.put("modelVersion", OcrWorker.MODEL);
+            String documentDigest = documents.originalDigest(script);
             job.put("inputSha256", ReportService.hex(ArtifactSigner.canonical(Map.of(
-                "document", Objects.toString(script.get("sha256"), scriptId), "answers", inputs))));
-            job.put("documentSha256", Objects.toString(script.get("sha256"), "legacy"));
+                "document", documentDigest, "answers", inputs, "model", OcrWorker.MODEL,
+                "rubric", rubricVersion, "pageCount", job.getOrDefault("pageCount", 0)))));
+            job.put("documentSha256", documentDigest);
             job.put("inputs", inputs);
             job.put("inputFormat", 2);
             job.put("outputs", new ArrayList<>());

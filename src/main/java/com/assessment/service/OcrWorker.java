@@ -1,5 +1,6 @@
 package com.assessment.service;
 
+import com.assessment.config.InstitutionAccounts;
 import com.assessment.controller.AssessmentApi;
 import com.assessment.model.Workspace;
 import java.io.IOException;
@@ -19,12 +20,14 @@ public class OcrWorker {
     public static final String MANUAL = "Review the original and transcribe or mark it manually.";
     private final WorkspaceService workspaces;
     private final DocumentService documents;
+    private final InstitutionAccounts accounts;
     private final String command;
 
-    public OcrWorker(WorkspaceService workspaces, DocumentService documents,
+    public OcrWorker(WorkspaceService workspaces, DocumentService documents, InstitutionAccounts accounts,
         @Value("${assessment.ocr-command:tesseract}") String command) {
         this.workspaces = workspaces;
         this.documents = documents;
+        this.accounts = accounts;
         this.command = command;
     }
 
@@ -52,13 +55,14 @@ public class OcrWorker {
                 if (!(answer.get("ocrJob") instanceof Map<?, ?> raw)) continue;
                 var job = (Map<String, Object>) raw;
                 if (!claimable(job)) continue;
-                if (List.of("Approved", "Pending Moderation").contains(Objects.toString(script.get("status"), "")) ||
-                    script.containsKey("marker") && !Objects.equals(script.get("marker"), job.get("requestedBy"))) {
+                if (!AccessScope.canRunMarkerJob(accounts, workspace.id, script, job.get("requestedBy"))) {
                     save.accept(new Change(workspace.version, w -> {
                         var current = matching(w, script.get("id").toString(), ((Number) answer.get("question")).intValue(),
                             job.get("id").toString());
                         current.put("status", "STALE");
                         current.remove("lease");
+                        current.put("completedAt", Instant.now().toString());
+                        w.recordAudit("SYSTEM", "OCR_STALE", script.get("id").toString(), job.get("id").toString());
                     }));
                     return;
                 }
@@ -71,6 +75,8 @@ public class OcrWorker {
                     if (attempts >= 3) {
                         saved.put("status", "FAILED");
                         saved.put("message", MANUAL);
+                        saved.put("completedAt", Instant.now().toString());
+                        w.recordAudit("SYSTEM", "OCR_FAILED", id, jobId);
                     } else {
                         saved.put("status", "RUNNING");
                         saved.put("lease", lease);
@@ -81,16 +87,25 @@ public class OcrWorker {
                 if (attempts >= 3) return;
                 List<Map<String, Object>> regions = job.get("regions") instanceof List<?> list ?
                     (List<Map<String, Object>>) list : List.of((Map<String, Object>) job.get("region"));
-                var result = recognize(script, regions);
+                var result = recognize(script, regions, job.get("documentSha256"));
                 for (int retry = 0; retry < 4; retry++) {
                     try {
                         var latest = read.get();
                         save.accept(new Change(latest.version, w -> {
                             var saved = matching(w, id, q, jobId);
                             if (!lease.equals(saved.get("lease"))) throw new IllegalStateException("Lease changed");
+                            var currentScript = WorkspaceService.script(w, id);
+                            if (!AccessScope.canRunMarkerJob(accounts, w.id, currentScript, saved.get("requestedBy"))) {
+                                saved.put("status", "STALE");
+                                saved.remove("lease");
+                                saved.put("completedAt", Instant.now().toString());
+                                w.recordAudit("SYSTEM", "OCR_STALE", id, jobId);
+                                return;
+                            }
                             saved.putAll(result);
                             saved.put("modelVersion", MODEL);
                             saved.put("completedAt", Instant.now().toString());
+                            w.recordAudit("SYSTEM", "FAILED".equals(result.get("status")) ? "OCR_FAILED" : "OCR_COMPLETED", id, jobId);
                         }));
                         return;
                     } catch (ResponseStatusException ex) {
@@ -118,6 +133,12 @@ public class OcrWorker {
     }
 
     public Map<String, Object> recognize(Map<String, Object> script, List<Map<String, Object>> regions) {
+        return recognize(script, regions, null);
+    }
+
+    public Map<String, Object> recognize(Map<String, Object> script, List<Map<String, Object>> regions, Object expectedDigest) {
+        var original = new LinkedHashMap<>(script);
+        if (expectedDigest instanceof String digest && digest.matches("[0-9a-f]{64}")) original.put("sha256", digest);
         var sourceSpans = new ArrayList<Map<String, Object>>();
         var text = new StringBuilder();
         boolean failed = false;
@@ -125,7 +146,7 @@ public class OcrWorker {
         for (var region : regions) {
             if (System.nanoTime() >= deadline) { failed = true; break; }
             try {
-                String raw = documents.recognize(script, region, command, deadline);
+                String raw = documents.recognize(original, region, command, deadline);
                 if (raw.isBlank()) continue;
                 if (text.length() + raw.length() + 1 > 30_000) { failed = true; break; }
                 if (!text.isEmpty()) text.append('\n');

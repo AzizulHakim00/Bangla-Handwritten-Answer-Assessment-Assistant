@@ -190,11 +190,21 @@ async function main() {
     await submission.getByRole('button', { name: 'Approve Final Marks' }).click();
     await moderator.getByText('Final marks approved.', { exact: true }).waitFor();
     await moderator.getByRole('navigation', { name: 'Main navigation' }).getByText('Reports').click();
+    const examination = moderator.getByLabel('Examination', { exact: true });
+    await examination.press('ArrowDown');
+    await moderator.waitForURL(url => url.searchParams.get('exam') === exam.id);
+    assert.equal(new URL(moderator.url()).searchParams.get('exam'), exam.id);
     const report = await artifact(moderator, 'Signed Bundle');
     await moderator.goto(base + '/verify');
     await moderator.getByLabel('Signed ZIP bundle').setInputFiles(report);
     await moderator.getByRole('button', { name: 'Verify Bundle' }).click();
     await moderator.getByText('Valid signature and current revision.').waitFor();
+
+    await teacher.goto(base + '/reports');
+    await teacher.getByRole('link', { name: 'Audit Log' }).click();
+    await teacher.getByRole('heading', { name: 'Audit Log' }).waitFor();
+    await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('MARKS APPROVED', { exact: true }).waitFor();
+    await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('ASSESSMENT COMPLETED', { exact: true }).waitFor();
 
     const mobile = await signIn(browser, 'marker', true);
     await mobile.goto(base + review);

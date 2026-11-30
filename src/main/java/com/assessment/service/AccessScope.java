@@ -1,5 +1,6 @@
 package com.assessment.service;
 
+import com.assessment.config.InstitutionAccounts;
 import com.assessment.model.Workspace;
 import java.util.List;
 import java.util.Map;
@@ -33,9 +34,21 @@ public final class AccessScope {
     }
 
     private static boolean assigned(Map<String, Object> script, String field) {
+        return assigned(script, field, user(), tenant());
+    }
+
+    private static boolean assigned(Map<String, Object> script, String field, String requester, String tenant) {
         // Records created before assignments were introduced retain the original school workflow.
-        return script.containsKey(field) ? user().equals(script.get(field)) :
-            "school".equals(tenant()) && !script.containsKey("tenant");
+        return script.containsKey(field) ? requester.equals(script.get(field)) :
+            "school".equals(tenant) && !script.containsKey("tenant");
+    }
+
+    public static boolean canRunMarkerJob(InstitutionAccounts accounts, String tenant, Map<String, Object> script, Object requester) {
+        return requester instanceof String email && tenant.equals(script.getOrDefault("tenant", tenant))
+            && !List.of("Approved", "Pending Moderation").contains(java.util.Objects.toString(script.get("status"), ""))
+            && assigned(script, "marker", email, tenant)
+            && accounts.members().stream().anyMatch(account -> account.active() && "MARKER".equals(account.role())
+                && email.equals(account.email()) && tenant.equals(account.tenant()));
     }
 
     public static Workspace view(Workspace source) {

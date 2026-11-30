@@ -100,10 +100,20 @@ public class DocumentApi {
                 if (AssessmentJobs.active(job.get("status"))) return;
                 preserveOcr(answer, job);
             }
+            String rubricVersion = Objects.toString(answer.get("rubricVersion"), "legacy");
+            String documentDigest;
+            String inputDigest;
+            try {
+                documentDigest = documents.originalDigest(script);
+                inputDigest = ReportService.hex(ArtifactSigner.canonical(Map.of("document", documentDigest,
+                    "regions", regions, "rubric", rubricVersion, "model", OcrWorker.MODEL)));
+            } catch (IOException ex) {
+                throw new UncheckedIOException("Could not read OCR source", ex);
+            }
             var job = new LinkedHashMap<String, Object>(Map.of("id", UUID.randomUUID().toString(), "status", "PENDING",
                 "regions", AssessmentApi.copy(regions), "requestedBy", user.getName(), "requestedAt", Instant.now().toString(),
-                "inputSha256", Objects.toString(script.get("sha256"), "legacy"),
-                "rubricVersion", Objects.toString(answer.get("rubricVersion"), "legacy"), "modelVersion", OcrWorker.MODEL));
+                "inputSha256", inputDigest, "documentSha256", documentDigest,
+                "rubricVersion", rubricVersion, "modelVersion", OcrWorker.MODEL));
             answer.put("ocrJob", job);
             AssessmentApi.audit(w, "OCR_REQUESTED", id, job.get("id").toString());
         });
@@ -142,12 +152,12 @@ public class DocumentApi {
         });
     }
 
-    @GetMapping("/exports/marks.pdf") public ResponseEntity<byte[]> pdf() throws Exception {
-        return download(reports.pdf(AccessScope.view(workspaces.read())), "application/pdf", "approved-marks.pdf");
+    @GetMapping("/exports/marks.pdf") public ResponseEntity<byte[]> pdf(@RequestParam(required=false) String exam) throws Exception {
+        return download(reports.pdf(ReportService.selection(workspaces.readWithoutAudit(), exam)), "application/pdf", "approved-marks.pdf");
     }
 
-    @GetMapping("/exports/marks.zip") public ResponseEntity<byte[]> bundle() throws Exception {
-        return download(reports.signedBundle(AccessScope.view(workspaces.read())), "application/zip", "approved-marks-signed.zip");
+    @GetMapping("/exports/marks.zip") public ResponseEntity<byte[]> bundle(@RequestParam(required=false) String exam) throws Exception {
+        return download(reports.signedBundle(ReportService.selection(workspaces.readWithoutAudit(), exam)), "application/zip", "approved-marks-signed.zip");
     }
 
     @GetMapping("/rubrics/{id}/signed")
@@ -183,6 +193,7 @@ public class DocumentApi {
                     var script = WorkspaceService.script(workspace, result.path("scriptId").asText());
                     var approved = ReportService.approved(script);
                     if (approved == null || !result.path("revisionId").asText().equals(ReportService.revisionId(approved))) superseded = true;
+                    else if (!ReportService.hasSeal(approved)) return status("UNAVAILABLE");
                 }
                 return status(superseded ? "SUPERSEDED" : "VALID");
             }

@@ -66,6 +66,11 @@ public class DocumentService {
         return bytes;
     }
 
+    public String originalDigest(Map<String, Object> script) throws IOException {
+        if (script.get("sha256") instanceof String digest) return digest;
+        return ReportService.hex(original(script));
+    }
+
     byte[] seal(byte[] bytes, String context) throws IOException { return encryption.encrypt(bytes, context); }
     byte[] unseal(byte[] bytes, String context) throws IOException { return encryption.decrypt(bytes, context); }
 

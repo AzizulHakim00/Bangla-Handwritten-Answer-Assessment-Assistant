@@ -33,6 +33,7 @@ class AssessmentApiTest {
         script.putAll(Map.of("id","SCR-1","maximum",7,"score",6,"status","To Review","ocr","","remarks","","history",new ArrayList<>()));
         workspace.scripts.add(script);
         when(service.read()).thenReturn(workspace);
+        when(service.readWithoutAudit()).thenReturn(workspace);
         when(service.change(anyLong(), any())).thenAnswer(i -> { ((Consumer<Workspace>)i.getArgument(1)).accept(workspace); return workspace; });
     }
     @Test void anonymousCannotReadScripts() throws Exception {

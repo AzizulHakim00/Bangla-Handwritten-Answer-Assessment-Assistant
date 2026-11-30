@@ -36,7 +36,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.11.27-r4.1**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.11.30-r5**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 
@@ -47,7 +47,7 @@ The updater keeps existing passwords, generates a missing worker token, builds b
 5. Review the OCR draft and its source pages. **Use Matched Suggestions** fills supported criteria in the marker draft. Review every criterion and add a reason if you change a suggested score. Save Question persists partial criterion drafts too. To mark directly from the image, select **Mark manually from the original**, choose the evidence region and record why. An unreadable answer starts with an empty score.
 6. Submit the script. The assigned moderator can inspect the evidence, approve the submission, or return it with a reason.
 7. Open an appeal from **Reports**. The app retains the previous signed approval while reassessment is in progress. A moderator may uphold the previous marks with a reason or independently approve the revised marks.
-8. Export CSV, PDF or a **Signed Bundle**. Under **Verify**, upload a signed rubric or mark-sheet ZIP to check its digest, issuer key and revision status.
+8. In **Reports**, choose an examination and export CSV, PDF or a **Signed Bundle**. Signed bundles require verified approval signatures. CSV and PDF can also show legacy records labeled as unsigned. Under **Verify**, upload a signed ZIP to check its digest, issuer key and revision status. Teachers can open **Audit Log** from Reports.
 
 ## Main API
 
@@ -88,6 +88,8 @@ For the desktop and mobile browser workflow, install Playwright and Chromium, st
 
 Set `OCR_NATIVE_TEST=true` to exercise native OCR. Set `P33_TEST_MONGO_URI` to a **disposable replica-set database** to run the full signed workflow acceptance test. It checks isolated tenant and assignment access, rubric validation, tamper detection, idempotency, manual review without a default zero, score limits, independent approval, stale transitions and the preservation of a 6-mark approval when an appeal changes it to 7.
 
+See the [SRS acceptance record](docs/srs-acceptance.md) for requirement coverage and institutional pilot checks.
+
 ### Bangla OCR evaluation
 
 The local worker transcribes the source using Tesseract’s Bengali script model. It renders PDF pages for OCR at up to 180 DPI within the image size limit. The recognition profile excludes the Assamese letters `ৰ` and `ৱ` for this Bangla workflow. The draft preserves English terms that appear in the source. Markers compare the draft with the original and save a verified transcription separately.
@@ -102,7 +104,11 @@ On a five-page Bangla demo PDF, the worker extracted text from all five pages. P
 
 These results describe this one demo PDF. Handwritten Bangla accuracy and reviewer time require a consented, writer-disjoint evaluation. Run `python scripts/evaluate.py test-cases.jsonl` on approved data. Each case has `writer`, `split`, `reference_transcription`, `ocr_transcription` and `abstained`. Optional fields include `reference_fields`, `ocr_fields`, `reference_evidence`, `linked_evidence`, `review_corrected`, `review_seconds` and `manual_seconds`.
 
-The acceptance run passed 40 Maven tests and completed the Chromium workflow on desktop and mobile with the standalone document worker. A synthetic encrypted backup restored the original checksum, approved revision, role permissions and trust registry in approximately five seconds.
+### Prototype acceptance results
+
+Build **2026.11.30-r5** passed 56 Maven tests with a disposable MongoDB 7.0.28 replica set and native Bengali OCR enabled. Chromium passed the desktop and mobile workflow with the isolated OCR worker. The full-script job produced page-linked OCR for all five Bangla demo pages, with the combined draft held for marker verification.
+
+An AES-GCM-encrypted snapshot of the disposable database and private storage recovered in approximately eight seconds on the Linux test host. The validation checked the original checksum, approved revision, role permissions and a bundle signed before the backup.
 
 A loopback load check for `GET /api/workspace` used 10 distinct concurrent accounts, 10,000 structured records including 1,000 scripts, and 60 timed requests after warm-up. It measured 525 ms median and 782 ms p95. The Linux test environment had 9 logical CPUs and 9.7 GiB memory. The Java process was configured to use 2 processors and ran with MongoDB 7.0.28.
 

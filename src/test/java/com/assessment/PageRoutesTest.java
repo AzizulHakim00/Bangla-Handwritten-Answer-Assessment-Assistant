@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PageRoutesTest {
     @Autowired MockMvc mvc;
     @ParameterizedTest
-    @ValueSource(strings={"/", "/login", "/dashboard", "/exams", "/rubrics", "/scripts", "/upload", "/review", "/moderation", "/reports", "/profile", "/verify"})
+    @ValueSource(strings={"/", "/login", "/dashboard", "/exams", "/rubrics", "/scripts", "/upload", "/review", "/moderation", "/reports", "/audit", "/profile", "/verify"})
     void servesFrontendWithoutDatabase(String path) throws Exception {
         mvc.perform(get(path)).andExpect(status().isOk()).andExpect(view().name("app"))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("/js/app.js")));

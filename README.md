@@ -36,7 +36,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.11.30-r5**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.11.30-r6**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 
@@ -86,6 +86,8 @@ mvn verify
 
 For the desktop and mobile browser workflow, install Playwright and Chromium, start a disposable local stack, export the three passwords and run `node scripts/browser-acceptance.cjs`. Use `P33_BROWSER_URL` to override the local address.
 
+GitHub Actions also runs the browser workflow against a disposable Compose stack started by `scripts/update-local.ps1` in PowerShell. It exercises isolated region OCR, the full three-page PDF flow, appeal decisions and signed exports.
+
 Set `OCR_NATIVE_TEST=true` to exercise native OCR. Set `P33_TEST_MONGO_URI` to a **disposable replica-set database** to run the full signed workflow acceptance test. It checks isolated tenant and assignment access, rubric validation, tamper detection, idempotency, manual review without a default zero, score limits, independent approval, stale transitions and the preservation of a 6-mark approval when an appeal changes it to 7.
 
 See the [SRS acceptance record](docs/srs-acceptance.md) for requirement coverage and institutional pilot checks.
@@ -106,9 +108,9 @@ These results describe this one demo PDF. Handwritten Bangla accuracy and review
 
 ### Prototype acceptance results
 
-Build **2026.11.30-r5** passed 56 Maven tests with a disposable MongoDB 7.0.28 replica set and native Bengali OCR enabled. Chromium passed the desktop and mobile workflow with the isolated OCR worker. The full-script job produced page-linked OCR for all five Bangla demo pages, with the combined draft held for marker verification.
+Build **2026.11.30-r6** passed 57 Maven tests with a disposable MongoDB 7.0.28 replica set and native Bengali OCR enabled. Chromium passed desktop and mobile review, region OCR, a three-page PDF with answers written out of order, and an appeal where the moderator upheld the original signed approval. A fresh upload of the five-page Bangla demo preserved its original SHA-256 and produced five linked Bangla OCR pages held for marker verification.
 
-An AES-GCM-encrypted snapshot of the disposable database and private storage recovered in approximately eight seconds on the Linux test host. The validation checked the original checksum, approved revision, role permissions and a bundle signed before the backup.
+During the r5 verification, an AES-GCM-encrypted snapshot of the disposable database and private storage recovered in approximately eight seconds on the Linux test host. The validation checked the original checksum, approved revision, role permissions and a bundle signed before the backup.
 
 A loopback load check for `GET /api/workspace` used 10 distinct concurrent accounts, 10,000 structured records including 1,000 scripts, and 60 timed requests after warm-up. It measured 525 ms median and 782 ms p95. The Linux test environment had 9 logical CPUs and 9.7 GiB memory. The Java process was configured to use 2 processors and ran with MongoDB 7.0.28.
 

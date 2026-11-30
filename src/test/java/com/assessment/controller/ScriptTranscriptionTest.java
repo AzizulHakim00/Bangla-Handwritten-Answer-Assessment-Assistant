@@ -19,6 +19,21 @@ class ScriptTranscriptionTest {
         assertEquals(ScriptTranscription.pageRegion(2), ((Map<?, ?>) spans.get(1)).get("source"));
     }
 
+    @Test void assignsOutOfOrderHeadingsWithoutMovingNumberedListItems() {
+        var answers = List.of(Map.<String, Object>of("question", 1, "description", "সংজ্ঞা"),
+            Map.<String, Object>of("question", 2, "description", "ধাপ"));
+        var pages = List.of(
+            Map.<String, Object>of("page", 1, "text", "প্রশ্ন ২: প্রক্রিয়া\n১. প্রথম ধাপ"),
+            Map.<String, Object>of("page", 2, "text", "২. পরবর্তী ধাপ"),
+            Map.<String, Object>of("page", 3, "text", "উত্তর ১: খাদ্য তৈরির প্রক্রিয়া"));
+        var first = ScriptTranscription.forAnswer(pages, answers, 1);
+        var second = ScriptTranscription.forAnswer(pages, answers, 2);
+        assertEquals("উত্তর ১: খাদ্য তৈরির প্রক্রিয়া", first.get("candidate"));
+        assertEquals("প্রশ্ন ২: প্রক্রিয়া\n১. প্রথম ধাপ\n২. পরবর্তী ধাপ", second.get("candidate"));
+        assertEquals(ScriptTranscription.pageRegion(3), ((Map<?, ?>) ((List<?>) first.get("sourceSpans")).getFirst()).get("source"));
+        assertEquals(2, ((List<?>) second.get("sourceSpans")).size());
+    }
+
     @Test void preservesLaterPageEvidenceEvenWithAnExistingFirstPageCrop() {
         var crop = Map.<String, Object>of("page", 1, "x", 0, "y", 0, "width", 1, "height", 0.5);
         var answer = new LinkedHashMap<String, Object>(Map.of("question", 1, "ocr", "",

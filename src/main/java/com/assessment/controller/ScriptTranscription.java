@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 final class ScriptTranscription {
     private static final Pattern NUMBERED = Pattern.compile(
-        "(?iu)^\\s*(?:প্রশ্ন\\s*|(?:উত্তর|question|answer)\\s*[:：]?\\s*)?(\\p{Nd}{1,3})\\s*(?:[।৷.)|:ঃ]|নং|নম্বর)(?:\\s*|$)(.*)$");
+        "(?iu)^\\s*(?:(প্রশ্ন|উত্তর|question|answer)\\s*[:：]?\\s*)?(\\p{Nd}{1,3})\\s*(?:[।৷.)|:ঃ]|নং|নম্বর)(?:\\s*|$)(.*)$");
 
     private static final Pattern TITLE = Pattern.compile(
         "^\\s*[\\p{L}\\p{Nd}>]{1,4}\\s*[।৷.)|:ঃ]\\s*(.*)$");
@@ -36,9 +36,10 @@ final class ScriptTranscription {
             }
             int start = draft.length();
             for (String line : text.split("\\R")) {
-                int heading = heading(line, answers);
-                // Explicit continuation headings leave the current answer active across pages.
-                if (answers.size() > 1 && heading > active) active = heading;
+                if (answers.size() > 1) {
+                    int heading = heading(line, answers, active);
+                    if (heading > 0) active = heading;
+                }
                 if (active != question || line.isBlank()) continue;
                 if (draft.length() + line.length() + 1 > 30_000) {
                     incomplete = true;
@@ -57,7 +58,7 @@ final class ScriptTranscription {
             "candidate", draft.toString(), "sourceSpans", segments, "message", message);
     }
 
-    private static int heading(String line, List<Map<String, Object>> answers) {
+    private static int heading(String line, List<Map<String, Object>> answers, int active) {
         if (line.length() > 180) return 0;
         var label = TITLE.matcher(line);
         String key = normalized(label.matches() ? label.group(1) : line);
@@ -74,8 +75,9 @@ final class ScriptTranscription {
         }
         var number = NUMBERED.matcher(line);
         if (number.matches()) {
-            int q = Integer.parseInt(number.group(1));
-            if (q >= 1 && q <= answers.size()) return q;
+            int question = Integer.parseInt(number.group(2));
+            // A plain number inside an answer can be a list item. An explicit heading can switch in either direction.
+            if (question >= 1 && question <= answers.size() && (number.group(1) != null || question > active)) return question;
         }
         return 0;
     }

@@ -32,32 +32,100 @@ async function artifact(page, button) {
   return download.path();
 }
 
+async function saveWorkspace(page, path, fields) {
+  const token = await (await page.request.get(base + '/api/csrf')).json();
+  const workspace = await (await page.request.get(base + '/api/workspace')).json();
+  const response = await page.request.post(base + path, {
+    headers: { [token.headerName]: token.token }, data: { ...fields, version: workspace.version }
+  });
+  assert.ok(response.ok(), await response.text());
+  return response.json();
+}
+
 async function testRubricEligibility(teacher, key) {
-  const token = await (await teacher.request.get(base + '/api/csrf')).json();
-  async function save(path, fields) {
-    const workspace = await (await teacher.request.get(base + '/api/workspace')).json();
-    const response = await teacher.request.post(base + path, {
-      headers: { [token.headerName]: token.token }, data: { ...fields, version: workspace.version }
-    });
-    assert.ok(response.ok(), await response.text());
-    return response.json();
-  }
   const details = { name: 'Mixed maxima ' + key, subject: 'Bangla', reference: 'MIX-' + key,
     date: '2026-11-25', questions: 2, items: [{ description: 'First question', maximum: 10 }, { description: 'Second question', maximum: 10 }] };
-  const exams = await save('/api/exams', details);
+  const exams = await saveWorkspace(teacher, '/api/exams', details);
   const exam = exams.exams.find(item => item.reference === 'MIX-' + key).id;
-  await save('/api/rubrics', { exam, question: 0, criteria: [{ text: 'Default criterion', marks: 10 }] });
+  await saveWorkspace(teacher, '/api/rubrics', { exam, question: 0, criteria: [{ text: 'Default criterion', marks: 10 }] });
   details.items[1].maximum = 5;
-  await save('/api/exams/' + exam, details);
+  await saveWorkspace(teacher, '/api/exams/' + exam, details);
   await teacher.goto(base + '/upload?exam=' + exam);
   const options = teacher.locator('select[name=rubricScope] option');
   await options.filter({ hasText: 'Question 1 only' }).waitFor({ state: 'attached' });
   assert.equal(await options.filter({ hasText: 'Question 2 only' }).count(), 0);
   assert.equal(await options.filter({ hasText: 'Whole exam' }).count(), 0);
-  await save('/api/rubrics', { exam, question: 2, criteria: [{ text: 'Second criterion', marks: 5 }] });
+  await saveWorkspace(teacher, '/api/rubrics', { exam, question: 2, criteria: [{ text: 'Second criterion', marks: 5 }] });
   await teacher.reload();
   await options.filter({ hasText: 'Whole exam' }).waitFor({ state: 'attached' });
   await options.filter({ hasText: 'Question 2 only' }).waitFor({ state: 'attached' });
+}
+
+function answerPdf(pages) {
+  const refs = pages.map((_, index) => (4 + 2 * index) + ' 0 R');
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>',
+    `<< /Type /Pages /Count ${pages.length} /Kids [${refs.join(' ')}] >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+  for (const lines of pages) {
+    const contentRef = objects.length + 2;
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentRef} 0 R >>`);
+    const text = lines.map(line => `(${line.replace(/[\\()]/g, '\\$&')}) Tj`).join('\n0 -54 Td\n');
+    const stream = `BT /F1 25 Tf 54 689 Td\n${text}\nET\n`;
+    objects.push(`<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}endstream`);
+  }
+  let pdf = '%PDF-1.4\n';
+  const offsets = ['0000000000 65535 f '];
+  for (const [index, object] of objects.entries()) {
+    offsets.push(String(Buffer.byteLength(pdf)).padStart(10, '0') + ' 00000 n ');
+    pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  }
+  const xref = Buffer.byteLength(pdf);
+  pdf += `xref\n0 ${offsets.length}\n${offsets.join('\n')}\ntrailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(pdf);
+}
+
+async function testWholeScriptOcr(teacher, marker, key) {
+  const reference = 'OCR-' + key;
+  const candidate = 'PAGES-' + key;
+  const exams = await saveWorkspace(teacher, '/api/exams', {
+    reference, name: 'Whole script ' + key, subject: 'Bangla', date: '2026-11-30', questions: 2,
+    items: [{ description: 'Definition', maximum: 10 }, { description: 'Method', maximum: 10 }]
+  });
+  const exam = exams.exams.find(record => record.reference === reference).id;
+  await saveWorkspace(teacher, '/api/rubrics', { exam, question: 0, criteria: [{ text: 'Explanation', marks: 10 }] });
+  const pdf = answerPdf([
+    ['Question 2: LIGHT ENERGY', '1. WATER IS REQUIRED'],
+    ['CHLOROPHYLL ABSORBS LIGHT'],
+    ['Question 1: FOOD PRODUCTION']
+  ]);
+  await teacher.goto(base + '/upload?exam=' + exam);
+  await teacher.locator('select[name=rubricScope]').selectOption('all');
+  await teacher.locator('#files').setInputFiles({ name: 'three-page-assessment.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await teacher.getByLabel('Candidate code for file 1').fill(candidate);
+  await teacher.getByRole('button', { name: 'Upload Scripts' }).click();
+  await teacher.waitForURL(url => url.pathname === '/scripts' && url.searchParams.get('exam') === exam);
+  const review = await teacher.getByRole('row').filter({ hasText: candidate }).locator('.script-link').getAttribute('href');
+  await marker.goto(base + review);
+  await marker.getByRole('button', { name: 'Auto OCR & Assess' }).click();
+  await marker.getByText('Ready to verify · 100%', { exact: true }).waitFor({ timeout: 90_000 });
+  const workspace = await (await marker.request.get(base + '/api/workspace')).json();
+  const script = workspace.scripts.find(record => record.candidateToken === candidate);
+  assert.deepEqual(script.automationPages.map(page => page.page), [1, 2, 3]);
+  const [first, second] = script.answers.map(answer => answer.ocrJob);
+  assert.match(first.candidate, /FOOD PRODUCTION/i);
+  assert.doesNotMatch(first.candidate, /LIGHT ENERGY/i);
+  assert.match(second.candidate, /CHLOROPHYLL ABSORBS LIGHT/i);
+  assert.doesNotMatch(second.candidate, /FOOD PRODUCTION/i);
+  assert.deepEqual(first.sourceSpans.map(span => span.source.page), [3]);
+  assert.deepEqual(second.sourceSpans.map(span => span.source.page), [1, 2]);
+  await marker.getByRole('tab', { name: 'Script OCR' }).click();
+  await marker.getByText('Page 2 · OCR available', { exact: true }).click();
+  assert.match(await marker.getByLabel('Page 2 OCR text').inputValue(), /CHLOROPHYLL ABSORBS LIGHT/i);
+  await marker.getByRole('button', { name: 'View Page 2' }).click();
+  assert.equal(await marker.locator('#viewer-page').inputValue(), '2');
+  await marker.locator('[data-ocr-page="2"]').getByRole('button', { name: 'Append to Current Answer' }).click();
+  assert.match(await marker.getByLabel('Verified transcription').inputValue(), /CHLOROPHYLL ABSORBS LIGHT/i);
+  console.log('Three-page PDF routed out-of-order answers to their own drafts and opened page-linked OCR in review.');
 }
 
 async function main() {
@@ -137,13 +205,11 @@ async function main() {
     await marker.waitForFunction(() => document.querySelector('#modal')?.dataset.loadedPage === '1');
     await marker.getByRole('button', { name: 'Save Region' }).click();
     await marker.getByRole('button', { name: 'Region 1 · Page 1' }).waitFor();
+    await marker.getByRole('button', { name: 'Run Region OCR' }).click();
+    await marker.getByLabel('Unverified OCR draft').waitFor({ timeout: 45_000 });
+    assert.match(await marker.getByLabel('Unverified OCR draft').inputValue(), /POWERED BY LIGHT/i);
     await marker.getByRole('button', { name: 'Auto OCR & Assess' }).click();
-    await marker.getByRole('button', { name: 'Refresh Job' }).waitFor();
-    for (let attempt = 0; attempt < 12; attempt++) {
-      await marker.getByRole('button', { name: 'Refresh Job' }).click();
-      if (await marker.getByLabel('Unverified OCR draft').isVisible()) break;
-      await new Promise(resolve => setTimeout(resolve, 700));
-    }
+    await marker.getByText('Ready to verify · 100%', { exact: true }).waitFor({ timeout: 45_000 });
     const draft = await marker.getByLabel('Unverified OCR draft').inputValue();
     assert.match(draft, /POWERED BY LIGHT/i);
     const text = 'সালোকসংশ্লেষণ হলো খাদ্য তৈরির প্রক্রিয়া।';
@@ -201,10 +267,29 @@ async function main() {
     await moderator.getByText('Valid signature and current revision.').waitFor();
 
     await teacher.goto(base + '/reports');
+    await teacher.getByRole('button', { name: 'Open Appeal', exact: true }).click();
+    await teacher.getByLabel('Reason').fill('Recheck the award against the original page.');
+    await teacher.getByRole('button', { name: 'Confirm', exact: true }).click();
+    await teacher.getByText(/Appeal Open.*Recheck the award/).waitFor();
+    await moderator.goto(base + '/reports');
+    await moderator.getByRole('button', { name: 'Uphold Prior Decision', exact: true }).click();
+    await moderator.getByLabel('Reason').fill('The original evidence supports the prior award.');
+    const [decision] = await Promise.all([
+      moderator.waitForResponse(response => /\/appeals(?:\/resolve)?$/.test(response.url()) && response.request().method() === 'POST'),
+      moderator.getByRole('button', { name: 'Confirm', exact: true }).click()
+    ]);
+    assert.ok(decision.ok(), 'Appeal decision failed: ' + new URL(decision.url()).pathname + ' (' + decision.status() + ')');
+    await moderator.getByText(/Appeal Resolved.*prior award/).waitFor();
+    await moderator.goto(base + '/verify');
+    await moderator.getByLabel('Signed ZIP bundle').setInputFiles(report);
+    await moderator.getByRole('button', { name: 'Verify Bundle' }).click();
+    await moderator.getByText('Valid signature and current revision.').waitFor();
+
     await teacher.getByRole('link', { name: 'Audit Log' }).click();
     await teacher.getByRole('heading', { name: 'Audit Log' }).waitFor();
     await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('MARKS APPROVED', { exact: true }).waitFor();
     await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('ASSESSMENT COMPLETED', { exact: true }).waitFor();
+    await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('APPEAL UPHELD', { exact: true }).waitFor();
 
     const mobile = await signIn(browser, 'marker', true);
     await mobile.goto(base + review);
@@ -220,6 +305,7 @@ async function main() {
     assert.ok(await mobile.locator('.review-main').evaluate(el =>
       el.querySelector('.transcription').getBoundingClientRect().bottom <= el.querySelector('.decision').getBoundingClientRect().top));
     await testRubricEligibility(teacher, key);
+    await testWholeScriptOcr(teacher, marker, key);
     console.log('Passed Chromium desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
   } finally {
     await browser.close();

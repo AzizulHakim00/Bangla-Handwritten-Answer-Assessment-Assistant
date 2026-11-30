@@ -110,7 +110,7 @@ These results describe this one demo PDF. Handwritten Bangla accuracy and review
 
 Build **2026.11.30-r6** passed 57 Maven tests with a disposable MongoDB 7.0.28 replica set and native Bengali OCR enabled. Chromium passed desktop and mobile review, region OCR, a three-page PDF with answers written out of order, and an appeal where the moderator upheld the original signed approval. A fresh upload of the five-page Bangla demo preserved its original SHA-256 and produced five linked Bangla OCR pages held for marker verification.
 
-During the r5 verification, an AES-GCM-encrypted snapshot of the disposable database and private storage recovered in approximately eight seconds on the Linux test host. The validation checked the original checksum, approved revision, role permissions and a bundle signed before the backup.
+An AES-GCM-encrypted snapshot of the disposable r6 database and private storage recovered in approximately eight seconds on the Linux test host. The validation checked the original checksum, approved revision, upheld appeal, role permissions and a bundle signed before the backup.
 
 A loopback load check for `GET /api/workspace` used 10 distinct concurrent accounts, 10,000 structured records including 1,000 scripts, and 60 timed requests after warm-up. It measured 525 ms median and 782 ms p95. The Linux test environment had 9 logical CPUs and 9.7 GiB memory. The Java process was configured to use 2 processors and ran with MongoDB 7.0.28.
 

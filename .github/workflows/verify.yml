@@ -41,7 +41,7 @@ jobs:
           P33_TEST_MONGO_URI: "mongodb://localhost:27133/assessment_ci?replicaSet=p33"
 
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       COMPOSE_PROJECT_NAME: assessment-browser-ci
       TEACHER_PASSWORD: ci-teacher-test-password

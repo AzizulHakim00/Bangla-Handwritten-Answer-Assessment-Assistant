@@ -39,7 +39,7 @@ This record maps the supplied Product 33 SRS to the application and its verifica
 | TC11 | An original with altered ciphertext is denied. The AES-GCM test covers tenant binding and key rotation. |
 | TC12 | Instruction-like text in a transcription produces no unsupported score. |
 | TC13 | Unsigned legacy approvals stay out of signed exports and past bundles containing a current unsigned approval are marked unavailable. An altered approval or an examination without eligible records cannot produce a signed ZIP. |
-| TC14 | The r5 synthetic encrypted backup drill restored an original checksum, approved revision, role permissions and signing trust in eight seconds. See [recovery instructions](../README.md#backup-and-recovery). |
+| TC14 | The r6 synthetic encrypted backup drill restored an original checksum, approved revision, upheld appeal, role permissions and signing trust in eight seconds. See [recovery instructions](../README.md#backup-and-recovery). |
 | TC15 | Chromium exercises desktop and mobile review layouts, and the report filter is keyboard operable. See [prototype performance results](../README.md#prototype-acceptance-results) for the measured workload. |
 
 ## Institutional pilot acceptance

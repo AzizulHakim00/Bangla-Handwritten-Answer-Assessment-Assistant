@@ -1,6 +1,8 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      target: ${ASSESSMENT_DOCKER_TARGET:-release}
     ports:
       - "127.0.0.1:${ASSESSMENT_HTTP_PORT:-8085}:8080"
     environment:
@@ -30,7 +32,9 @@ services:
     security_opt: [no-new-privileges:true]
 
   worker:
-    build: .
+    build:
+      context: .
+      target: ${ASSESSMENT_DOCKER_TARGET:-release}
     environment:
       ASSESSMENT_WORKER_ONLY: "true"
       ASSESSMENT_WORKER_TOKEN: ${ASSESSMENT_WORKER_TOKEN:?Set ASSESSMENT_WORKER_TOKEN in .env}

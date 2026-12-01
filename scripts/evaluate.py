@@ -1,6 +1,7 @@
 """Summarize OCR and rubric evidence quality for consented, writer-disjoint JSONL data."""
 import argparse
 import json
+import math
 import statistics
 import unicodedata
 from collections import Counter
@@ -38,7 +39,7 @@ def evaluate(rows):
         counts["edits"] += edit_distance(reference, observed)
         counts["characters"] += len(reference)
         fields = row.get("reference_fields", {})
-        extracted = row.get("ocr_fields", {})
+        extracted = {key: value for key, value in row.get("ocr_fields", {}).items() if value.strip()}
         correct_fields = sum(
             key in extracted and normalized(value) == normalized(extracted[key]) for key, value in fields.items()
         )
@@ -67,21 +68,74 @@ def evaluate(rows):
     }
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("jsonl", type=Path)
-    args = parser.parse_args()
-    rows = [json.loads(line) for line in args.jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+def held_out(path):
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     splits = {}
     for row in rows:
         writer, split = row["writer"], row["split"]
+        if not isinstance(writer, str) or not writer or writer != writer.strip():
+            raise ValueError(f"{path.name}: each case needs a pseudonymous writer ID")
         if split not in {"train", "validation", "test"} or splits.setdefault(writer, split) != split:
-            parser.error("Use exactly one train, validation or test split per writer")
+            raise ValueError(f"{path.name}: use exactly one train, validation or test split per writer")
     test = [row for row in rows if row["split"] == "test"]
     if not test:
-        parser.error("A held-out test split is required")
-    print(json.dumps(evaluate(test), ensure_ascii=False, indent=2))
+        raise ValueError(f"{path.name}: a held-out test split is required")
+    return test
+
+
+def paired_cases(candidate, baseline):
+    def references(rows):
+        cases = {}
+        for row in rows:
+            case_id = row.get("case_id")
+            if not isinstance(case_id, str) or not case_id or case_id != case_id.strip() or case_id in cases:
+                raise ValueError("Paired evaluation requires a unique, nonempty case_id in each held-out file")
+            cases[case_id] = (row["writer"], normalized(row["reference_transcription"]),
+                              row.get("reference_fields", {}), set(row.get("reference_evidence", [])))
+        return cases
+
+    if references(candidate) != references(baseline):
+        raise ValueError("Candidate and baseline must contain the same held-out cases, writers, and reference labels")
+
+
+def check_targets(metrics, targets):
+    if not isinstance(targets, dict) or not targets:
+        raise ValueError("Supply a nonempty JSON object of approved metric targets")
+    checks = []
+    for metric, bounds in targets.items():
+        if metric not in metrics or not isinstance(bounds, dict) or set(bounds) not in ({"min"}, {"max"}):
+            raise ValueError(f"Invalid acceptance target for {metric}")
+        direction, limit = next(iter(bounds.items()))
+        if type(limit) not in (int, float) or not math.isfinite(limit):
+            raise ValueError(f"Target for {metric} must be a finite number")
+        actual = metrics[metric]
+        passed = actual is not None and (actual >= limit if direction == "min" else actual <= limit)
+        checks.append({"metric": metric, "actual": actual, direction: limit, "passed": passed})
+    return {"passed": all(check["passed"] for check in checks), "checks": checks}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("jsonl", type=Path, help="candidate OCR and rubric results")
+    parser.add_argument("--baseline", type=Path, help="baseline results for the same labeled held-out cases")
+    parser.add_argument("--targets", type=Path, help="institution-approved acceptance thresholds in JSON")
+    args = parser.parse_args()
+    try:
+        test = held_out(args.jsonl)
+        metrics = evaluate(test)
+        report = {"candidate": metrics} if args.baseline or args.targets else metrics
+        if args.baseline:
+            baseline = held_out(args.baseline)
+            paired_cases(test, baseline)
+            report["baseline"] = evaluate(baseline)
+        if args.targets:
+            targets = json.loads(args.targets.read_text(encoding="utf-8"))
+            report["acceptance"] = check_targets(metrics, targets)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        parser.error(str(error))
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return int(args.targets is not None and not report["acceptance"]["passed"])
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

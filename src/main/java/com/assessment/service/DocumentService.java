@@ -118,7 +118,7 @@ public class DocumentService {
         return image(png);
     }
 
-    String recognize(Map<String, Object> script, Map<String, Object> region, String command, long deadline)
+    NativeOcr.Reading recognize(Map<String, Object> script, Map<String, Object> region, String command, long deadline)
         throws IOException, InterruptedException {
         int page = ((Number) region.get("page")).intValue();
         if (worker == null) {
@@ -126,8 +126,7 @@ public class DocumentService {
             return NativeOcr.read(command, crop(image, region), deadline);
         }
         long remaining = java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(deadline - System.nanoTime());
-        byte[] text = worker.call("ocr", original(script), script.get("mime").toString(), page, region, Math.max(1, Math.min(50, remaining)));
-        return new String(text, java.nio.charset.StandardCharsets.UTF_8);
+        return worker.recognize(original(script), script.get("mime").toString(), page, region, Math.max(1, Math.min(50, remaining)));
     }
 
     static BufferedImage localPage(byte[] bytes, String mime, int page) throws IOException {

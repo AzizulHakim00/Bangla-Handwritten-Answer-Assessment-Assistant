@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.11.30-r6';
+const release='2026.12.01-r7';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const knownPageCounts=new Map();
@@ -209,7 +209,7 @@ function scriptOcrPanel(parent, shownPage){
   const pages=parent.automationPages||[];
   return pages.length?`<h3>Extracted Script Pages</h3><p>Use the page text to check which answer it belongs to.</p>
     ${pages.map(page=>`<details class="ocr-panel" data-ocr-page="${page.page}" ${page.page===shownPage?'open':''}><summary>Page ${page.page} · ${page.text?'OCR available':'Needs manual review'}</summary>
-      ${page.text?`<textarea readonly lang="bn" aria-label="Page ${page.page} OCR text">${esc(page.text)}</textarea>`:''}
+      ${ocrConfidenceLabel(page)}${page.text?`<textarea readonly lang="bn" aria-label="Page ${page.page} OCR text">${esc(page.text)}</textarea>`:''}
       <div class="document-tools"><button class="button secondary" data-source-page="${page.page}">View Page ${page.page}</button>
       ${writable()&&page.text?`<button class="button secondary" data-copy-page="${page.page}">Append to Current Answer</button>`:''}</div></details>`).join('')}`
     :'<p>Page transcriptions appear here as Auto OCR &amp; Assess processes the script.</p>';
@@ -219,7 +219,7 @@ function suggestionPanel(item){
   return `<section class="suggestion"><h3>Rubric Suggestions</h3>
     ${result?`<p>${badge(result.status==='ADVISORY'?(result.provisional?'Provisional OCR suggestions':'Advisory only'):'Needs marker review')}</p>
     <ul class="suggestion-list">${result.criteria.map(row=>`<li><strong>${esc(row.label)}</strong>${row.score!==undefined?` · ${row.score} suggested marks
-      <blockquote lang="bn">${esc(row.evidence)}</blockquote><button class="text-button" data-source-page="${row.source.page}">View original page ${row.source.page}</button>`:' · No suggestion'}
+      <blockquote lang="bn">${esc(row.evidence)}</blockquote><button class="text-button" data-source-page="${row.source.page}">View original page ${row.source.page}</button>${ocrConfidenceLabel(row)}`:' · No suggestion'}
       <p class="small">${esc(row.rationale)}</p></li>`).join('')}</ul>`:'<p>Run automatic assessment or save verified text to generate suggestions.</p>'}
     ${writable()?btn('Generate Suggestions','suggestion','rubric',true):''}
     ${writable()&&result?.status==='ADVISORY'&&item.scoringMode==='CRITERIA'?btn('Use Matched Suggestions','apply-suggestions','rubric',true):''}</section>`;
@@ -796,6 +796,10 @@ if(location.pathname==='/login'){
 document.addEventListener('dragover', e=>{if(e.target.closest('#dropzone'))e.preventDefault()});
 document.addEventListener('drop', e=>{if(e.target.closest('#dropzone')){e.preventDefault();const input=$('#files');input.files=e.dataTransfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))}});
 
+function ocrConfidenceLabel(source){
+  const estimate=source.ocrConfidence;
+  return Number.isFinite(estimate)&&estimate>=0&&estimate<=100?`<p class="small muted">Source OCR confidence: ${estimate}% (engine estimate)</p>`:'';
+}
 function ocrPanel(item){
   const job=item.ocrJob;
   if(!job)return '';
@@ -803,6 +807,7 @@ function ocrPanel(item){
   const actions=writable()?btn('Refresh OCR','refresh-ocr','',true)+(job.candidate?btn('Copy Draft for Correction','use-ocr','edit',true):''):'';
   return `<section class="ocr-panel"><h3>OCR · ${esc(labels[job.status]||job.status)}</h3>
     ${job.candidate?`<label>Unverified OCR draft<textarea readonly lang="bn">${esc(job.candidate)}</textarea></label>`:''}
+    ${(job.sourceSpans||[]).some(span=>Number.isFinite(span.ocrConfidence))?`<ul class="small muted">${job.sourceSpans.filter(span=>Number.isFinite(span.ocrConfidence)).map(span=>`<li>Page ${esc(span.source.page)} OCR confidence: ${span.ocrConfidence}% (engine estimate)</li>`).join('')}</ul>`:''}
     ${job.message?`<p>${esc(job.message)}</p>`:''}<div class="document-tools">${actions}</div></section>`;
 }
 const regionList=()=>answer().regions||(answer().region?[answer().region]:[]);

@@ -1,7 +1,9 @@
 package com.assessment.controller;
 
 import com.assessment.service.Marks;
+import com.assessment.service.ReportService;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import java.util.regex.Pattern;
@@ -45,7 +47,8 @@ final class Suggestions {
                         row.put("evidence", match.group());
                         row.put("start", match.start());
                         row.put("end", match.end());
-                        row.put("source", source);
+                        row.put("source", source.get("source"));
+                        if (source.get("ocrConfidence") instanceof Number confidence) row.put("ocrConfidence", confidence);
                         row.put("rationale", provisional
                             ? "Matched in unverified OCR. Confirm the wording and its meaning against the page before awarding marks."
                             : "Rubric phrase found in the saved transcription. Check its meaning and context before awarding marks.");
@@ -59,6 +62,7 @@ final class Suggestions {
         return Map.of("id", "SUG-" + UUID.randomUUID(), "answerId", Objects.toString(answer.get("id"), "legacy"),
             "rubricVersion", Objects.toString(answer.get("rubricVersion"), "legacy"),
             "modelVersion", "rubric-hints-v1", "createdAt", Instant.now().toString(),
+            "basisSha256", ReportService.hex(text.getBytes(StandardCharsets.UTF_8)),
             "status", any ? "ADVISORY" : "ABSTAINED", "provisional", provisional, "criteria", rows);
     }
 
@@ -72,13 +76,13 @@ final class Suggestions {
             for (Object raw : spans) {
                 var span = (Map<?, ?>) raw;
                 if (((Number) span.get("start")).intValue() <= offset && ((Number) span.get("end")).intValue() >= offset + quote.length()
-                    && span.get("source") instanceof Map<?, ?> region) return region;
+                    && span.get("source") instanceof Map<?, ?>) return span;
             }
         }
         if (regions.size() != 1) return null;
         var region = regions.getFirst();
         return spans.stream().allMatch(raw -> ((Map<?, ?>) raw).get("source") instanceof Map<?, ?> source
-            && ScriptTranscription.sameRegion(region, source)) ? region : null;
+            && ScriptTranscription.sameRegion(region, source)) ? Map.of("source", region) : null;
     }
 
     static boolean overridden(Map<String, Object> answer, BigDecimal score, List<AssessmentApi.Award> awards) {

@@ -36,7 +36,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.11.30-r6**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.01-r7**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 
@@ -90,7 +90,7 @@ GitHub Actions also runs the browser workflow against a disposable Compose stack
 
 Set `OCR_NATIVE_TEST=true` to exercise native OCR. Set `P33_TEST_MONGO_URI` to a **disposable replica-set database** to run the full signed workflow acceptance test. It checks isolated tenant and assignment access, rubric validation, tamper detection, idempotency, manual review without a default zero, score limits, independent approval, stale transitions and the preservation of a 6-mark approval when an appeal changes it to 7.
 
-See the [SRS acceptance record](docs/srs-acceptance.md) for requirement coverage and institutional pilot checks.
+See the [SRS acceptance record](docs/srs-acceptance.md) for requirement coverage and the [institutional pilot guide](docs/institutional-pilot.md) for the evaluation and release procedure.
 
 ### Bangla OCR evaluation
 
@@ -104,9 +104,13 @@ On a five-page Bangla demo PDF, the worker extracted text from all five pages. P
 | Page 5 | 20.01% | 11.26% |
 | Combined, 2,592 reference characters | 17.82% | 9.38% |
 
-These results describe this one demo PDF. Handwritten Bangla accuracy and reviewer time require a consented, writer-disjoint evaluation. Run `python scripts/evaluate.py test-cases.jsonl` on approved data. Each case has `writer`, `split`, `reference_transcription`, `ocr_transcription` and `abstained`. Optional fields include `reference_fields`, `ocr_fields`, `reference_evidence`, `linked_evidence`, `review_corrected`, `review_seconds` and `manual_seconds`.
+These results describe this one demo PDF. Handwritten Bangla accuracy and reviewer time require a consented, writer-disjoint evaluation. The [pilot guide](docs/institutional-pilot.md#handwriting-and-reviewer-evaluation) describes the evaluator's paired baseline and acceptance-threshold options.
+
+The OCR views show Tesseract's mean word confidence for an available source page or crop. It is an uncalibrated reading estimate. It does not determine rubric scores or approvals. Newly signed approvals include available OCR input and model references and the suggestion policy recorded during marking. Existing signed revisions can still verify, and reports label provenance from earlier approvals `NOT_RECORDED`.
 
 ### Prototype acceptance results
+
+Build **2026.12.01-r7** passed 58 Maven tests with native Bengali OCR and a disposable MongoDB replica set, two evaluator checks, and the desktop and mobile Chromium workflow. Tests cover recording OCR confidence, signing per-question provenance, rejecting changes to signed provenance, and re-exporting r6 approvals with legacy provenance marked unavailable.
 
 Build **2026.11.30-r6** passed 57 Maven tests with a disposable MongoDB 7.0.28 replica set and native Bengali OCR enabled. Chromium passed desktop and mobile review, region OCR, a three-page PDF with answers written out of order, and an appeal where the moderator upheld the original signed approval. A fresh upload of the five-page Bangla demo preserved its original SHA-256 and produced five linked Bangla OCR pages held for marker verification.
 

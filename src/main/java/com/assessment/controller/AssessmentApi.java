@@ -413,6 +413,8 @@ public class AssessmentApi {
                     Boolean.TRUE.equals(answers.get(i).get("reviewed")) && answers.get(i).get("score") != null),
                     "Review and score every question before submitting. Unreadable answers require a manual review reason.");
             }
+            if (score != null) answer.put("markProvenance", AssessmentProvenance.capture(answer, transcription, manual));
+            else answer.remove("markProvenance");
             if (!transcription.equals(answer.get("ocr")) &&
                 !(answer.get("ocrJob") instanceof Map<?, ?> job && transcription.equals(job.get("candidate"))))
                 answer.remove("suggestion");
@@ -461,6 +463,7 @@ public class AssessmentApi {
             snapshot.put("revisionId", s.getOrDefault("submittedRevisionId", "REV-" + UUID.randomUUID()));
             snapshot.put("approvedBy", principal.getName());
             snapshot.put("approvedAt", Instant.now().toString());
+            snapshot.put("provenanceVersion", ReportService.PROVENANCE_VERSION);
             signApproval(w, s, snapshot);
             s.put("approvedSnapshot", snapshot);
             s.putIfAbsent("submittedRevisionId", snapshot.get("revisionId"));

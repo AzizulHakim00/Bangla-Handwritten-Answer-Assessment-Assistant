@@ -48,8 +48,12 @@ final class ScriptTranscription {
                 if (!draft.isEmpty()) draft.append('\n');
                 draft.append(line.strip());
             }
-            if (draft.length() > start) segments.add(Map.of("start", start == 0 ? 0 : start + 1,
-                "end", draft.length(), "source", pageRegion(pageNumber)));
+            if (draft.length() > start) {
+                var span = new LinkedHashMap<String, Object>(Map.of("start", start == 0 ? 0 : start + 1,
+                    "end", draft.length(), "source", pageRegion(pageNumber)));
+                if (page.get("ocrConfidence") instanceof Number confidence) span.put("ocrConfidence", confidence);
+                segments.add(span);
+            }
         }
         String message = draft.isEmpty() ? "No matching answer heading was detected. Open Script OCR to inspect the extracted pages."
             : incomplete ? "Some pages had no readable text. Check the draft against the original."

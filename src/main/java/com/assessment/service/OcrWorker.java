@@ -146,13 +146,16 @@ public class OcrWorker {
         for (var region : regions) {
             if (System.nanoTime() >= deadline) { failed = true; break; }
             try {
-                String raw = documents.recognize(original, region, command, deadline);
+                var reading = documents.recognize(original, region, command, deadline);
+                String raw = reading.text();
                 if (raw.isBlank()) continue;
                 if (text.length() + raw.length() + 1 > 30_000) { failed = true; break; }
                 if (!text.isEmpty()) text.append('\n');
                 int start = text.length();
                 text.append(raw);
-                sourceSpans.add(Map.of("start", start, "end", text.length(), "source", region));
+                var span = new LinkedHashMap<String, Object>(Map.of("start", start, "end", text.length(), "source", region));
+                if (reading.confidence() != null) span.put("ocrConfidence", reading.confidence());
+                sourceSpans.add(span);
             } catch (IOException | RuntimeException ex) {
                 failed = true;
             } catch (InterruptedException ex) {

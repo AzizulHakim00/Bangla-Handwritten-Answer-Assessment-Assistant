@@ -111,6 +111,9 @@ async function testWholeScriptOcr(teacher, marker, key) {
   const workspace = await (await marker.request.get(base + '/api/workspace')).json();
   const script = workspace.scripts.find(record => record.candidateToken === candidate);
   assert.deepEqual(script.automationPages.map(page => page.page), [1, 2, 3]);
+  for (const page of script.automationPages) {
+    assert.ok(Number.isFinite(page.ocrConfidence) && page.ocrConfidence >= 0 && page.ocrConfidence <= 100);
+  }
   const [first, second] = script.answers.map(answer => answer.ocrJob);
   assert.match(first.candidate, /FOOD PRODUCTION/i);
   assert.doesNotMatch(first.candidate, /LIGHT ENERGY/i);
@@ -120,6 +123,7 @@ async function testWholeScriptOcr(teacher, marker, key) {
   assert.deepEqual(second.sourceSpans.map(span => span.source.page), [1, 2]);
   await marker.getByRole('tab', { name: 'Script OCR' }).click();
   await marker.getByText('Page 2 · OCR available', { exact: true }).click();
+  await marker.locator('[data-ocr-page="2"]').getByText(/Source OCR confidence: .*%/).waitFor();
   assert.match(await marker.getByLabel('Page 2 OCR text').inputValue(), /CHLOROPHYLL ABSORBS LIGHT/i);
   await marker.getByRole('button', { name: 'View Page 2' }).click();
   assert.equal(await marker.locator('#viewer-page').inputValue(), '2');

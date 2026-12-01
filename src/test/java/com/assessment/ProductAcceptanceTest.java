@@ -138,6 +138,23 @@ class ProductAcceptanceTest {
         byte[] oldReport = mvc.perform(get("/api/exports/marks.zip").param("exam", exam).with(moderator)).andExpect(status().isOk())
             .andReturn().getResponse().getContentAsByteArray();
         verify(moderator, oldReport, "VALID");
+        try (var entries = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(oldReport))) {
+            java.util.zip.ZipEntry entry;
+            JsonNode manifest = null;
+            while ((entry = entries.getNextEntry()) != null) {
+                if (entry.getName().equals("manifest.json")) {
+                    manifest = json.readTree(entries.readAllBytes());
+                    break;
+                }
+            }
+            assertNotNull(manifest);
+            var provenance = manifest.at("/results/0/questions/0/assessmentProvenance");
+            assertEquals("RECORDED", provenance.path("status").asText());
+            assertEquals("rubric-hints-v1", provenance.at("/suggestionPolicy/version").asText());
+            assertTrue(provenance.at("/suggestionPolicy/matchesReviewedTranscription").asBoolean());
+            assertFalse(provenance.has("sourceOcr"), "Failed OCR must not be recorded as a source reading");
+            assertFalse(manifest.toString().contains("সালোকসংশ্লেষণ"));
+        }
         String csv = mvc.perform(get("/api/exports/marks.csv").param("exam", exam).with(moderator))
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertTrue(csv.contains(id) && csv.contains(rubric) && csv.contains("Recorded"));

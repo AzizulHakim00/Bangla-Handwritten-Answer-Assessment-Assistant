@@ -3,6 +3,7 @@ package com.assessment.service;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 final class WorkerClient {
+    private record Response(byte[] body, Double confidence) {}
+
     private final URI endpoint;
     private final String token;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -22,6 +25,16 @@ final class WorkerClient {
     }
 
     byte[] call(String operation, byte[] bytes, String mime, int page, Map<String, Object> region, long seconds) throws IOException {
+        return send(operation, bytes, mime, page, region, seconds).body();
+    }
+
+    NativeOcr.Reading recognize(byte[] bytes, String mime, int page, Map<String, Object> region, long seconds) throws IOException {
+        var response = send("ocr", bytes, mime, page, region, seconds);
+        return new NativeOcr.Reading(new String(response.body(), StandardCharsets.UTF_8), response.confidence());
+    }
+
+    private Response send(String operation, byte[] bytes, String mime, int page, Map<String, Object> region, long seconds)
+        throws IOException {
         var builder = HttpRequest.newBuilder(endpoint.resolve(operation))
             .timeout(Duration.ofSeconds(seconds)).header("Authorization", "Bearer " + token)
             .header("Content-Type", mime).header("X-Page", Integer.toString(page));
@@ -42,7 +55,8 @@ final class WorkerClient {
                 };
                 byte[] responseBytes = stream.readNBytes(limit + 1);
                 if (responseBytes.length > limit) throw new IOException("Document worker response exceeded its limit");
-                return responseBytes;
+                return new Response(responseBytes,
+                    NativeOcr.confidence(response.headers().firstValue(NativeOcr.CONFIDENCE_HEADER).orElse(null)));
             }
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();

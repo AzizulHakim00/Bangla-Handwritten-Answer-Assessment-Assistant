@@ -67,9 +67,11 @@ public final class DocumentWorkerServer {
                         var region = new HashMap<String, Object>();
                         for (String key : List.of("x", "y", "width", "height"))
                             region.put(key, Double.parseDouble(Objects.toString(headers.getFirst("X-Region-" + key), "")));
-                        String text = NativeOcr.read("tesseract", DocumentService.crop(image, region),
+                        var reading = NativeOcr.read("tesseract", DocumentService.crop(image, region),
                             System.nanoTime() + TimeUnit.SECONDS.toNanos(45));
-                        output = text.getBytes(StandardCharsets.UTF_8);
+                        if (reading.confidence() != null)
+                            exchange.getResponseHeaders().set(NativeOcr.CONFIDENCE_HEADER, reading.confidence().toString());
+                        output = reading.text().getBytes(StandardCharsets.UTF_8);
                     }
                 }
                 send(exchange, 200, output);

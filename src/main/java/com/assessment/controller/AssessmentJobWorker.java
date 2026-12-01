@@ -152,7 +152,12 @@ public class AssessmentJobWorker {
                         return;
                     }
                     var extracted = new ArrayList<>(ScriptTranscription.pages(target));
-                    extracted.add(Map.of("page", page, "text", result.get("candidate"), "status", result.get("status")));
+                    var pageResult = new LinkedHashMap<String, Object>(Map.of(
+                        "page", page, "text", result.get("candidate"), "status", result.get("status")));
+                    if (result.get("sourceSpans") instanceof List<?> spans && !spans.isEmpty()
+                        && ((Map<?, ?>) spans.getFirst()).get("ocrConfidence") instanceof Number confidence)
+                        pageResult.put("ocrConfidence", confidence);
+                    extracted.add(pageResult);
                     target.put("automationPages", extracted);
                     current.put("pagesDone", page);
                     int questions = AssessmentApi.answers(target).size();

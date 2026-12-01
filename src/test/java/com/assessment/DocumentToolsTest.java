@@ -49,9 +49,14 @@ class DocumentToolsTest {
         var workspace = workspace();
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> report.signedBundle(workspace));
         var script = workspace.scripts.getFirst();
-        var snapshot = new LinkedHashMap<String, Object>(Map.of("score", 6, "maximum", 7,
+        var marks = Map.of("question", 1, "score", 6, "rubricVersion", "RUB-test", "markRevision", "MARK-test");
+        var answer = new LinkedHashMap<String, Object>(marks);
+        answer.put("maximum", 7);
+        var snapshot = new LinkedHashMap<String, Object>(Map.of("score", 6, "maximum", 7, "answers", java.util.List.of(answer),
             "approvedBy", "moderator@school.local", "revisionId", "REV-test"));
-        var refs = ReportService.approvalReferences(script, snapshot);
+        // This signed fixture uses the pre-provenance layout of an r6 approval.
+        var refs = Map.<String, Object>of("revisionId", "REV-test", "scriptId", "SCR-test", "documentSha256", "legacy",
+            "score", 6, "approver", "moderator@school.local", "markRevisions", java.util.List.of(marks));
         var seal = new ArtifactSigner(docs).sign(workspace.id, "MARK_APPROVAL", ArtifactSigner.canonical(refs), refs);
         snapshot.put("seal", Map.of("manifest", seal.manifest(), "signature", seal.signature()));
         script.put("approvedSnapshot", snapshot);
@@ -67,11 +72,35 @@ class DocumentToolsTest {
         var manifest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
         assertEquals(ReportService.hex(first.get("approved-marks.pdf")),manifest.get("pdfSha256").asText());
         assertEquals(1, manifest.path("results").size());
+        assertEquals("NOT_RECORDED", manifest.at("/results/0/questions/0/assessmentProvenance/status").asText());
         try (var pdf = Loader.loadPDF(first.get("approved-marks.pdf"))) {
             assertFalse(new PDFTextStripper().getText(pdf).contains("SCR-legacy"));
         }
         snapshot.put("score", 5);
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> report.signedBundle(workspace));
+    }
+
+    @Test void signedMarkSheetBindsRecordedProvenance() throws Exception {
+        Files.writeString(temp.resolve("SCR-test"), "original document");
+        var documents = new DocumentService(temp.toString());
+        var reports = new ReportService(documents);
+        var signer = new ArtifactSigner(documents);
+        var workspace = workspace();
+        var script = workspace.scripts.getFirst();
+        var provenance = new LinkedHashMap<>(Map.of("status", "RECORDED", "reviewMode", "MANUAL_FROM_ORIGINAL"));
+        var answer = Map.of("question", 1, "maximum", 7, "score", 6, "rubricVersion", "RUB-test", "markRevision", "MARK-test",
+            "markProvenance", provenance);
+        var approval = new LinkedHashMap<String, Object>(Map.of("score", 6, "maximum", 7, "answers", java.util.List.of(answer),
+            "approvedBy", "moderator@school.local", "revisionId", "REV-test", "provenanceVersion", ReportService.PROVENANCE_VERSION));
+        var refs = ReportService.approvalReferences(script, approval);
+        var seal = signer.sign(workspace.id, "MARK_APPROVAL", ArtifactSigner.canonical(refs), refs);
+        approval.put("seal", Map.of("manifest", seal.manifest(), "signature", seal.signature()));
+        script.put("approvedSnapshot", approval);
+        var signed = bundle(reports.signedBundle(workspace));
+        var manifest = signer.verify(workspace.id, signed.get("approved-marks.pdf"), signed.get("manifest.json"), signed.get("manifest.sig"));
+        assertEquals("MANUAL_FROM_ORIGINAL", manifest.at("/results/0/questions/0/assessmentProvenance/reviewMode").asText());
+        provenance.put("reviewMode", "VERIFIED_TRANSCRIPTION");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> reports.signedBundle(workspace));
     }
     @Test @SuppressWarnings("unchecked") void failedOcrNeverReplacesTranscriptionOrScore() throws Exception {
         var documents=new DocumentService(temp.toString());
@@ -137,6 +166,10 @@ class DocumentToolsTest {
         assertTrue(text.contains(java.text.Normalizer.normalize(bengali, java.text.Normalizer.Form.NFC)), text);
         assertTrue(text.contains("Photosynthesis"), text);
         assertEquals("NEEDS_REVIEW", result.get("status"));
+        var span = (Map<?, ?>) ((java.util.List<?>) result.get("sourceSpans")).getFirst();
+        assertInstanceOf(Number.class, span.get("ocrConfidence"));
+        double confidence = ((Number) span.get("ocrConfidence")).doubleValue();
+        assertTrue(confidence >= 0 && confidence <= 100);
     }
 
     @Test @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="OCR_NATIVE_TEST", matches="true")

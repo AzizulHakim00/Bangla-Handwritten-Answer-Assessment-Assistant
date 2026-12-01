@@ -15,6 +15,7 @@ jobs:
           node-version: '22'
       - run: node --check src/main/resources/static/js/app.js
       - run: node scripts/frontend-smoke.cjs
+      - run: python3 scripts/test_evaluate.py
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-script-beng fonts-noto-core
       - name: Start disposable MongoDB replica set
         run: |

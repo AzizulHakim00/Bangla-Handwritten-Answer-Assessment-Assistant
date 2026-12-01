@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ReportService {
+    public static final int PROVENANCE_VERSION = 1;
     private final DocumentService documents;
     private final ArtifactSigner signer;
     public ReportService(DocumentService documents) {
@@ -88,12 +89,18 @@ public class ReportService {
     }
 
     public static Map<String, Object> approvalReferences(Map<String, Object> script, Map<?, ?> approved) {
-        var questions = questionReferences(approved).stream().map(question -> Map.of(
+        var questions = questionReferences(approved);
+        var legacyQuestions = questions.stream().map(question -> Map.of(
             "question", question.get("question"), "score", question.get("score"),
             "rubricVersion", question.get("rubricVersion"), "markRevision", question.get("markRevision"))).toList();
-        return Map.of("revisionId", revisionId(approved), "scriptId", script.get("id"),
+        var references = new LinkedHashMap<String, Object>(Map.of("revisionId", revisionId(approved), "scriptId", script.get("id"),
             "documentSha256", script.getOrDefault("sha256", "legacy"), "score", approved.get("score"),
-            "approver", Objects.toString(approved.get("approvedBy"), "legacy"), "markRevisions", questions);
+            "approver", Objects.toString(approved.get("approvedBy"), "legacy"), "markRevisions", legacyQuestions));
+        if (approved.containsKey("provenanceVersion")) {
+            references.put("provenanceVersion", approved.get("provenanceVersion"));
+            references.put("markRevisions", questions);
+        }
+        return references;
     }
 
     public static List<Map<String, Object>> questionReferences(Map<?, ?> approved) {
@@ -106,6 +113,8 @@ public class ReportService {
             question.put("maximum", answer.get("maximum"));
             question.put("rubricVersion", Objects.toString(answer.get("rubricVersion"), "legacy"));
             question.put("markRevision", Objects.toString(answer.get("markRevision"), "legacy"));
+            question.put("assessmentProvenance", approved.containsKey("provenanceVersion")
+                && answer.get("markProvenance") instanceof Map<?, ?> recorded ? recorded : Map.of("status", "NOT_RECORDED"));
             return question;
         }).toList();
     }

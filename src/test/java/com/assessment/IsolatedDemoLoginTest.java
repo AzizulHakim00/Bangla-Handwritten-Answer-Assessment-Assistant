@@ -2,6 +2,7 @@ package com.assessment;
 
 import com.assessment.config.SecurityConfig;
 import com.assessment.controller.PageController;
+import java.util.List;
 import java.util.Locale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,8 +41,8 @@ class IsolatedDemoLoginTest {
             .param("demoRole", role).param("username", "teacher@school.local").with(csrf()))
             .andExpect(redirectedUrl("/dashboard"))
             .andExpect(authenticated().withUsername(role.toLowerCase(Locale.ROOT) + "@demo.local")
-                .withAuthorities(new SimpleGrantedAuthority("ROLE_" + role),
-                    new SimpleGrantedAuthority("TENANT__assessment_demo")));
+                .withAuthorities(List.of(new SimpleGrantedAuthority("ROLE_" + role),
+                    new SimpleGrantedAuthority("TENANT__assessment_demo"))));
     }
 
     @Test void httpsDemoRequiresCsrfAndRejectsHttp() throws Exception {

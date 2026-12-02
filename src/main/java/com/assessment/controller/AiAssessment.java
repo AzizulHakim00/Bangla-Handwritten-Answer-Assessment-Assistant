@@ -172,10 +172,12 @@ public class AiAssessment {
             hints.add(Map.of("question", question, "description", Objects.toString(answer.get("description"), "")));
         }
         var regions = new ArrayList<Map<String, Object>>();
+        var headings = new ArrayList<List<Integer>>();
         int size = hints.toString().length();
         for (var page : pages) for (var block : pageBlocks(page)) {
             String text = block.text();
             String excerpt = text.substring(0, Math.min(110, text.length()));
+            headings.add(ScriptTranscription.explicitQuestionNumbers(text));
             regions.add(Map.of("id", regions.size(), "page", page.get("page"), "text", excerpt));
             size += excerpt.length() + 32;
         }
@@ -196,7 +198,8 @@ public class AiAssessment {
             int id = integer(row.path("id")), question = row.path("question").intValue();
             if (id < 0 || id >= result.size() || result.get(id) != -2 || question < -1 || question > 0 && !candidates.contains(question))
                 throw new GroqClient.Unavailable(0);
-            result.set(id, question);
+            var explicit = headings.get(id);
+            result.set(id, explicit.isEmpty() || explicit.equals(List.of(question)) ? question : -1);
         }
         return result;
     }

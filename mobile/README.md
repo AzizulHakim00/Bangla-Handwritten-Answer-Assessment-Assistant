@@ -11,7 +11,7 @@ This Flutter app connects to the Spring Boot assessment server. It uses the same
 ## Run on a Windows PC and Android phone
 
 1. Start the existing local Docker stack in the repository root. Confirm its sign-in page opens at [http://localhost:8085/login](http://localhost:8085/login).
-2. For a local demo, enable `ASSESSMENT_LOCAL_DEMO=true` in the server's `.env` and apply the change with the existing updater. This exposes the three demo roles on the loopback development connection.
+2. Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1 -EnableDemo` from the repository root. The updater saves the shared demo settings and checks that all three role buttons are available.
 3. Enable USB debugging on the phone, connect it to the PC, and accept the phone's USB debugging prompt.
 4. Run these commands from PowerShell. They use Android SDK Platform-Tools and an APK in Downloads.
 
@@ -33,11 +33,7 @@ Use Safari on the iPhone over private HTTPS. This route uses your current applic
 2. Start your existing Docker stack and open PowerShell in the project folder. For the default port 8085, run:
 
 ```powershell
-$env:ASSESSMENT_FORWARD_HEADERS = 'framework'
-$env:ASSESSMENT_SECURE_COOKIES = 'true'
-$env:ASSESSMENT_LOCAL_DEMO = 'false'
-$env:ASSESSMENT_DEMO_WORKSPACE = 'true'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1 -EnableDemo
 if ($LASTEXITCODE -ne 0) { throw 'The assessment server could not restart.' }
 tailscale serve --bg http://127.0.0.1:8085
 ```
@@ -47,7 +43,7 @@ tailscale serve --bg http://127.0.0.1:8085
 3. On your iPhone, open that address in Safari. Choose a demo role below **Sign In** to use the shared test workspace, or enter your school email and configured server password to open the school workspace. For the default local accounts, use `teacher@school.local`, `marker@school.local`, or `moderator@school.local` and the corresponding password in your Windows `.env`.
 4. In Safari, use **Share → Add to Home Screen → Open as Web App → Add**. Keep Docker and Tailscale running on Windows. Sign in from the Home Screen shortcut when prompted.
 
-The commands recreate the application container with HTTPS settings and reuse the existing Docker volumes. Demo sign-ins use a separate workspace for sample data. HTTPS school sign-ins still use the existing passwords. To return to the usual local setup, stop the HTTPS route with `tailscale serve --https=443 off`, open a new PowerShell window, and start the existing stack with its normal settings.
+The updater saves demo settings and rebuilds the application using the existing Docker volumes. Demo sign-in works on both localhost HTTP and private HTTPS. Demo sign-ins use a separate workspace for sample data. HTTPS school sign-ins still use the existing passwords. To return to the usual local setup, stop the HTTPS route with `tailscale serve --https=443 off`, open a new PowerShell window, and start the existing stack with its normal settings.
 
 ## Build and sign the native iPhone app
 
@@ -69,3 +65,5 @@ flutter build apk --release --target-platform android-arm64
 The APK is generated at `build/app/outputs/flutter-apk/app-release.apk`. This repository's APK is signed with a development key and targets 64-bit ARM Android phones. An institutional or store release needs its own signing key.
 
 Run `dart run tool/verify_backend.dart` against a **fresh local demo stack** to exercise exam and rubric updates, exam-specific upload, three-page OCR, draft scores, moderator return and approval, exports, appeal resolution, and audit events. The test creates synthetic records. Add a localhost URL argument when using a different port.
+
+The client shares the purple assessment theme and role illustrations with the web workspace. Sign-in and assessment pages adapt to phone and tablet widths, support larger system text, and respect the device Reduce Motion setting.

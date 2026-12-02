@@ -1,3 +1,5 @@
+import 'dart:ui' show Size;
+
 import 'package:bangla_assessment/api.dart';
 import 'package:bangla_assessment/main.dart';
 import 'package:bangla_assessment/workspace.dart';
@@ -126,6 +128,27 @@ void main() {
         find.text('Moderation'),
         role == 'Moderator' ? findsOneWidget : findsNothing,
       );
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  for (final width in [320.0, 360.0, 440.0, 768.0]) {
+    testWidgets('demo sign-in fits a $width pixel viewport with larger text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 956);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(AssessmentApp(apiFactory: DemoApi.new));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Demo Marker'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Demo Marker'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marker workspace'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

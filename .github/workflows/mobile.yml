@@ -40,6 +40,28 @@ jobs:
           yes | "$manager" --sdk_root="$sdk_dir" --licenses >/dev/null || true
           "$manager" --sdk_root="$sdk_dir" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
           printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_dir" "$sdk_dir" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Configure Maven mirror for Flutter's Kotlin plugins
+        run: |
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$gradle_home/init.d"
+          cat > "$gradle_home/init.d/flutter-kotlin-repositories.gradle" <<'GRADLE'
+          gradle.beforeSettings { settings ->
+              def flutterGradle = new File(System.getenv('RUNNER_TEMP'), 'flutter/packages/flutter_tools/gradle')
+              if (settings.settingsDir.canonicalFile != flutterGradle.canonicalFile) return
+
+              settings.pluginManagement.repositories {
+                  maven {
+                      name = 'MavenCentralKotlinMirror'
+                      url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+                      content { includeGroup('org.jetbrains.kotlin') }
+                  }
+                  gradlePluginPortal()
+              }
+          }
+          GRADLE
       - run: flutter pub get
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub

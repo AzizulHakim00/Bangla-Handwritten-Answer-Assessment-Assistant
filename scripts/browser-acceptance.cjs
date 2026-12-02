@@ -12,6 +12,7 @@ const iphone = devices['iPhone 16 Pro Max'] || {
   hasTouch: true,
 };
 const testLocalTls = process.env.P33_BROWSER_LOCAL_TLS === '1';
+const testIsolatedDemo = testLocalTls || process.env.P33_BROWSER_ISOLATED_DEMO === '1';
 
 const base = process.env.P33_BROWSER_URL || 'http://localhost:8085';
 const removeFonts = request => request.abort();
@@ -26,7 +27,7 @@ async function signIn(browser, role, mobile = false, passwordOnly = false) {
   await page.route('https://fonts.gstatic.com/**', removeFonts);
   await page.goto(base + '/login');
   const demoButton = page.getByRole('button', { name: new RegExp('^Demo ' + role + '$', 'i') });
-  if (testLocalTls && !passwordOnly) {
+  if (testIsolatedDemo && !passwordOnly) {
     await demoButton.waitFor();
     assert.equal(await demoButton.locator('small').textContent(), role + '@demo.local');
     const order = await page.locator('#login-form button[type=submit]').evaluate(button =>
@@ -41,16 +42,15 @@ async function signIn(browser, role, mobile = false, passwordOnly = false) {
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   }
   await page.waitForURL('**/dashboard');
-  if (testLocalTls) {
-    assert.equal(new URL(page.url()).protocol, 'https:');
+  if (testIsolatedDemo) {
+    assert.equal(new URL(page.url()).origin, new URL(base).origin);
     const session = (await context.cookies()).find(cookie => cookie.name === 'JSESSIONID');
-    assert.ok(session?.secure && session.httpOnly, 'HTTPS sign-in needs a secure HttpOnly session cookie');
-  }
-  await page.getByRole('heading', { name: new RegExp('Welcome, ' + role, 'i') }).waitFor();
-  if (testLocalTls) {
+    assert.ok(session?.httpOnly, 'Sign-in needs an HttpOnly session cookie');
+    assert.equal(session.secure, testLocalTls, 'The session cookie must match the transport');
     const workspace = await (await page.request.get(base + '/api/workspace')).json();
     assert.equal(workspace.user, role + (passwordOnly ? '@school.local' : '@demo.local'));
   }
+  await page.getByRole('heading', { name: new RegExp('Welcome, ' + role, 'i') }).waitFor();
   return page;
 }
 
@@ -167,7 +167,7 @@ async function main() {
     const key = Date.now().toString();
     const examName = 'Bangla assessment updated ' + key;
     const teacher = await signIn(browser, 'teacher');
-    if (testLocalTls) {
+    if (testIsolatedDemo) {
       const school = await signIn(browser, 'teacher', false, true);
       const privateExam = 'PRIVATE-' + key;
       await saveWorkspace(school, '/api/exams', {
@@ -176,9 +176,9 @@ async function main() {
       });
       const demo = await (await teacher.request.get(base + '/api/workspace')).json();
       assert.ok(!demo.exams.some(exam => exam.reference === privateExam), 'Demo cannot see school exams');
-      console.log('HTTPS demo and school sign-ins use separate workspaces.');
+      console.log('Demo and school sign-ins use separate workspaces.');
       await school.context().close();
-      const motion = await browser.newContext({ignoreHTTPSErrors: true, reducedMotion: 'reduce'});
+      const motion = await browser.newContext({ignoreHTTPSErrors: testLocalTls, reducedMotion: 'reduce'});
       const page = await motion.newPage();
       await page.goto(base + '/login');
       assert.equal(await page.locator('.login-card').evaluate(el => getComputedStyle(el).animationName), 'none');

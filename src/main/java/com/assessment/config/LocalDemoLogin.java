@@ -24,17 +24,20 @@ public final class LocalDemoLogin {
     private final InstitutionAccounts accounts;
     private final boolean localEnabled;
     private final boolean secureCookies;
+    private final boolean nativeForwarding;
 
     LocalDemoLogin(Environment env, PilotMfa mfa, InstitutionAccounts accounts) {
         this.env = env;
         this.accounts = accounts;
         secureCookies = env.getProperty("ASSESSMENT_SECURE_COOKIES", Boolean.class, false);
+        String forwarding = env.getProperty("ASSESSMENT_FORWARD_HEADERS", "none");
+        nativeForwarding = "native".equalsIgnoreCase(forwarding);
         localEnabled = env.getProperty("ASSESSMENT_LOCAL_DEMO", Boolean.class, false)
             && !accounts.hasDemoWorkspace()
             && env.getProperty("ASSESSMENT_ACCOUNTS_JSON", "").isBlank()
             && !env.getProperty("ASSESSMENT_PILOT", Boolean.class, false)
             && !secureCookies
-            && "none".equalsIgnoreCase(env.getProperty("ASSESSMENT_FORWARD_HEADERS", "none"))
+            && "none".equalsIgnoreCase(forwarding)
             && !mfa.hasConfiguredAccounts();
     }
 
@@ -43,8 +46,9 @@ public final class LocalDemoLogin {
     }
 
     public boolean isolatedWorkspace(HttpServletRequest request) {
-        return accounts.hasDemoWorkspace()
-            && (secureCookies ? request.isSecure() : loopback(request));
+        if (!accounts.hasDemoWorkspace()) return false;
+        // Tomcat's native forwarding reports HTTPS to both the application and the session cookie issuer.
+        return request.isSecure() ? secureCookies || nativeForwarding : !secureCookies && loopback(request);
     }
 
     private static boolean loopback(HttpServletRequest request) {

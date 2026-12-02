@@ -1,6 +1,7 @@
 // The app uses Flutter’s bundled Material components.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'common.dart';
@@ -14,10 +15,10 @@ class AssessmentApp extends StatefulWidget {
   const AssessmentApp({
     super.key,
     this.apiFactory = AssessmentApi.new,
-    this.server = defaultServer,
+    this.server,
   });
   final AssessmentApi Function(String) apiFactory;
-  final String server;
+  final String? server;
 
   @override
   State<AssessmentApp> createState() => _AssessmentAppState();
@@ -27,7 +28,11 @@ class _AssessmentAppState extends State<AssessmentApp> {
   final navigator = GlobalKey<NavigatorState>();
   final messages = GlobalKey<ScaffoldMessengerState>();
   Workspace? workspace;
-  late String server = widget.server;
+  late String server =
+      widget.server ??
+      (defaultTargetPlatform == TargetPlatform.iOS
+          ? const String.fromEnvironment('ASSESSMENT_BASE_URL')
+          : defaultServer);
 
   void endSession() {
     final old = workspace;
@@ -207,10 +212,8 @@ class _SignInPageState extends State<SignInPage> {
             const SizedBox(height: 16),
             Text(
               'Sign in',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(color: ink, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
             const Text('Bangla Handwritten Answer Assessment Assistant'),
@@ -293,7 +296,13 @@ class _SignInPageState extends State<SignInPage> {
             ExpansionTile(
               tilePadding: EdgeInsets.zero,
               title: const Text('Server connection'),
-              subtitle: Text(address.text, overflow: TextOverflow.ellipsis),
+              initiallyExpanded: widget.server.isEmpty,
+              subtitle: Text(
+                address.text.isEmpty
+                    ? 'Enter your HTTPS server address'
+                    : address.text,
+                overflow: TextOverflow.ellipsis,
+              ),
               children: [
                 Field(
                   'Server address',
@@ -403,10 +412,8 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Text(
                   '$role workspace',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: ink,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.headlineSmall
+                      ?.copyWith(color: ink, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
                 Text(workspace.email),

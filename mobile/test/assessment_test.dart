@@ -1,6 +1,7 @@
 import 'package:bangla_assessment/api.dart';
 import 'package:bangla_assessment/main.dart';
 import 'package:bangla_assessment/workspace.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class DemoApi extends AssessmentApi {
@@ -26,28 +27,25 @@ class DemoApi extends AssessmentApi {
 }
 
 void main() {
-  test(
-    'validates server origins and confines cleartext to Android local development',
-    () {
-      expect(
-        validateServer('https://school.example/').origin,
-        'https://school.example',
-      );
-      expect(validateServer(localServer).host, '127.0.0.1');
-      expect(
-        () => validateServer('http://192.168.0.4:8085'),
-        throwsA(isA<ApiError>()),
-      );
-      expect(
-        () => validateServer('https://school.example/path'),
-        throwsA(isA<ApiError>()),
-      );
-      expect(
-        () => validateServer('https://user:pass@school.example'),
-        throwsA(isA<ApiError>()),
-      );
-    },
-  );
+  test('validates server origins and confines cleartext to Android local development', () {
+    expect(
+      validateServer('https://school.example/').origin,
+      'https://school.example',
+    );
+    expect(validateServer(localServer).host, '127.0.0.1');
+    expect(
+      () => validateServer('http://192.168.0.4:8085'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(
+      () => validateServer('https://school.example/path'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(
+      () => validateServer('https://user:pass@school.example'),
+      throwsA(isA<ApiError>()),
+    );
+  });
 
   test(
     'scores in hundredths and preserves the evidence order expected by Spring',
@@ -72,6 +70,17 @@ void main() {
       expect(result.map((row) => row['page']).toList(), [1, 2]);
     },
   );
+
+  testWidgets('iPhone opens the HTTPS setup without loopback login buttons', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await tester.pumpWidget(const AssessmentApp());
+    expect(find.text('Enter your HTTPS server address'), findsOneWidget);
+    expect(find.text('Server address'), findsOneWidget);
+    expect(find.text('Demo Teacher'), findsNothing);
+  });
 
   for (final role in ['Teacher', 'Marker', 'Moderator']) {
     testWidgets('shows the correct assessment workspace for $role', (

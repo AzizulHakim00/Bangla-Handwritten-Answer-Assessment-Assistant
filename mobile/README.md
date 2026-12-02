@@ -1,4 +1,4 @@
-# Bangla Assessment for Android
+# Bangla Assessment mobile
 
 This Flutter app connects to the Spring Boot assessment server. It uses the same school accounts, assignments, MongoDB records, Bengali OCR, and signed result bundles as the web workspace.
 
@@ -25,7 +25,36 @@ adb install -r "$HOME\Downloads\Bangla-Assessment-Android.apk"
 
 For a deployed school server, expand **Server connection**, enter its HTTPS origin, and use your school credentials. Open **Use authenticator code** when your account requires it. The capture and file paths use the device camera and Android file picker. Exports are saved to the location you choose.
 
-## Build and verify
+## Use an iPhone with your Windows server
+
+Use Safari on the iPhone over private HTTPS. This route uses your current application and school accounts.
+
+1. Install [Tailscale on Windows](https://tailscale.com/docs/install/windows) and [Tailscale on iPhone](https://tailscale.com/docs/install/ios). Connect both to the same Tailscale network.
+2. Start your existing Docker stack and open PowerShell in the project folder. For the default port 8085, run:
+
+```powershell
+$env:ASSESSMENT_FORWARD_HEADERS = 'framework'
+$env:ASSESSMENT_SECURE_COOKIES = 'true'
+$env:ASSESSMENT_LOCAL_DEMO = 'false'
+docker compose up -d --no-deps --no-build app
+if ($LASTEXITCODE -ne 0) { throw 'The assessment server could not restart.' }
+tailscale serve --bg http://127.0.0.1:8085
+```
+
+   Run the last command with `& "$env:ProgramFiles\Tailscale	ailscale.exe"` in place of `tailscale` if PowerShell cannot find it. Approve HTTPS for your Tailscale network if Serve prompts you. Serve prints the private HTTPS address.
+
+3. On your iPhone, open that address in Safari. Sign in with your school email and configured server password. For the default local accounts, use `teacher@school.local`, `marker@school.local`, or `moderator@school.local` and the corresponding password in your Windows `.env`.
+4. In Safari, use **Share → Add to Home Screen → Open as Web App → Add**. Keep Docker and Tailscale running on Windows. Sign in from the Home Screen shortcut when prompted.
+
+The commands recreate the application container with HTTPS settings and reuse the existing Docker volumes. All connections use account sign-in while these settings are active. To return to the usual local setup, stop the HTTPS route with `tailscale serve --https=443 off`, open a new PowerShell window, and start the existing stack with its normal settings.
+
+## Build and sign the native iPhone app
+
+The same Flutter client includes an iOS runner with Files import, camera capture, and Save to Files. Open `ios/Runner.xcworkspace` in Xcode on a Mac and select your signing team and connected iPhone. A free Apple account can install a development build on your device. TestFlight requires an Apple Developer Program team.
+
+The GitHub iPhone workflow builds for iPhone hardware without signing and launches a simulator build on an iPhone 16 Pro Max. Set your server's HTTPS address in **Server connection** when running on your phone.
+
+## Build and verify on Android
 
 Use [Flutter 3.50.1](https://github.com/flutter/flutter/tree/3.50.1) with Android SDK 36 and Java 21. Run from this directory.
 

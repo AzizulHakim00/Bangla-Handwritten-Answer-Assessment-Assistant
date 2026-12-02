@@ -55,8 +55,12 @@ jobs:
   browser:
     needs: verify
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
     env:
-      COMPOSE_PROJECT_NAME: assessment-browser-ci
+      COMPOSE_PROJECT_NAME: assessment-browser-ci-${{ matrix.engine }}
       ASSESSMENT_DOCKER_TARGET: verified-jar
       TEACHER_PASSWORD: ci-teacher-test-password
       MARKER_PASSWORD: ci-marker-test-password
@@ -73,14 +77,32 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --prefix "$RUNNER_TEMP/p33-browser" --no-save playwright@1.57.0
-          "$RUNNER_TEMP/p33-browser/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/p33-browser/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
       - name: Build and start Compose using the local updater
         run: |
           printf '%s\n' 'ASSESSMENT_LOCAL_DEMO=true' > .env
           pwsh -NoProfile -File ./scripts/update-local.ps1
-      - name: Verify the application in Chromium
+      - name: Enable HTTPS for the iPhone browser check
+        if: matrix.engine == 'webkit'
+        env:
+          ASSESSMENT_LOCAL_DEMO: "false"
+          ASSESSMENT_SECURE_COOKIES: "true"
+          ASSESSMENT_FORWARD_HEADERS: framework
+        run: |
+          docker compose --profile https up -d --no-build
+          for attempt in $(seq 1 30); do
+            if curl -kfsS -o /dev/null https://localhost/login; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Verify the application in ${{ matrix.engine }}
+        env:
+          P33_BROWSER_ENGINE: ${{ matrix.engine }}
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/p33-browser/node_modules/playwright"
+          if [ "$P33_BROWSER_ENGINE" = webkit ]; then
+            export P33_BROWSER_URL=https://localhost P33_BROWSER_LOCAL_TLS=1
+          fi
           node scripts/browser-acceptance.cjs
       - name: Capture Compose logs on failure
         if: failure()
@@ -88,4 +110,4 @@ jobs:
       - name: Remove the disposable stack
         if: always()
         run: |
-          if [ -f .env ]; then docker compose down --volumes; fi
+          if [ -f .env ]; then docker compose --profile https down --volumes; fi

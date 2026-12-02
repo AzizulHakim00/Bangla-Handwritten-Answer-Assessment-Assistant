@@ -1,12 +1,24 @@
-/* Run against a fresh local stack. Install Playwright and Chromium first. */
+/* Run against a fresh local stack. Install Playwright and the selected browser first. */
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engine = process.env.P33_BROWSER_ENGINE || 'chromium';
+assert.ok(['chromium', 'webkit'].includes(engine), 'Select chromium or webkit');
+const iphone = devices['iPhone 16 Pro Max'] || {
+  ...devices['iPhone 15 Pro Max'],
+  viewport: { width: 440, height: 956 },
+  screen: { width: 440, height: 956 },
+  deviceScaleFactor: 3,
+  isMobile: true,
+  hasTouch: true,
+};
+const testLocalTls = process.env.P33_BROWSER_LOCAL_TLS === '1';
 
 const base = process.env.P33_BROWSER_URL || 'http://localhost:8085';
 const removeFonts = request => request.abort();
 
 async function signIn(browser, role, mobile = false) {
-  const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {});
+  const profile = engine === 'webkit' ? iphone : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+  const context = await browser.newContext({ ...(mobile ? profile : {}), ignoreHTTPSErrors: testLocalTls });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   page.on('pageerror', error => console.error('Page error:', error.message));
@@ -22,6 +34,11 @@ async function signIn(browser, role, mobile = false) {
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   }
   await page.waitForURL('**/dashboard');
+  if (testLocalTls) {
+    assert.equal(new URL(page.url()).protocol, 'https:');
+    const session = (await context.cookies()).find(cookie => cookie.name === 'JSESSIONID');
+    assert.ok(session?.secure && session.httpOnly, 'HTTPS sign-in needs a secure HttpOnly session cookie');
+  }
   await page.getByRole('heading', { name: new RegExp('Welcome, ' + role, 'i') }).waitFor();
   return page;
 }
@@ -133,7 +150,8 @@ async function testWholeScriptOcr(teacher, marker, key) {
 }
 
 async function main() {
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await (engine === 'webkit' ? webkit : chromium).launch(
+    engine === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     const key = Date.now().toString();
     const examName = 'Bangla assessment updated ' + key;
@@ -261,7 +279,7 @@ async function main() {
     await moderator.getByText('Final marks approved.', { exact: true }).waitFor();
     await moderator.getByRole('navigation', { name: 'Main navigation' }).getByText('Reports').click();
     const examination = moderator.getByLabel('Examination', { exact: true });
-    await examination.press('ArrowDown');
+    await examination.selectOption(exam.id);
     await moderator.waitForURL(url => url.searchParams.get('exam') === exam.id);
     assert.equal(new URL(moderator.url()).searchParams.get('exam'), exam.id);
     const report = await artifact(moderator, 'Signed Bundle');
@@ -310,7 +328,7 @@ async function main() {
       el.querySelector('.transcription').getBoundingClientRect().bottom <= el.querySelector('.decision').getBoundingClientRect().top));
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
-    console.log('Passed Chromium desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
+    console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
   } finally {
     await browser.close();
   }

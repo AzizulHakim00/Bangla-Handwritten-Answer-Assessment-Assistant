@@ -51,6 +51,12 @@ class AiAssessmentTest {
             """));
         assertScoreAndPage(ai.suggest(second, extraction, false), 2);
         verify(documents).page(argThat(row -> digest.equals(row.get("sha256"))), eq(3));
+        when(groq.text(contains("Route ordered"), any())).thenReturn(json.readTree("""
+            {"assignments":[{"id":0,"question":1},{"id":1,"question":2},{"id":2,"question":1}]}
+            """));
+        var conflicting = ai.group(pages, List.of(first, second));
+        assertEquals(List.of(-1, 2, 1), conflicting);
+        assertEquals("MANUAL_REVIEW", ai.groupedAnswer(pages, conflicting, 1).get("status"));
     }
 
     @Test void rejectsUnlinkedQuotesAndScoresAboveRubricMaximum() throws Exception {

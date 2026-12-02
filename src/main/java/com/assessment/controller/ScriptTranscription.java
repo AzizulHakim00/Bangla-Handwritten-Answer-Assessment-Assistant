@@ -62,6 +62,15 @@ final class ScriptTranscription {
             "candidate", draft.toString(), "sourceSpans", segments, "message", message);
     }
 
+    static List<Integer> explicitQuestionNumbers(String text) {
+        var numbers = new LinkedHashSet<Integer>();
+        for (String line : text.split("\\R")) {
+            var match = NUMBERED.matcher(line);
+            if (match.matches() && match.group(1) != null) numbers.add(Integer.parseInt(match.group(2)));
+        }
+        return List.copyOf(numbers);
+    }
+
     private static int heading(String line, List<Map<String, Object>> answers, int active) {
         if (line.length() > 180) return 0;
         var label = TITLE.matcher(line);

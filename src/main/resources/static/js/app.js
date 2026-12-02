@@ -574,6 +574,7 @@ function showPage(page, evidence=null){
     paintEvidence();
     const viewer=$('.paper-scroll');
     viewer.scrollTop=evidence?Math.max(0,image.clientHeight*Number(evidence.y)-viewer.clientHeight/4):0;
+    if(evidence)viewer.closest('.document').scrollIntoView({block:'nearest'});
   };
   if(image.getAttribute('src')===url&&image.complete)reveal();
   else {

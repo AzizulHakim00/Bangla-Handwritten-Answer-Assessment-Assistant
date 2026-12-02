@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.03-r10';
+const release='2026.12.03-r11';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const isolatedDemoWorkspace=document.querySelector('meta[name=isolated-demo-workspace]')?.content==='true';
@@ -15,6 +15,7 @@ const pageCount=record=>record.pages||knownPageCounts.get(record.id)||(record.mi
 const canRebind=record=>record.status==='To Review'&&!(record.answers||[record]).some(item=>
   item.reviewed||item.markRevision||String(item.ocr||'').trim()||
   item.score!=null&&(record.rubricScope!=null||Number(item.score)!==0));
+let highlightedEvidence=null;
 let currentScript=routeParams.get('script'),tab='OCR Text',question=1,viewerPage=null;
 const scopeFromUrl=()=>routeParams.has('rubric')?Number(routeParams.get('rubric')):null;
 function rememberRubric(){
@@ -174,7 +175,7 @@ function review(){
       <span class="muted">of ${parent.pages||knownPageCounts.get(parent.id)||(parent.mime==='application/pdf'?'…':1)}</span>
       <button class="icon-button" data-action="next-page" aria-label="Next Page" ${shownPage>=pages?'disabled':''}>${icon('chevron')}</button>
       <button class="icon-button" data-action="expand" aria-label="Expand answer">${icon('expand')}</button></div>
-      <div class="paper-scroll"><img id="review-image" class="original-image" data-page-url="/api/scripts/${parent.id}/pages/${shownPage}" alt="Original handwritten answer page"></div>
+      <div class="paper-scroll"><div class="evidence-page"><img id="review-image" class="original-image" data-page-url="/api/scripts/${parent.id}/pages/${shownPage}" alt="Original handwritten answer page"><div class="evidence-highlight" aria-hidden="true" hidden></div></div></div>
       <a class="sample-caption" href="/api/scripts/${parent.id}/document" target="_blank" rel="noopener">Download original document</a>
       ${regions.length?`<div class="document-tools">${regions.map((r,i)=>`<button class="button secondary" data-region="${i}">Region ${i+1} · Page ${r.page}</button>`).join('')}</div>`:''}
       ${canSegment()?`<div class="document-tools review-document-actions">
@@ -225,7 +226,7 @@ function suggestionPanel(item){
   return `<section class="suggestion"><h3>Rubric Suggestions</h3>
     ${result?`<p>${badge(result.status==='ADVISORY'?(result.provisional?'Provisional OCR suggestions':'Advisory only'):'Needs marker review')}</p>
     <ul class="suggestion-list">${result.criteria.map(row=>`<li><strong>${esc(row.label)}</strong>${row.score!==undefined?` · ${row.score} suggested marks
-      <blockquote lang="bn">${esc(row.evidence)}</blockquote><button class="text-button" data-source-page="${row.source.page}">View original page ${row.source.page}</button>${ocrConfidenceLabel(row)}`:' · No suggestion'}
+      <blockquote lang="bn">${esc(row.evidence)}</blockquote><button class="text-button" data-source-page="${row.source.page}" data-evidence-criterion="${row.criterion}">View original page ${row.source.page}</button>${ocrConfidenceLabel(row)}`:' · No suggestion'}
       <p class="small">${esc(row.rationale)}</p></li>`).join('')}</ul>`:'<p>Run automatic assessment or save verified text to generate suggestions.</p>'}
     ${writable()?btn('Generate Suggestions','suggestion','rubric',true):''}
     ${writable()&&result?.status==='ADVISORY'&&item.scoringMode==='CRITERIA'?btn('Use Matched Suggestions','apply-suggestions','rubric',true):''}</section>`;
@@ -417,7 +418,7 @@ function profile(){return shell(`${heading('Your Profile','Manage your assessmen
 function render(){
   const path=location.pathname;
   const previousPage=path==='/review'?$('#review-image'):null;
-  const previousScroll=previousPage?.parentElement.scrollTop||0;
+  const previousScroll=previousPage?.closest('.paper-scroll').scrollTop||0;
   $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/audit':auditPage,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
   hasRendered=true;
   document.title=(`${path.slice(1)||'Dashboard'} · Answer Assessment Assistant`);
@@ -426,8 +427,9 @@ function render(){
   if(page){
     if(previousPage?.getAttribute('src')===page.dataset.pageUrl&&previousPage.naturalWidth>0){
       page.replaceWith(previousPage);
-      previousPage.parentElement.scrollTop=previousScroll;
+      previousPage.closest('.paper-scroll').scrollTop=previousScroll;
     }else page.src=page.dataset.pageUrl;
+    paintEvidence();
   }
   if(!writable())document.querySelectorAll('#review-form input,#review-form textarea,#review-form select,#ocr-text').forEach(el=>el.disabled=true);
 }
@@ -550,13 +552,35 @@ function scheduleReviewPoll(){
     finally{scheduleReviewPoll()}
   },2500);
 }
-function showPage(page){
+function paintEvidence(){
+  const highlight=$('.evidence-highlight');
+  if(!highlight)return;
+  const region=highlightedEvidence;
+  highlight.hidden=!region||Number(region.page)!==Number($('#viewer-page').value);
+  if(highlight.hidden)return;
+  for(const [property,field] of [['left','x'],['top','y'],['width','width'],['height','height']]){
+    highlight.style[property]=Number(region[field])*100+'%';
+  }
+}
+function showPage(page, evidence=null){
   const max=Number($('#viewer-page').max);
   if(!Number.isInteger(page)||page<1||page>max)return;
   viewerPage=page;
+  highlightedEvidence=evidence;
   $('#viewer-page').value=page;
-  $('#review-image').src='/api/scripts/'+script().id+'/pages/'+page;
-  $('.paper-scroll').scrollTop=0;
+  const image=$('#review-image'), url='/api/scripts/'+script().id+'/pages/'+page;
+  const reveal=()=>{
+    if(!image.isConnected||highlightedEvidence!==evidence)return;
+    paintEvidence();
+    const viewer=$('.paper-scroll');
+    viewer.scrollTop=evidence?Math.max(0,image.clientHeight*Number(evidence.y)-viewer.clientHeight/4):0;
+  };
+  if(image.getAttribute('src')===url&&image.complete)reveal();
+  else {
+    $('.evidence-highlight').hidden=true;
+    image.addEventListener('load',reveal,{once:true});
+    image.src=url;
+  }
   const pageText=$('[data-ocr-page="'+page+'"]');
   if(pageText)pageText.open=true;
   $('[data-action=prev-page]').disabled=page<=1;
@@ -586,7 +610,7 @@ function assessmentJobPanel(parent){
   const job=jobFor(parent);
   const labels={PENDING:'Queued',RUNNING:'Processing',NEEDS_REVIEW:'Ready to verify',MANUAL_REVIEW:'Needs manual review',STALE:'Outdated',FAILED:'Failed'};
   return job?`<div class="notice assessment-progress${activeStatus(job.state)?' work-in-progress':''}" role="status"><p>${esc(labels[job.state]||job.state)} · ${job.progress}%</p>
-    ${job.state==='MANUAL_REVIEW'?'<p>Check Script OCR for available page text and review any unmatched answers.</p>':job.state==='STALE'?'<p>This assessment is out of date. Run Auto OCR &amp; Assess again.</p>':''}
+    ${job.retry_at?'<p>Waiting for AI provider quota. This job will resume automatically.</p>':job.state==='MANUAL_REVIEW'?'<p>Check Script OCR for available page text and review any unmatched answers.</p>':job.state==='STALE'?'<p>This assessment is out of date. Run Auto OCR &amp; Assess again.</p>':''}
     ${btn('Refresh Job','refresh-job','',true)}</div>`:'';
 }
 async function refreshJob(onlyChanges=false){
@@ -595,7 +619,7 @@ async function refreshJob(onlyChanges=false){
   const response=await fetch('/api/v1/jobs/'+job.job_id,{cache:'no-store'});
   if(!response.ok)throw Error('Assessment job could not be loaded.');
   const latest=await response.json();
-  if(onlyChanges&&job.state===latest.state&&job.progress===latest.progress)return;
+  if(onlyChanges&&job.state===latest.state&&job.progress===latest.progress&&job.retry_at===latest.retry_at)return;
   assessmentJobs.set(id,latest);
   await refresh(true);
 }
@@ -609,7 +633,11 @@ document.addEventListener('click',async event=>{
       if(draft)restoreDraft(draft);
       return;
     }
-    if(target.dataset.sourcePage){showPage(Number(target.dataset.sourcePage));return}
+    if(target.dataset.sourcePage){
+      const evidence=answer().suggestion?.criteria?.find(row=>row.criterion===Number(target.dataset.evidenceCriterion))?.source;
+      showPage(Number(target.dataset.sourcePage),evidence);
+      return;
+    }
     if(target.dataset.copyPage){
       const draft=reviewDraft();
       const page=(script().automationPages||[]).find(p=>p.page===Number(target.dataset.copyPage));

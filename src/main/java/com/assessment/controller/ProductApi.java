@@ -38,9 +38,11 @@ public class ProductApi {
     }
 
     private static Map<String, Object> jobView(Map<String, Object> job) {
-        return Map.of("job_id", job.get("id"), "script_id", job.get("scriptId"), "state", job.get("status"),
+        var response = new LinkedHashMap<>(Map.of("job_id", job.get("id"), "script_id", job.get("scriptId"), "state", job.get("status"),
             "progress", job.get("progress"), "attempts", job.get("attempts"), "model_version", job.get("modelVersion"),
-            "input_hash", job.get("inputSha256"), "rubric_version", job.get("rubricVersion"), "output_refs", job.get("outputs"));
+            "input_hash", job.get("inputSha256"), "rubric_version", job.get("rubricVersion"), "output_refs", job.get("outputs")));
+        if (job.containsKey("retryAt")) response.put("retry_at", job.get("retryAt"));
+        return response;
     }
 
     public record MarkRequest(@JsonProperty("answer_id") String answerId, BigDecimal score,

@@ -14,10 +14,12 @@ public class AssessmentJobs {
     private final WorkspaceService workspaces;
 
     private final DocumentService documents;
+    private final AiAssessment ai;
 
-    public AssessmentJobs(WorkspaceService workspaces, DocumentService documents) {
+    public AssessmentJobs(WorkspaceService workspaces, DocumentService documents, AiAssessment ai) {
         this.workspaces = workspaces;
         this.documents = documents;
+        this.ai = ai;
     }
 
     public Map<String, Object> start(String scriptId, String rubricVersion, String key) throws IOException {
@@ -65,10 +67,11 @@ public class AssessmentJobs {
             } else if (pages > 100 && needsPageOcr) {
                 throw DocumentApi.invalid("Automatic OCR supports up to 100 pages. For longer files, select answer regions.");
             }
-            job.put("modelVersion", OcrWorker.MODEL);
+            String model = ai.version();
+            job.put("modelVersion", model);
             String documentDigest = documents.originalDigest(script);
             job.put("inputSha256", ReportService.hex(ArtifactSigner.canonical(Map.of(
-                "document", documentDigest, "answers", inputs, "model", OcrWorker.MODEL,
+                "document", documentDigest, "answers", inputs, "model", model,
                 "rubric", rubricVersion, "pageCount", job.getOrDefault("pageCount", 0)))));
             job.put("documentSha256", documentDigest);
             job.put("inputs", inputs);

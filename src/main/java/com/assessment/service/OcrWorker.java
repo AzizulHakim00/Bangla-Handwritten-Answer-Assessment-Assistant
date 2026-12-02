@@ -120,7 +120,8 @@ public class OcrWorker {
     private record Change(long version, Consumer<Workspace> action) {}
 
     public static boolean claimable(Map<String, Object> job) {
-        return "PENDING".equals(job.get("status")) || "RUNNING".equals(job.get("status"))
+        return "PENDING".equals(job.get("status"))
+            && (!(job.get("retryAt") instanceof String retryAt) || !Instant.parse(retryAt).isAfter(Instant.now())) || "RUNNING".equals(job.get("status"))
             && Instant.parse(job.get("startedAt").toString()).isBefore(Instant.now().minusSeconds(180));
     }
 

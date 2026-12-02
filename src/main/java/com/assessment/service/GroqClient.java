@@ -46,7 +46,7 @@ public class GroqClient {
 
     public JsonNode vision(String instructions, String image) {
         return complete(visionModel, instructions, List.of(
-            Map.of("type", "text", "text", "Read only the visible handwriting in this image."),
+            Map.of("type", "text", "text", instructions + " Read only the visible handwriting. Return one JSON object."),
             Map.of("type", "image_url", "image_url", Map.of("url", image))), 3500);
     }
 

@@ -354,6 +354,24 @@ async function main() {
       el.querySelector('.document').getBoundingClientRect().bottom <= el.querySelector('.transcription').getBoundingClientRect().top));
     assert.ok(await mobile.locator('.review-main').evaluate(el =>
       el.querySelector('.transcription').getBoundingClientRect().bottom <= el.querySelector('.decision').getBoundingClientRect().top));
+    for (const width of [320, 360, 440, 768, 1024, 1440]) {
+      await teacher.setViewportSize({width, height: 956});
+      for (const route of ['/dashboard', '/scripts', '/rubrics']) {
+        await teacher.goto(base + route);
+        await teacher.locator('main h1').waitFor();
+        const overflow = await teacher.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+        assert.equal(overflow, false, route + ' overflows at ' + width + 'px');
+      }
+      await mobile.setViewportSize({width, height: 956});
+      await mobile.goto(base + review);
+      await mobile.locator('.workbench').waitFor();
+      assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false,
+        'Review overflows at ' + width + 'px');
+    }
+    await teacher.setViewportSize({width: 1280, height: 900});
+    await mobile.emulateMedia({reducedMotion: 'reduce'});
+    assert.equal(await mobile.locator('.button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+    console.log('Responsive screens passed at 320, 360, 440, 768, 1024 and 1440 CSS pixels.');
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
     console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');

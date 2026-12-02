@@ -58,7 +58,7 @@ class _AssessmentAppState extends State<AssessmentApp> {
     scaffoldMessengerKey: messages,
     theme: ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(seedColor: teal),
+      colorScheme: ColorScheme.fromSeed(seedColor: accent),
       scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(
         backgroundColor: canvas,
@@ -69,20 +69,20 @@ class _AssessmentAppState extends State<AssessmentApp> {
         color: Colors.white,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Color(0xFFDBE7E1)),
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: Color(0xFFE8E2EE)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF7FAF8),
+        fillColor: const Color(0xFFFCFAFE),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFD9E4DE)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Color(0xFFE3DAEC)),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFC7D8CF)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: Color(0xFFDCD2E8)),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -93,7 +93,7 @@ class _AssessmentAppState extends State<AssessmentApp> {
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
@@ -101,7 +101,7 @@ class _AssessmentAppState extends State<AssessmentApp> {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(0, 44),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(10),
           ),
         ),
       ),
@@ -238,12 +238,7 @@ class _SignInPageState extends State<SignInPage> {
           children: [
             const Align(
               alignment: Alignment.centerLeft,
-              child: CircleAvatar(
-                radius: 28,
-                backgroundColor: Color(0xFFDFF2EC),
-                foregroundColor: teal,
-                child: Icon(Icons.fact_check_outlined, size: 30),
-              ),
+              child: AssessmentIllustration('ROBOT', size: 70),
             ),
             const SizedBox(height: 16),
             Text(
@@ -328,14 +323,29 @@ class _SignInPageState extends State<SignInPage> {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: OutlinedButton(
                         onPressed: busy ? null : () => login(role),
-                        child: Column(
-                          children: [
-                            Text('Demo $label'),
-                            Text(
-                              '${role.toLowerCase()}@$demo',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          child: Row(
+                            children: [
+                              AssessmentIllustration(role, size: 42),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('Demo $label'),
+                                    Text(
+                                      '${role.toLowerCase()}@$demo',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const Icon(Icons.chevron_right, size: 18),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -462,10 +472,18 @@ class _HomePageState extends State<HomePage> {
           children: [
             Section(
               children: [
-                Text(
-                  '$role workspace',
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(color: ink, fontWeight: FontWeight.w800),
+                Row(
+                  children: [
+                    AssessmentIllustration(workspace.role, size: 52),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '$role workspace',
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(color: ink, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(workspace.email),
@@ -486,7 +504,7 @@ class _HomePageState extends State<HomePage> {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   minTileHeight: 62,
-                  leading: Icon(icon, color: teal),
+                  leading: Icon(icon, color: accent),
                   title: Text(label),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(

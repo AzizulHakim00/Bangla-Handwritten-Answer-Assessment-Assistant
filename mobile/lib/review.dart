@@ -1198,8 +1198,8 @@ class _RegionEditorState extends State<_RegionEditor> {
                           rect: scale,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: teal.withValues(alpha: 0.24),
-                              border: Border.all(color: teal, width: 2),
+                              color: accent.withValues(alpha: 0.24),
+                              border: Border.all(color: accent, width: 2),
                             ),
                           ),
                         ),

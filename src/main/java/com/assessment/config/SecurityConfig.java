@@ -62,7 +62,7 @@ public class SecurityConfig {
             .addFilterBefore(new LoginThrottle(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(localDemoLogin.roleLoginFilter(), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
-            .requestMatchers("/login", "/css/**", "/js/**", "/error").permitAll()
+            .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/exams", "/api/exams/*", "/api/rubrics", "/api/uploads", "/api/scripts/*/assignment", "/api/scripts/*/binding").hasRole("TEACHER")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/approve", "/api/scripts/*/return", "/api/scripts/*/appeals/resolve").hasRole("MODERATOR")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/appeals").hasAnyRole("TEACHER", "MODERATOR")

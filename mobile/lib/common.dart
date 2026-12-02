@@ -6,9 +6,9 @@ import 'package:flutter/services.dart';
 import 'api.dart';
 import 'workspace.dart';
 
-const ink = Color(0xFF102B32);
-const teal = Color(0xFF056A62);
-const canvas = Color(0xFFF3F7F5);
+const ink = Color(0xFF292533);
+const accent = Color(0xFF6644D9);
+const canvas = Color(0xFFF7F6F8);
 
 void notice(BuildContext context, String message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
@@ -62,7 +62,7 @@ class PageContent extends StatelessWidget {
       children: [
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: const BoxConstraints(maxWidth: 920),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: children,
@@ -74,7 +74,7 @@ class PageContent extends StatelessWidget {
     if (MediaQuery.disableAnimationsOf(context)) return content;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
       child: content,
       builder: (context, progress, child) => Opacity(
@@ -294,3 +294,43 @@ Future<void> download(
 }
 
 const decimalKeyboard = TextInputType.numberWithOptions(decimal: true);
+
+/// A shared illustration sheet keeps the web and mobile role artwork consistent.
+class AssessmentIllustration extends StatelessWidget {
+  const AssessmentIllustration(this.name, {super.key, this.size = 48});
+  final String name;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final (column, row) = switch (name.toUpperCase()) {
+      'MARKER' => (1, 0),
+      'MODERATOR' => (2, 0),
+      'ROBOT' => (0, 1),
+      'PAPER' => (1, 1),
+      'VERIFIED' => (2, 1),
+      _ => (0, 0),
+    };
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: size,
+        child: ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: -column * size,
+                top: -row * size,
+                width: size * 3,
+                height: size * 2,
+                child: Image.asset(
+                  'assets/assessment-illustrations.webp',
+                  fit: BoxFit.fill,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

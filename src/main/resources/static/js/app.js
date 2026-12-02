@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.02-r9';
+const release='2026.12.03-r10';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const isolatedDemoWorkspace=document.querySelector('meta[name=isolated-demo-workspace]')?.content==='true';
@@ -44,7 +44,9 @@ const roleNav=()=>[
 ];
 const badge=s=>`<span class="badge ${s==='Approved'?'green':s==='To Review'?'orange':'purple'}">${esc(s)}</span>`;
 const examName=id=>esc(state.exams.find(e=>e.id===id)?.name||'Unknown exam');
-function shell(content,page){return `<header><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">T</a><a href="/profile" class="teacher">${esc(state.role||"Teacher")}⌄</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}">${icon(i)}${n}</a>`).join('')}</div>`}
+const roleIllustration=()=>['TEACHER','MARKER','MODERATOR'].includes(state.role)?state.role.toLowerCase():'teacher';
+const illustration=(name,extra='')=>`<span class="app-art art-${name} ${extra}" aria-hidden="true"></span>`;
+function shell(content,page){return `<header class="workspace-sidebar"><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">${illustration(roleIllustration())}</a><a href="/profile" class="teacher">${esc(state.role||'Teacher')}</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" ${page===n?'aria-current="page"':''} href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}" ${location.pathname===u?'aria-current="page"':''}>${icon(i)}${n}</a>`).join('')}</div>`}
 const heading=(title,desc,action='')=>`<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`;
 function rubricLabel(record){
   const scope=record.rubricScope;
@@ -57,7 +59,7 @@ function table(rows){
     <td data-label="Script"><a class="script-link" href="/review?script=${s.id}" title="${esc(s.id)}">${esc(s.candidateToken||s.id)}</a></td>
     <td data-label="Exam / rubric" lang="bn">${examName(s.exam)}<div class="small muted">${esc(rubricLabel(s))}</div></td>
     <td data-label="Status">${badge(s.status)}<div class="small muted">${esc(s.updated?.slice(0,10)||'')}</div></td>
-    <td data-label="Actions"><div class="script-actions">${link('Open','/review?script='+s.id,'',true)}${teacher()?`<button class="button secondary" data-assignment="${s.id}">Assign</button>${canRebind(s)?`<button class="button secondary" data-binding="${s.id}">Change Exam / Rubric</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">No scripts match this selection.</p>';
+    <td data-label="Actions"><div class="script-actions">${link('Open','/review?script='+s.id,'',true)}${teacher()?`<button class="button secondary" data-assignment="${s.id}">Assign</button>${canRebind(s)?`<button class="button secondary" data-binding="${s.id}">Change Exam / Rubric</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty-state">${illustration('paper')}<p class="empty">No scripts match this selection.</p></div>`;
 }
 function dashboard(){
   const action = teacher()?link('Create Exam','/exams?create=1','plus'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file');
@@ -68,6 +70,7 @@ function dashboard(){
     ['check',state.scripts.filter(s=>s.approvedSnapshot||s.status==='Approved').length,'Approved','mint']
   ];
   return shell(`${heading('Welcome, '+esc(state.role||'Teacher'),teacher()?'Prepare exams, publish rubrics and assign answer scripts.':moderator()?'Review submitted marks and manage appeals.':'Review assigned answers against the original handwriting.',action)}
+    <section class="workspace-welcome"><div><h2>${teacher()?'Prepare your next assessment':moderator()?'Review submitted assessments':'Your next answer is ready to review'}</h2><p>${teacher()?'Create an exam, publish its rubric and upload the answer scripts.':moderator()?'Check the submitted marks and supporting evidence.':'Compare the transcription and rubric against the original pages.'}</p>${teacher()?link('Upload Scripts','/upload','upload'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}</div>${illustration('robot','welcome-art')}</section>
     <div class="stats">${stats.map(([i,n,t,c])=>`<a href="/scripts" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div></a>`).join('')}</div>
     <section class="panel recent"><div class="section-heading"><h2>Recent Answer Scripts</h2><a href="/scripts">View All ${icon('arrow')}</a></div>${table([...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5))}</section>
     ${teacher()?`<div class="form-actions">${link('Publish Rubric','/rubrics','rubric',true)}${link('Upload Scripts','/upload','upload')}</div>`:''}`, 'Dashboard');
@@ -387,7 +390,7 @@ function login(){
       ${logo}
       <h1>Answer Assessment<br>Assistant</h1>
       <p>Bangla Handwritten Answer<br> Assessment for Schools<br> and Examinations</p>
-      <div class="books"><div></div><div></div><div></div></div><span class="plant">☘</span>
+      ${illustration('robot','login-illustration')}
     </div>
     <section class="login-card">
       <h1>Sign In</h1>
@@ -401,7 +404,7 @@ function login(){
             ${csrfField()}
             ${[['TEACHER','Teacher','rubric'],['MODERATOR','Moderator','shield'],['MARKER','Marker','edit']].map(([role,label,glyph])=>`
               <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-email-${role}">
-                ${icon(glyph)}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
+                ${illustration(role.toLowerCase(),'role-avatar')}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
               </button>`).join('')}
           </form>
         </section>` : ''}
@@ -410,7 +413,7 @@ function login(){
     </section>
   </div>`;
 }
-function profile(){return shell(`${heading('Your Profile','Manage your assessment workspace.')}<section class="panel narrow"><div class="profile-avatar">T</div><h2>${esc(state.user||"School account")}</h2><p class="muted">${esc(state.role||"")} · Academic assessment workspace</p><div class="form-actions">${btn('Sign Out','logout','',true)}</div></section>`,'')}
+function profile(){return shell(`${heading('Your Profile','Manage your assessment workspace.')}<section class="panel narrow"><div class="profile-avatar">${illustration(roleIllustration())}</div><h2>${esc(state.user||"School account")}</h2><p class="muted">${esc(state.role||"")} · Academic assessment workspace</p><div class="form-actions">${btn('Sign Out','logout','',true)}</div></section>`,'')}
 function render(){
   const path=location.pathname;
   const previousPage=path==='/review'?$('#review-image'):null;

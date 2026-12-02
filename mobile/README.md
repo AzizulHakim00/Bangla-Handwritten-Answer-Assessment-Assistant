@@ -36,17 +36,18 @@ Use Safari on the iPhone over private HTTPS. This route uses your current applic
 $env:ASSESSMENT_FORWARD_HEADERS = 'framework'
 $env:ASSESSMENT_SECURE_COOKIES = 'true'
 $env:ASSESSMENT_LOCAL_DEMO = 'false'
-docker compose up -d --no-deps --no-build app
+$env:ASSESSMENT_DEMO_WORKSPACE = 'true'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 if ($LASTEXITCODE -ne 0) { throw 'The assessment server could not restart.' }
 tailscale serve --bg http://127.0.0.1:8085
 ```
 
    Run the last command with `& "$env:ProgramFiles\Tailscale\tailscale.exe"` in place of `tailscale` if PowerShell cannot find it. Approve HTTPS for your Tailscale network if Serve prompts you. Serve prints the private HTTPS address.
 
-3. On your iPhone, open that address in Safari. Sign in with your school email and configured server password. For the default local accounts, use `teacher@school.local`, `marker@school.local`, or `moderator@school.local` and the corresponding password in your Windows `.env`.
+3. On your iPhone, open that address in Safari. Choose a demo role below **Sign In** to use the shared test workspace, or enter your school email and configured server password to open the school workspace. For the default local accounts, use `teacher@school.local`, `marker@school.local`, or `moderator@school.local` and the corresponding password in your Windows `.env`.
 4. In Safari, use **Share → Add to Home Screen → Open as Web App → Add**. Keep Docker and Tailscale running on Windows. Sign in from the Home Screen shortcut when prompted.
 
-The commands recreate the application container with HTTPS settings and reuse the existing Docker volumes. All connections use account sign-in while these settings are active. To return to the usual local setup, stop the HTTPS route with `tailscale serve --https=443 off`, open a new PowerShell window, and start the existing stack with its normal settings.
+The commands recreate the application container with HTTPS settings and reuse the existing Docker volumes. Demo sign-ins use a separate workspace for sample data. HTTPS school sign-ins still use the existing passwords. To return to the usual local setup, stop the HTTPS route with `tailscale serve --https=443 off`, open a new PowerShell window, and start the existing stack with its normal settings.
 
 ## Build and sign the native iPhone app
 

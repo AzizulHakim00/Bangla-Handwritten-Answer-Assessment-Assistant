@@ -175,13 +175,26 @@ class AssessmentApi {
     if (message.isEmpty) {
       message = switch (reply.status) {
         403 => 'Access denied. Check your account permissions and refresh.',
-        409 =>
-          'This record changed. Refresh it and check your draft before retrying.',
+        409 => 'This record changed. Refresh it and check your draft before retrying.',
         429 => 'Too many attempts. Wait a moment before retrying.',
         _ => 'Server request failed (HTTP ${reply.status}).',
       };
     }
     throw ApiError(reply.status, message);
+  }
+
+  String? _demoDomain(String markup) {
+    if (!markup.contains('name="local-demo-enabled" content="true"')) {
+      return null;
+    }
+    return markup.contains('name="isolated-demo-workspace" content="true"')
+        ? 'demo.local'
+        : 'school.local';
+  }
+
+  Future<String?> demoDomain() async {
+    final login = _check(await _send('GET', '/login'));
+    return _demoDomain(utf8.decode(login.body));
   }
 
   Future<Data> signIn({
@@ -192,21 +205,19 @@ class AssessmentApi {
   }) async {
     final login = _check(await _send('GET', '/login'));
     final markup = utf8.decode(login.body);
-    final token = RegExp(
-      r'<meta\s+name="csrf-token"\s+content="([^"]+)"',
-    ).firstMatch(markup)?.group(1);
+    final token = RegExp(r'<meta\s+name="csrf-token"\s+content="([^"]+)"')
+        .firstMatch(markup)
+        ?.group(1);
     if (token == null) {
       throw const ApiError(
         0,
         'This address did not return the assessment sign-in page.',
       );
     }
-    if (demoRole != null &&
-        (!isLocalServer(origin) ||
-            !markup.contains('name="local-demo-enabled" content="true"'))) {
+    if (demoRole != null && _demoDomain(markup) == null) {
       throw const ApiError(
         0,
-        'Demo sign-in requires the local demo server. Use the USB connection described in the setup guide.',
+        'Demo sign-in is disabled for this server address.',
       );
     }
     final form = Uri(

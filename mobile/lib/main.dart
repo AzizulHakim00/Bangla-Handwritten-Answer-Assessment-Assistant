@@ -1,3 +1,5 @@
+import 'dart:async';
+
 // The app uses Flutter’s bundled Material components.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -140,10 +142,49 @@ class _SignInPageState extends State<SignInPage> {
   final password = TextEditingController();
   final otp = TextEditingController();
   bool hide = true, extra = false, busy = false;
-  String? error;
+  String? error, demoDomain;
+  Timer? demoDebounce;
+  AssessmentApi? demoProbe;
+
+  @override
+  void initState() {
+    super.initState();
+    checkDemo();
+  }
+
+  Future<void> checkDemo() async {
+    final selected = address.text.trim();
+    if (selected.isEmpty) return;
+    AssessmentApi? probe;
+    try {
+      probe = widget.apiFactory(selected);
+      demoProbe = probe;
+      final domain = await probe.demoDomain();
+      if (mounted &&
+          identical(demoProbe, probe) &&
+          selected == address.text.trim()) {
+        setState(() => demoDomain = domain);
+      }
+    } catch (_) {
+      // The normal sign-in action will report connection errors if needed.
+    } finally {
+      if (identical(demoProbe, probe)) demoProbe = null;
+      probe?.close();
+    }
+  }
+
+  void changeAddress(String _) {
+    demoDebounce?.cancel();
+    demoProbe?.close();
+    demoProbe = null;
+    setState(() => demoDomain = null);
+    demoDebounce = Timer(const Duration(milliseconds: 350), checkDemo);
+  }
 
   @override
   void dispose() {
+    demoDebounce?.cancel();
+    demoProbe?.close();
     address.dispose();
     email.dispose();
     password.dispose();
@@ -188,12 +229,7 @@ class _SignInPageState extends State<SignInPage> {
 
   @override
   Widget build(BuildContext context) {
-    final uri = Uri.tryParse(address.text.trim());
-    final demo =
-        uri != null &&
-        uri.scheme == 'http' &&
-        isLocalServer(uri) &&
-        uri.host != '10.0.2.2';
+    final demo = demoDomain;
     return AppPage(
       title: 'Bangla Assessment',
       children: [
@@ -270,22 +306,38 @@ class _SignInPageState extends State<SignInPage> {
               ),
           ],
         ),
-        if (demo)
+        if (demo != null)
           Section(
-            title: 'Local demo',
+            title: 'Try the demo',
             children: [
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
+              Text(
+                demo == 'demo.local'
+                    ? 'Choose a role in the shared test workspace.'
+                    : 'Choose a role for local testing.',
+              ),
+              const SizedBox(height: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (role, label) in const [
                     ('TEACHER', 'Teacher'),
-                    ('MARKER', 'Marker'),
                     ('MODERATOR', 'Moderator'),
+                    ('MARKER', 'Marker'),
                   ])
-                    OutlinedButton(
-                      onPressed: busy ? null : () => login(role),
-                      child: Text('Demo $label'),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: OutlinedButton(
+                        onPressed: busy ? null : () => login(role),
+                        child: Column(
+                          children: [
+                            Text('Demo $label'),
+                            Text(
+                              '${role.toLowerCase()}@$demo',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                 ],
               ),
@@ -309,7 +361,7 @@ class _SignInPageState extends State<SignInPage> {
                   address,
                   type: TextInputType.url,
                   enabled: !busy,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: changeAddress,
                 ),
               ],
             ),

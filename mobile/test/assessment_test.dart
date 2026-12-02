@@ -8,6 +8,10 @@ class DemoApi extends AssessmentApi {
   DemoApi(super.origin);
 
   @override
+  Future<String?> demoDomain() async =>
+      origin.scheme == 'https' ? 'demo.local' : 'school.local';
+
+  @override
   Future<Data> signIn({
     String email = '',
     String password = '',
@@ -82,6 +86,24 @@ void main() {
     expect(find.text('Demo Teacher'), findsNothing);
   });
 
+  testWidgets('HTTPS server advertises demo logins below school sign-in', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      AssessmentApp(
+        apiFactory: DemoApi.new,
+        server: 'https://assessment.example',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Teacher'), findsOneWidget);
+    expect(find.text('teacher@demo.local'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Demo Teacher')).dy,
+      greaterThan(tester.getTopLeft(find.text('Sign in').last).dy),
+    );
+  });
+
   for (final role in ['Teacher', 'Marker', 'Moderator']) {
     testWidgets('shows the correct assessment workspace for $role', (
       tester,
@@ -89,6 +111,7 @@ void main() {
       await tester.pumpWidget(AssessmentApp(apiFactory: DemoApi.new));
       expect(find.text('School email'), findsOneWidget);
       expect(find.text('Authenticator code'), findsNothing);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Demo $role'));
       await tester.tap(find.text('Demo $role'));
       await tester.pumpAndSettle();

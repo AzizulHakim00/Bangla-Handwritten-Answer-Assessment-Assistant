@@ -85,9 +85,8 @@ class _ReviewPageState extends State<ReviewPage> {
   @override
   void initState() {
     super.initState();
-    job = rows(
-      workspace.snapshot['jobs'],
-    ).lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
+    job = rows(workspace.snapshot['jobs'])
+        .lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
     page = initialPage(answer);
     loadImage();
     if (script['pages'] == null && script.isNotEmpty) {
@@ -170,9 +169,8 @@ class _ReviewPageState extends State<ReviewPage> {
             );
       await workspace.refresh();
       if (!mounted) return;
-      final fromWorkspace = rows(
-        workspace.snapshot['jobs'],
-      ).lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
+      final fromWorkspace = rows(workspace.snapshot['jobs'])
+          .lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
       setState(() {
         job = fromWorkspace['job_id'] == currentId && latest.isNotEmpty
             ? latest
@@ -591,12 +589,13 @@ class _ReviewPageState extends State<ReviewPage> {
   Widget transcription() {
     final edit = draft;
     final candidate = str(regionJob['candidate']);
-    final sourcePages = evidenceRegions(
-      answer,
-    ).map((entry) => integer(entry['page'], 1)).toSet();
-    final confidence = rows(
-      regionJob['sourceSpans'],
-    ).map((span) => span['ocrConfidence']).whereType<num>().toList();
+    final sourcePages = evidenceRegions(answer)
+        .map((entry) => integer(entry['page'], 1))
+        .toSet();
+    final confidence = rows(regionJob['sourceSpans'])
+        .map((span) => span['ocrConfidence'])
+        .whereType<num>()
+        .toList();
     final quality = confidence.isEmpty
         ? null
         : confidence.reduce((a, b) => a + b) / confidence.length;
@@ -1065,8 +1064,16 @@ class _ReviewPageState extends State<ReviewPage> {
                 semanticsLabel:
                     'Assessment ${jobLabel(job['state'])}, ${job['progress'] ?? 0} percent',
               ),
-              LinearProgressIndicator(
-                value: (integer(job['progress']) / 100).clamp(0.0, 1.0),
+              TweenAnimationBuilder<double>(
+                tween: Tween(
+                  end: (integer(job['progress']) / 100).clamp(0.0, 1.0),
+                ),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 240),
+                curve: Curves.easeOut,
+                builder: (context, value, _) =>
+                    LinearProgressIndicator(value: value),
               ),
             ],
           ],
@@ -1116,13 +1123,12 @@ class _RegionEditor extends StatefulWidget {
 }
 
 class _RegionEditorState extends State<_RegionEditor> {
-  late final Future<double> ratio = decodeImageFromList(widget.bytes).then((
-    image,
-  ) {
-    final result = image.width / image.height;
-    image.dispose();
-    return result;
-  });
+  late final Future<double> ratio = decodeImageFromList(widget.bytes)
+      .then((image) {
+        final result = image.width / image.height;
+        image.dispose();
+        return result;
+      });
   Offset? anchor;
   late Rect? selection = widget.original == null
       ? null

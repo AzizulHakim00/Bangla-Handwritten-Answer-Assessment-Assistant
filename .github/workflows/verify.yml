@@ -92,6 +92,7 @@ jobs:
         if: matrix.engine == 'webkit'
         env:
           ASSESSMENT_LOCAL_DEMO: "false"
+          ASSESSMENT_DEMO_WORKSPACE: "true"
           ASSESSMENT_SECURE_COOKIES: "true"
           ASSESSMENT_FORWARD_HEADERS: framework
         run: |

@@ -30,8 +30,16 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Install Android SDK components
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          sdk_dir="$RUNNER_TEMP/android-sdk"
+          cli_dir="$RUNNER_TEMP/android-cli"
+          mkdir -p "$sdk_dir/cmdline-tools" "$cli_dir"
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$cli_dir/tools.zip"
+          unzip -q "$cli_dir/tools.zip" -d "$cli_dir"
+          mv "$cli_dir/cmdline-tools" "$sdk_dir/cmdline-tools/latest"
+          manager="$sdk_dir/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$manager" --sdk_root="$sdk_dir" --licenses >/dev/null || true
+          "$manager" --sdk_root="$sdk_dir" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
+          printf 'ANDROID_HOME=%s\nANDROID_SDK_ROOT=%s\n' "$sdk_dir" "$sdk_dir" >> "$GITHUB_ENV"
       - run: flutter pub get
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub

@@ -55,6 +55,7 @@ jobs:
   browser:
     needs: verify
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -74,6 +75,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Use the verified Ubuntu package mirror for WebKit
+        if: matrix.engine == 'webkit'
+        run: |
+          sudo find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' \) \
+            -exec sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#https://azure.archive.ubuntu.com/ubuntu#g' {} +
       - name: Install Playwright
         run: |
           npm install --prefix "$RUNNER_TEMP/p33-browser" --no-save playwright@1.57.0

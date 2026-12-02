@@ -8,6 +8,10 @@ services:
     environment:
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/answer_assessment?replicaSet=assessment&serverSelectionTimeoutMS=10000}
       ASSESSMENT_PARTITIONED: "true"
+      ASSESSMENT_AI_ENABLED: ${ASSESSMENT_AI_ENABLED:-false}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      ASSESSMENT_AI_VISION_MODEL: ${ASSESSMENT_AI_VISION_MODEL:-qwen/qwen3.8-27b}
+      ASSESSMENT_AI_TEXT_MODEL: ${ASSESSMENT_AI_TEXT_MODEL:-openai/gpt-oss-20b}
       SCRIPT_STORAGE: /data/scripts
       TEACHER_PASSWORD: ${TEACHER_PASSWORD:-}
       MARKER_PASSWORD: ${MARKER_PASSWORD:-}

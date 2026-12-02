@@ -12,3 +12,6 @@ body{background:#f7f6f8;color:var(--ink);line-height:1.6}h1{font-size:30px;font-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.ui-ripple{display:none}.button:hover,.demo-role:hover .app-art,.stat:hover .stat-icon{transform:none!important}}
 /* Short landscape screens keep the account controls in the normal sidebar flow. */
 @media(min-width:901px) and (max-height:700px){.workspace-sidebar .account{position:static;margin-top:22px;padding-top:16px}.workspace-sidebar .topbar{padding-bottom:6px}}
+
+.evidence-page{position:relative}
+.evidence-highlight{position:absolute;pointer-events:none;border:2px solid #7854d4;background:#7854d426;border-radius:3px}

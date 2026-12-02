@@ -18,11 +18,13 @@ public class AssessmentJobWorker {
     private final WorkspaceService workspaces;
     private final OcrWorker ocr;
     private final InstitutionAccounts accounts;
+    private final AiAssessment ai;
 
-    public AssessmentJobWorker(WorkspaceService workspaces, OcrWorker ocr, InstitutionAccounts accounts) {
+    public AssessmentJobWorker(WorkspaceService workspaces, OcrWorker ocr, InstitutionAccounts accounts, AiAssessment ai) {
         this.workspaces = workspaces;
         this.ocr = ocr;
         this.accounts = accounts;
+        this.ai = ai;
     }
 
     @Scheduled(fixedDelay = 2000, initialDelay = 2000)
@@ -43,14 +45,21 @@ public class AssessmentJobWorker {
         String tenant = workspace.id;
         String id = job.get("id").toString(), scriptId = job.get("scriptId").toString();
         var script = WorkspaceService.script(workspace, scriptId);
-        if (!OcrWorker.MODEL.equals(job.get("modelVersion")) || !requestStillAuthorized(tenant, job, script)) {
+        boolean vision = !OcrWorker.MODEL.equals(job.get("modelVersion"));
+        if (vision && (!ai.enabled() || !ai.version().equals(job.get("modelVersion")))
+            || !requestStillAuthorized(tenant, job, script)) {
             workspaces.change(tenant, workspace.version, w -> stale(w, AssessmentJobs.find(w, id)));
             return;
         }
         int pages = ((Number) job.getOrDefault("pageCount", 0)).intValue();
         int pagesDone = ((Number) job.getOrDefault("pagesDone", 0)).intValue();
         if (pagesDone < pages) {
-            processPage(workspace, script, job, pagesDone + 1, pages);
+            processPage(workspace, script, job, pagesDone + 1, pages, vision);
+            return;
+        }
+        if (vision && pages > 0 && !job.containsKey("answerGroups") && (Boolean.TRUE.equals(job.get("wholeScriptAnswer"))
+                || AssessmentApi.answers(script).stream().anyMatch(answer -> DocumentApi.regions(answer).isEmpty()))) {
+            groupPages(workspace, script, job);
             return;
         }
         var inputs = (List<Map<String, Object>>) job.get("inputs");
@@ -69,14 +78,40 @@ public class AssessmentJobWorker {
             current.put("lease", lease);
             current.put("status", "RUNNING");
             current.put("startedAt", Instant.now().toString());
+            current.remove("retryAt");
             current.put("attempts", ((Number) current.get("attempts")).intValue() + 1);
             current.put("stepAttempts", attempt + 1);
         });
         var regions = DocumentApi.regions(answer);
-        var extracted = regions.isEmpty() || Boolean.TRUE.equals(job.get("wholeScriptAnswer"))
-            ? ScriptTranscription.forAnswer(ScriptTranscription.pages(script), AssessmentApi.answers(script), question)
-            : attempt >= 3 ? Map.<String, Object>of("status", "MANUAL_REVIEW", "candidate", "", "message", OcrWorker.MANUAL, "sourceSpans", List.of())
-            : ocr.recognize(script, regions, job.get("documentSha256"));
+        var pagesForScript = ScriptTranscription.pages(script);
+        boolean usePageText = regions.isEmpty() || Boolean.TRUE.equals(job.get("wholeScriptAnswer"));
+        boolean useLocalRegions = vision && !usePageText && regions.size() > 3;
+        Map<String, Object> extracted;
+        Map<String, Object> advice = null;
+        if (vision) {
+            try {
+                extracted = usePageText ? ai.groupedAnswer(pagesForScript,
+                    (List<?>) job.getOrDefault("answerGroups", List.of()), question)
+                    : attempt >= 3 ? manualExtraction()
+                    : useLocalRegions ? ocr.recognize(script, regions, job.get("documentSha256"))
+                    : ai.readRegions(script, regions, job.get("documentSha256"));
+            } catch (GroqClient.Unavailable ex) {
+                if (defer(tenant, id, lease, attempt, ex)) return;
+                extracted = manualExtraction();
+            }
+            try {
+                advice = ai.suggest(answer, extracted, attempt >= 3);
+            } catch (GroqClient.Unavailable ex) {
+                if (defer(tenant, id, lease, attempt, ex)) return;
+                advice = ai.suggest(answer, extracted, true);
+            }
+        } else {
+            extracted = usePageText ? ScriptTranscription.forAnswer(pagesForScript, AssessmentApi.answers(script), question)
+                : attempt >= 3 ? manualExtraction() : ocr.recognize(script, regions, job.get("documentSha256"));
+        }
+        var completedExtraction = extracted;
+        var completedAdvice = advice;
+        String scoredText = Objects.toString(answer.get("ocr"), "");
         for (int retry = 0; retry < 5; retry++) {
             var latest = workspaces.readWithoutAudit(tenant);
             try {
@@ -89,20 +124,21 @@ public class AssessmentJobWorker {
                         return;
                     }
                     var latestAnswer = DocumentApi.answer(latestScript, question);
-                    if (!matches(current, input, latestAnswer)) {
+                    if (!matches(current, input, latestAnswer)
+                        || vision && !scoredText.equals(Objects.toString(latestAnswer.get("ocr"), ""))) {
                         stale(w, current);
                         return;
                     }
-                    var extraction = new LinkedHashMap<>(extracted);
+                    var extraction = new LinkedHashMap<>(completedExtraction);
                     extraction.put("id", id + "-Q" + question);
                     extraction.put("completedAt", Instant.now().toString());
                     extraction.put("inputSha256", job.get("inputSha256"));
-                    extraction.put("modelVersion", OcrWorker.MODEL);
+                    extraction.put("modelVersion", vision && !useLocalRegions ? ai.version() : OcrWorker.MODEL);
                     extraction.put("rubricVersion", latestAnswer.getOrDefault("rubricVersion", "legacy"));
                     DocumentApi.preserveOcr(latestAnswer, extraction);
                     if (latestAnswer.get("ocrJob") instanceof Map<?, ?> previous) DocumentApi.preserveOcr(latestAnswer, previous);
                     latestAnswer.put("ocrJob", extraction);
-                    var suggestion = Suggestions.evaluate(latestAnswer, extraction);
+                    var suggestion = vision ? completedAdvice : Suggestions.evaluate(latestAnswer, extraction);
                     latestAnswer.put("suggestion", suggestion);
                     var results = (List<Map<String, Object>>) current.get("outputs");
                     results.add(Map.of("question", question, "answer_id", latestAnswer.getOrDefault("id", "legacy"),
@@ -125,7 +161,7 @@ public class AssessmentJobWorker {
         }
     }
 
-    private void processPage(Workspace workspace, Map<String, Object> script, Map<String, Object> job, int page, int count) {
+    private void processPage(Workspace workspace, Map<String, Object> script, Map<String, Object> job, int page, int count, boolean vision) {
         String id = job.get("id").toString(), scriptId = script.get("id").toString(), tenant = workspace.id;
         String lease = UUID.randomUUID().toString();
         int attempts = ((Number) job.getOrDefault("stepAttempts", 0)).intValue();
@@ -134,12 +170,24 @@ public class AssessmentJobWorker {
             current.put("status", "RUNNING");
             current.put("lease", lease);
             current.put("startedAt", Instant.now().toString());
+            current.remove("retryAt");
             current.put("stepAttempts", attempts + 1);
             current.put("attempts", ((Number) current.get("attempts")).intValue() + 1);
             if (page == 1) WorkspaceService.script(w, scriptId).remove("automationPages");
         });
-        var result = attempts >= 3 ? Map.<String, Object>of("status", "FAILED", "candidate", "")
-            : ocr.recognize(script, List.of(ScriptTranscription.pageRegion(page)), job.get("documentSha256"));
+        Map<String, Object> result;
+        if (vision) {
+            try {
+                result = attempts >= 3 ? missingPage(page) : ai.readPage(script, page, job.get("documentSha256"));
+            } catch (GroqClient.Unavailable ex) {
+                if (defer(tenant, id, lease, attempts, ex)) return;
+                result = missingPage(page);
+            }
+        } else {
+            result = attempts >= 3 ? Map.of("status", "FAILED", "candidate", "")
+                : ocr.recognize(script, List.of(ScriptTranscription.pageRegion(page)), job.get("documentSha256"));
+        }
+        var completedPage = result;
         for (int retry = 0; retry < 5; retry++) {
             var latest = workspaces.readWithoutAudit(tenant);
             try {
@@ -152,9 +200,9 @@ public class AssessmentJobWorker {
                         return;
                     }
                     var extracted = new ArrayList<>(ScriptTranscription.pages(target));
-                    var pageResult = new LinkedHashMap<String, Object>(Map.of(
-                        "page", page, "text", result.get("candidate"), "status", result.get("status")));
-                    if (result.get("sourceSpans") instanceof List<?> spans && !spans.isEmpty()
+                    var pageResult = new LinkedHashMap<String, Object>(vision ? completedPage : Map.of(
+                        "page", page, "text", completedPage.get("candidate"), "status", completedPage.get("status")));
+                    if (completedPage.get("sourceSpans") instanceof List<?> spans && !spans.isEmpty()
                         && ((Map<?, ?>) spans.getFirst()).get("ocrConfidence") instanceof Number confidence)
                         pageResult.put("ocrConfidence", confidence);
                     extracted.add(pageResult);
@@ -164,6 +212,72 @@ public class AssessmentJobWorker {
                     current.put("progress", page * 100 / (count + questions));
                     current.put("stepAttempts", 0);
                     current.put("status", "PENDING");
+                });
+                return;
+            } catch (ResponseStatusException ex) {
+                if (ex.getStatusCode().value() != 409) throw ex;
+            }
+        }
+    }
+
+    private void groupPages(Workspace workspace, Map<String, Object> script, Map<String, Object> job) {
+        String id = job.get("id").toString(), tenant = workspace.id;
+        String lease = UUID.randomUUID().toString();
+        int attempt = ((Number) job.getOrDefault("stepAttempts", 0)).intValue();
+        workspaces.change(tenant, workspace.version, w -> {
+            var current = AssessmentJobs.find(w, id);
+            current.put("status", "RUNNING");
+            current.put("lease", lease);
+            current.put("startedAt", Instant.now().toString());
+            current.remove("retryAt");
+            current.put("stepAttempts", attempt + 1);
+        });
+        List<Integer> grouping;
+        try {
+            grouping = attempt >= 3 ? List.of() : ai.group(ScriptTranscription.pages(script), AssessmentApi.answers(script));
+        } catch (GroqClient.Unavailable ex) {
+            if (defer(tenant, id, lease, attempt, ex)) return;
+            grouping = List.of();
+        }
+        var completedGrouping = grouping;
+        persistLease(tenant, id, lease, (w, current) -> {
+            var original = WorkspaceService.script(w, script.get("id").toString());
+            if (!requestStillAuthorized(tenant, current, original)) {
+                stale(w, current);
+                return;
+            }
+            current.put("answerGroups", completedGrouping);
+            current.put("stepAttempts", 0);
+            current.put("status", "PENDING");
+        });
+    }
+
+    private static Map<String, Object> manualExtraction() {
+        return Map.of("status", "MANUAL_REVIEW", "candidate", "", "message", OcrWorker.MANUAL,
+            "sourceSpans", List.of(), "uncertain", true);
+    }
+
+    private static Map<String, Object> missingPage(int page) {
+        return Map.of("page", page, "status", "MANUAL_REVIEW", "text", "", "blocks", List.of());
+    }
+
+    private boolean defer(String tenant, String id, String lease, int attempt, GroqClient.Unavailable failure) {
+        if (failure.retrySeconds() == 0 || attempt >= 2) return false;
+        persistLease(tenant, id, lease, (w, current) -> {
+            current.put("status", "PENDING");
+            current.put("retryAt", Instant.now().plusSeconds(failure.retrySeconds()).toString());
+        });
+        return true;
+    }
+
+    private void persistLease(String tenant, String id, String lease,
+        java.util.function.BiConsumer<Workspace, Map<String, Object>> action) {
+        for (int retry = 0; retry < 5; retry++) {
+            var latest = workspaces.readWithoutAudit(tenant);
+            try {
+                workspaces.change(tenant, latest.version, w -> {
+                    var current = AssessmentJobs.find(w, id);
+                    if (lease.equals(current.get("lease"))) action.accept(w, current);
                 });
                 return;
             } catch (ResponseStatusException ex) {

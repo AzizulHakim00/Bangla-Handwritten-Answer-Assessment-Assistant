@@ -21,12 +21,14 @@ public class DocumentApi {
     private final DocumentService documents;
     private final ReportService reports;
     private final ArtifactSigner signer;
+    private final AiAssessment ai;
 
-    public DocumentApi(WorkspaceService workspaces, DocumentService documents, ReportService reports, ArtifactSigner signer) {
+    public DocumentApi(WorkspaceService workspaces, DocumentService documents, ReportService reports, ArtifactSigner signer, AiAssessment ai) {
         this.workspaces = workspaces;
         this.documents = documents;
         this.reports = reports;
         this.signer = signer;
+        this.ai = ai;
     }
 
     @GetMapping("/scripts/{id}/pages/{page}")
@@ -142,11 +144,28 @@ public class DocumentApi {
 
     @PostMapping("/scripts/{id}/suggestion")
     public Workspace suggestion(@PathVariable String id, @RequestBody OcrRequest r) {
+        Map<String, Object> aiSuggestion = null;
+        if (ai.enabled()) {
+            var snapshot = workspaces.readWithoutAudit();
+            var script = WorkspaceService.script(snapshot, id);
+            editable(script);
+            if (snapshot.version != r.version || AssessmentJobs.running(snapshot, script))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Refresh the script after the current assessment finishes.");
+            var answer = answer(script, r.question);
+            var extraction = answer.get("ocrJob") instanceof Map<?, ?> job ? job : Map.of();
+            try { aiSuggestion = ai.suggest(answer, extraction, false); }
+            catch (GroqClient.Unavailable ex) {
+                if (ex.retrySeconds() > 0)
+                    throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "AI quota is busy. Try generating suggestions again later.");
+                aiSuggestion = ai.suggest(answer, extraction, true);
+            }
+        }
+        var completedSuggestion = aiSuggestion;
         return workspaces.change(r.version, w -> {
             var script = WorkspaceService.script(w, id);
             editable(script);
             var answer = answer(script, r.question);
-            var suggestion = Suggestions.evaluate(answer);
+            var suggestion = completedSuggestion == null ? Suggestions.evaluate(answer) : completedSuggestion;
             answer.put("suggestion", suggestion);
             AssessmentApi.audit(w, "SUGGESTION_GENERATED", id, suggestion.get("id").toString());
         });

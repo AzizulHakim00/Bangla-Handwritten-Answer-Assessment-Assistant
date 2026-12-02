@@ -36,8 +36,8 @@ public class SecurityConfig {
         return new PilotMfa(env, accounts);
     }
 
-    @Bean LocalDemoLogin localDemoLogin(Environment env, PilotMfa mfa) {
-        return new LocalDemoLogin(env, mfa);
+    @Bean LocalDemoLogin localDemoLogin(Environment env, PilotMfa mfa, InstitutionAccounts accounts) {
+        return new LocalDemoLogin(env, mfa, accounts);
     }
 
     @Bean DaoAuthenticationProvider institutionalLogin(UserDetailsService users, BCryptPasswordEncoder encoder, PilotMfa mfa) {

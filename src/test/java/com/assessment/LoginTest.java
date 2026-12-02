@@ -43,7 +43,7 @@ class LoginTest {
 @WebMvcTest(PageController.class)
 @Import(SecurityConfig.class)
 @TestPropertySource(properties={"TEACHER_PASSWORD=teacher-test-password","MARKER_PASSWORD=marker-test-password",
-    "MODERATOR_PASSWORD=moderator-test-password", "ASSESSMENT_LOCAL_DEMO=true",
+    "MODERATOR_PASSWORD=moderator-test-password", "ASSESSMENT_LOCAL_DEMO=true", "ASSESSMENT_DEMO_WORKSPACE=true",
     "ASSESSMENT_MFA_SECRETS_JSON={\"teacher@school.local\":\"MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=\"}"})
 class AuthenticatorLoginTest {
     @Autowired MockMvc mvc;

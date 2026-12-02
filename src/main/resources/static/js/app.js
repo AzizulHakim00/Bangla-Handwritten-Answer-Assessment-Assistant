@@ -5,9 +5,11 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.01-r7';
+const release='2026.12.02-r8';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
+const isolatedDemoWorkspace=document.querySelector('meta[name=isolated-demo-workspace]')?.content==='true';
+let hasRendered=false;
 const knownPageCounts=new Map();
 const pageCount=record=>record.pages||knownPageCounts.get(record.id)||(record.mime==='application/pdf'?500:1);
 const canRebind=record=>record.status==='To Review'&&!(record.answers||[record]).some(item=>
@@ -42,7 +44,7 @@ const roleNav=()=>[
 ];
 const badge=s=>`<span class="badge ${s==='Approved'?'green':s==='To Review'?'orange':'purple'}">${esc(s)}</span>`;
 const examName=id=>esc(state.exams.find(e=>e.id===id)?.name||'Unknown exam');
-function shell(content,page){return `<header><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account"><button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">T</a><a href="/profile" class="teacher">${esc(state.role||"Teacher")}⌄</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}">${icon(i)}${n}</a>`).join('')}</div>`}
+function shell(content,page){return `<header><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">T</a><a href="/profile" class="teacher">${esc(state.role||"Teacher")}⌄</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}">${icon(i)}${n}</a>`).join('')}</div>`}
 const heading=(title,desc,action='')=>`<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`;
 function rubricLabel(record){
   const scope=record.rubricScope;
@@ -132,7 +134,8 @@ function reviewControls(parent){
     return `<p class="notice">${parent.status==='Approved'?'The marks have been approved.':'The marks are awaiting moderation.'}${moderator()&&parent.status==='Pending Moderation'?' <a href="/moderation">Open moderation</a>':''}</p>`;
   }
   if(!teacher())return '<p class="notice">The assigned marker can run OCR and submit marks for moderation.</p>';
-  const demoAssignment=parent.marker==='marker@school.local'||(!Object.hasOwn(parent,'marker')&&!Object.hasOwn(parent,'tenant'));
+  const demoMarker=isolatedDemoWorkspace?'marker@demo.local':'marker@school.local';
+  const demoAssignment=parent.marker===demoMarker||(!isolatedDemoWorkspace&&!Object.hasOwn(parent,'marker')&&!Object.hasOwn(parent,'tenant'));
   const switchToMarker=localDemoEnabled&&demoAssignment;
   return `<div class="review-access"><p><strong>Teacher view</strong>${parent.marker?' · '+esc(parent.marker):''}</p>
     <div class="review-controls">
@@ -378,8 +381,7 @@ function login(){
         ${authenticatorEnabled ? `<label for="login-otp">Authenticator code (if assigned)</label>
         <input id="login-otp" name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6">` : ''}
         <button class="button" type="submit">Sign In ${icon('arrow')}</button>
-      </form>
-      <button class="text-button" data-action="forgot">Forgot password?</button>`;
+      </form>`;
   return `<div class="login-page">
     <div class="login-brand">
       ${logo}
@@ -388,20 +390,23 @@ function login(){
       <div class="books"><div></div><div></div><div></div></div><span class="plant">☘</span>
     </div>
     <section class="login-card">
-      <h1>${localDemoEnabled ? 'Demo Sign In' : 'Sign In'}</h1>
-      <p>${localDemoEnabled ? 'Choose a role to open the test workspace.' : 'Access your academic assessment account'}</p>
+      <h1>Sign In</h1>
+      <p>Access your academic assessment account.</p>
+      ${accountLogin}
       ${localDemoEnabled ? `
-        <form id="demo-login-form" class="login-demo-roles" action="/login" method="post">
-          ${csrfField()}
-          <button class="button" type="submit" name="demoRole" value="TEACHER">Demo Teacher ${icon('arrow')}</button>
-          <button class="button" type="submit" name="demoRole" value="MARKER">Demo Marker ${icon('arrow')}</button>
-          <button class="button" type="submit" name="demoRole" value="MODERATOR">Demo Moderator ${icon('arrow')}</button>
-        </form>
-        <details class="login-account"${routeParams.has('error') ? ' open' : ''}>
-          <summary>Use a school account</summary>
-          ${accountLogin}
-        </details>` : accountLogin}
-      <p class="small muted">${localDemoEnabled ? 'Local demo' : 'Use your school account to sign in.'} · Build ${release}</p>
+        <section class="login-demo" aria-labelledby="demo-title">
+          <h2 id="demo-title">Try the demo</h2>
+          <p>${isolatedDemoWorkspace ? 'Choose a role in the shared test workspace.' : 'Choose a role for local testing.'}</p>
+          <form id="demo-login-form" class="login-demo-roles" action="/login" method="post">
+            ${csrfField()}
+            ${[['TEACHER','Teacher','rubric'],['MODERATOR','Moderator','shield'],['MARKER','Marker','edit']].map(([role,label,glyph])=>`
+              <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-email-${role}">
+                ${icon(glyph)}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
+              </button>`).join('')}
+          </form>
+        </section>` : ''}
+      <button class="text-button" data-action="forgot">Forgot password?</button>
+      <p class="small muted">Build ${release}</p>
     </section>
   </div>`;
 }
@@ -411,6 +416,7 @@ function render(){
   const previousPage=path==='/review'?$('#review-image'):null;
   const previousScroll=previousPage?.parentElement.scrollTop||0;
   $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/audit':auditPage,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
+  hasRendered=true;
   document.title=(`${path.slice(1)||'Dashboard'} · Answer Assessment Assistant`);
   if(path!=='/review')return;
   const page=$('#review-image');
@@ -576,7 +582,7 @@ function applySuggestions(){
 function assessmentJobPanel(parent){
   const job=jobFor(parent);
   const labels={PENDING:'Queued',RUNNING:'Processing',NEEDS_REVIEW:'Ready to verify',MANUAL_REVIEW:'Needs manual review',STALE:'Outdated',FAILED:'Failed'};
-  return job?`<div class="notice assessment-progress" role="status"><p>${esc(labels[job.state]||job.state)} · ${job.progress}%</p>
+  return job?`<div class="notice assessment-progress${activeStatus(job.state)?' work-in-progress':''}" role="status"><p>${esc(labels[job.state]||job.state)} · ${job.progress}%</p>
     ${job.state==='MANUAL_REVIEW'?'<p>Check Script OCR for available page text and review any unmatched answers.</p>':job.state==='STALE'?'<p>This assessment is out of date. Run Auto OCR &amp; Assess again.</p>':''}
     ${btn('Refresh Job','refresh-job','',true)}</div>`:'';
 }

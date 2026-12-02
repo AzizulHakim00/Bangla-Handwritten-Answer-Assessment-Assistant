@@ -21,6 +21,7 @@ public class PageController {
     public String loginOrReview(Model model, HttpServletRequest request) {
         model.addAttribute("authenticatorEnabled", mfa.hasConfiguredAccounts());
         model.addAttribute("localDemoEnabled", localDemoLogin.available(request));
+        model.addAttribute("isolatedDemoWorkspace", localDemoLogin.isolatedWorkspace(request));
         return "app";
     }
 

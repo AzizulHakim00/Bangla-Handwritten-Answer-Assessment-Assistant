@@ -1,12 +1,24 @@
-/* Run against a fresh local stack. Install Playwright and Chromium first. */
+/* Run against a fresh local stack. Install Playwright and the selected browser first. */
 const assert = require('node:assert/strict');
-const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engine = process.env.P33_BROWSER_ENGINE || 'chromium';
+assert.ok(['chromium', 'webkit'].includes(engine), 'Select chromium or webkit');
+const iphone = devices['iPhone 16 Pro Max'] || {
+  ...devices['iPhone 15 Pro Max'],
+  viewport: { width: 440, height: 956 },
+  screen: { width: 440, height: 956 },
+  deviceScaleFactor: 3,
+  isMobile: true,
+  hasTouch: true,
+};
+const testLocalTls = process.env.P33_BROWSER_LOCAL_TLS === '1';
 
 const base = process.env.P33_BROWSER_URL || 'http://localhost:8085';
 const removeFonts = request => request.abort();
 
-async function signIn(browser, role, mobile = false) {
-  const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : {});
+async function signIn(browser, role, mobile = false, passwordOnly = false) {
+  const profile = engine === 'webkit' ? iphone : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+  const context = await browser.newContext({ ...(mobile ? profile : {}), ignoreHTTPSErrors: testLocalTls });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   page.on('pageerror', error => console.error('Page error:', error.message));
@@ -14,7 +26,14 @@ async function signIn(browser, role, mobile = false) {
   await page.route('https://fonts.gstatic.com/**', removeFonts);
   await page.goto(base + '/login');
   const demoButton = page.getByRole('button', { name: new RegExp('^Demo ' + role + '$', 'i') });
-  if (await demoButton.isVisible()) {
+  if (testLocalTls && !passwordOnly) {
+    await demoButton.waitFor();
+    assert.equal(await demoButton.locator('small').textContent(), role + '@demo.local');
+    const order = await page.locator('#login-form button[type=submit]').evaluate(button =>
+      !!(button.compareDocumentPosition(document.querySelector('#demo-login-form')) & Node.DOCUMENT_POSITION_FOLLOWING));
+    assert.ok(order, 'Demo choices sit below Sign In');
+  }
+  if (!passwordOnly && await demoButton.isVisible()) {
     await demoButton.click();
   } else {
     await page.getByRole('textbox', { name: 'Email address' }).fill(role + '@school.local');
@@ -22,7 +41,16 @@ async function signIn(browser, role, mobile = false) {
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   }
   await page.waitForURL('**/dashboard');
+  if (testLocalTls) {
+    assert.equal(new URL(page.url()).protocol, 'https:');
+    const session = (await context.cookies()).find(cookie => cookie.name === 'JSESSIONID');
+    assert.ok(session?.secure && session.httpOnly, 'HTTPS sign-in needs a secure HttpOnly session cookie');
+  }
   await page.getByRole('heading', { name: new RegExp('Welcome, ' + role, 'i') }).waitFor();
+  if (testLocalTls) {
+    const workspace = await (await page.request.get(base + '/api/workspace')).json();
+    assert.equal(workspace.user, role + (passwordOnly ? '@school.local' : '@demo.local'));
+  }
   return page;
 }
 
@@ -133,11 +161,29 @@ async function testWholeScriptOcr(teacher, marker, key) {
 }
 
 async function main() {
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  const browser = await (engine === 'webkit' ? webkit : chromium).launch(
+    engine === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   try {
     const key = Date.now().toString();
     const examName = 'Bangla assessment updated ' + key;
     const teacher = await signIn(browser, 'teacher');
+    if (testLocalTls) {
+      const school = await signIn(browser, 'teacher', false, true);
+      const privateExam = 'PRIVATE-' + key;
+      await saveWorkspace(school, '/api/exams', {
+        reference: privateExam, name: 'School workspace', subject: 'Bangla', date: '2026-11-30', questions: 1,
+        items: [{ description: 'Test school exam', maximum: 10 }]
+      });
+      const demo = await (await teacher.request.get(base + '/api/workspace')).json();
+      assert.ok(!demo.exams.some(exam => exam.reference === privateExam), 'Demo cannot see school exams');
+      console.log('HTTPS demo and school sign-ins use separate workspaces.');
+      await school.context().close();
+      const motion = await browser.newContext({ignoreHTTPSErrors: true, reducedMotion: 'reduce'});
+      const page = await motion.newPage();
+      await page.goto(base + '/login');
+      assert.equal(await page.locator('.login-card').evaluate(el => getComputedStyle(el).animationName), 'none');
+      await motion.close();
+    }
     await teacher.getByRole('link', { name: 'Create Exam' }).click();
     await teacher.getByLabel('Exam name').fill('Bangla assessment ' + key);
     await teacher.getByLabel('Subject').fill('Bangla');
@@ -261,7 +307,7 @@ async function main() {
     await moderator.getByText('Final marks approved.', { exact: true }).waitFor();
     await moderator.getByRole('navigation', { name: 'Main navigation' }).getByText('Reports').click();
     const examination = moderator.getByLabel('Examination', { exact: true });
-    await examination.press('ArrowDown');
+    await examination.selectOption(exam.id);
     await moderator.waitForURL(url => url.searchParams.get('exam') === exam.id);
     assert.equal(new URL(moderator.url()).searchParams.get('exam'), exam.id);
     const report = await artifact(moderator, 'Signed Bundle');
@@ -310,7 +356,7 @@ async function main() {
       el.querySelector('.transcription').getBoundingClientRect().bottom <= el.querySelector('.decision').getBoundingClientRect().top));
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
-    console.log('Passed Chromium desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
+    console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
   } finally {
     await browser.close();
   }

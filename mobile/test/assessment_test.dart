@@ -113,6 +113,7 @@ void main() {
       expect(find.text('Authenticator code'), findsNothing);
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Demo $role'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Demo $role'));
       await tester.pumpAndSettle();
       expect(find.text('$role workspace'), findsOneWidget);

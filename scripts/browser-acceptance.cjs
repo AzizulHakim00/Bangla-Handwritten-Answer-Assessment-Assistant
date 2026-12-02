@@ -368,6 +368,19 @@ async function main() {
       assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false,
         'Review overflows at ' + width + 'px');
     }
+    await mobile.setViewportSize({width: 956, height: 440});
+    await mobile.goto(base + review);
+    await mobile.locator('.workbench').waitFor();
+    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false,
+      'Landscape phone review overflows');
+    assert.equal(await mobile.locator('header').evaluate(header => {
+      const account = header.querySelector('.account').getBoundingClientRect();
+      return [...header.querySelectorAll('nav a')].some(link => {
+        const bounds = link.getBoundingClientRect();
+        return bounds.left < account.right && bounds.right > account.left &&
+          bounds.top < account.bottom && bounds.bottom > account.top;
+      });
+    }), false, 'Landscape account controls overlap the sidebar links');
     await teacher.setViewportSize({width: 1280, height: 900});
     await mobile.emulateMedia({reducedMotion: 'reduce'});
     assert.equal(await mobile.locator('.button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');

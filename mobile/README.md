@@ -41,7 +41,7 @@ if ($LASTEXITCODE -ne 0) { throw 'The assessment server could not restart.' }
 tailscale serve --bg http://127.0.0.1:8085
 ```
 
-   Run the last command with `& "$env:ProgramFiles\Tailscale	ailscale.exe"` in place of `tailscale` if PowerShell cannot find it. Approve HTTPS for your Tailscale network if Serve prompts you. Serve prints the private HTTPS address.
+   Run the last command with `& "$env:ProgramFiles\Tailscale\tailscale.exe"` in place of `tailscale` if PowerShell cannot find it. Approve HTTPS for your Tailscale network if Serve prompts you. Serve prints the private HTTPS address.
 
 3. On your iPhone, open that address in Safari. Sign in with your school email and configured server password. For the default local accounts, use `teacher@school.local`, `marker@school.local`, or `moderator@school.local` and the corresponding password in your Windows `.env`.
 4. In Safari, use **Share → Add to Home Screen → Open as Web App → Add**. Keep Docker and Tailscale running on Windows. Sign in from the Home Screen shortcut when prompted.

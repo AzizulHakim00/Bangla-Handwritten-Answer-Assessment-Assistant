@@ -1,0 +1,99 @@
+import 'package:bangla_assessment/api.dart';
+import 'package:bangla_assessment/main.dart';
+import 'package:bangla_assessment/workspace.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class DemoApi extends AssessmentApi {
+  DemoApi(super.origin);
+
+  @override
+  Future<Data> signIn({
+    String email = '',
+    String password = '',
+    String otp = '',
+    String? demoRole,
+  }) async {
+    return {
+      'role': demoRole,
+      'user': '${demoRole!.toLowerCase()}@school.local',
+      'version': 1,
+      'exams': <Data>[],
+      'scripts': <Data>[],
+      'assignees': <Data>[],
+      'jobs': <Data>[],
+    };
+  }
+}
+
+void main() {
+  test(
+    'validates server origins and confines cleartext to Android local development',
+    () {
+      expect(
+        validateServer('https://school.example/').origin,
+        'https://school.example',
+      );
+      expect(validateServer(localServer).host, '127.0.0.1');
+      expect(
+        () => validateServer('http://192.168.0.4:8085'),
+        throwsA(isA<ApiError>()),
+      );
+      expect(
+        () => validateServer('https://school.example/path'),
+        throwsA(isA<ApiError>()),
+      );
+      expect(
+        () => validateServer('https://user:pass@school.example'),
+        throwsA(isA<ApiError>()),
+      );
+    },
+  );
+
+  test(
+    'scores in hundredths and preserves the evidence order expected by Spring',
+    () {
+      expect(markCents('6.25')! + markCents('7.50')!, 1375);
+      expect(markCents('7,50'), 750);
+      expect(markCents('7.501'), isNull);
+      expect(markCents('-1'), isNull);
+      final first = {'page': 1, 'x': 0, 'y': 0, 'width': 1, 'height': 1};
+      final second = {...first, 'page': 2};
+      final result = evidenceRegions({
+        'regions': [first],
+        'ocrJob': {
+          'sourceSpans': [
+            {
+              'source': {...first, 'x': 0.0},
+            },
+            {'source': second},
+          ],
+        },
+      });
+      expect(result.map((row) => row['page']).toList(), [1, 2]);
+    },
+  );
+
+  for (final role in ['Teacher', 'Marker', 'Moderator']) {
+    testWidgets('shows the correct assessment workspace for $role', (
+      tester,
+    ) async {
+      await tester.pumpWidget(AssessmentApp(apiFactory: DemoApi.new));
+      expect(find.text('School email'), findsOneWidget);
+      expect(find.text('Authenticator code'), findsNothing);
+      await tester.ensureVisible(find.text('Demo $role'));
+      await tester.tap(find.text('Demo $role'));
+      await tester.pumpAndSettle();
+      expect(find.text('$role workspace'), findsOneWidget);
+      expect(find.text('Answer scripts'), findsOneWidget);
+      expect(
+        find.text('Upload scripts'),
+        role == 'Teacher' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        find.text('Moderation'),
+        role == 'Moderator' ? findsOneWidget : findsNothing,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

@@ -1,0 +1,444 @@
+// The app uses Flutter’s bundled Material components.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+import 'api.dart';
+import 'common.dart';
+import 'records.dart';
+import 'setup.dart';
+import 'workspace.dart';
+
+void main() => runApp(const AssessmentApp());
+
+class AssessmentApp extends StatefulWidget {
+  const AssessmentApp({
+    super.key,
+    this.apiFactory = AssessmentApi.new,
+    this.server = defaultServer,
+  });
+  final AssessmentApi Function(String) apiFactory;
+  final String server;
+
+  @override
+  State<AssessmentApp> createState() => _AssessmentAppState();
+}
+
+class _AssessmentAppState extends State<AssessmentApp> {
+  final navigator = GlobalKey<NavigatorState>();
+  final messages = GlobalKey<ScaffoldMessengerState>();
+  Workspace? workspace;
+  late String server = widget.server;
+
+  void endSession() {
+    final old = workspace;
+    if (old == null || !mounted) return;
+    navigator.currentState?.popUntil((route) => route.isFirst);
+    setState(() => workspace = null);
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+  }
+
+  @override
+  void dispose() {
+    workspace?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Bangla Assessment',
+    debugShowCheckedModeBanner: false,
+    navigatorKey: navigator,
+    scaffoldMessengerKey: messages,
+    theme: ThemeData(
+      useMaterial3: true,
+      colorScheme: ColorScheme.fromSeed(seedColor: teal),
+      scaffoldBackgroundColor: canvas,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: canvas,
+        foregroundColor: ink,
+        centerTitle: false,
+      ),
+      cardTheme: CardThemeData(
+        color: Colors.white,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFFDBE7E1)),
+        ),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFFF7FAF8),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFD9E4DE)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Color(0xFFC7D8CF)),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 15,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 44),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    ),
+    home: workspace == null
+        ? SignInPage(
+            server: server,
+            apiFactory: widget.apiFactory,
+            signedIn: (api, snapshot, address) {
+              setState(() {
+                server = address;
+                workspace = Workspace(api, snapshot, endSession);
+              });
+            },
+          )
+        : HomePage(workspace!),
+  );
+}
+
+class SignInPage extends StatefulWidget {
+  const SignInPage({
+    super.key,
+    required this.server,
+    required this.apiFactory,
+    required this.signedIn,
+  });
+  final String server;
+  final AssessmentApi Function(String) apiFactory;
+  final void Function(AssessmentApi, Data, String) signedIn;
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  late final address = TextEditingController(text: widget.server);
+  final email = TextEditingController();
+  final password = TextEditingController();
+  final otp = TextEditingController();
+  bool hide = true, extra = false, busy = false;
+  String? error;
+
+  @override
+  void dispose() {
+    address.dispose();
+    email.dispose();
+    password.dispose();
+    otp.dispose();
+    super.dispose();
+  }
+
+  Future<void> login([String? demoRole]) async {
+    if (demoRole == null &&
+        (email.text.trim().isEmpty || password.text.isEmpty)) {
+      setState(() => error = 'Enter your school email and password.');
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    AssessmentApi? api;
+    try {
+      api = widget.apiFactory(address.text);
+      final snapshot = await api.signIn(
+        email: email.text,
+        password: password.text,
+        otp: otp.text,
+        demoRole: demoRole,
+      );
+      if (!{'TEACHER', 'MARKER', 'MODERATOR'}.contains(snapshot['role'])) {
+        throw const ApiError(403, 'This account has no assessment role.');
+      }
+      if (mounted) {
+        widget.signedIn(api, snapshot, address.text.trim());
+        api = null;
+      }
+    } catch (failure) {
+      if (mounted) setState(() => error = errorText(failure));
+    } finally {
+      api?.close();
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uri = Uri.tryParse(address.text.trim());
+    final demo =
+        uri != null &&
+        uri.scheme == 'http' &&
+        isLocalServer(uri) &&
+        uri.host != '10.0.2.2';
+    return AppPage(
+      title: 'Bangla Assessment',
+      children: [
+        const SizedBox(height: 8),
+        Section(
+          children: [
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: CircleAvatar(
+                radius: 28,
+                backgroundColor: Color(0xFFDFF2EC),
+                foregroundColor: teal,
+                child: Icon(Icons.fact_check_outlined, size: 30),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Sign in',
+              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                color: ink,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            const Text('Bangla Handwritten Answer Assessment Assistant'),
+            const SizedBox(height: 22),
+            Field(
+              'School email',
+              email,
+              type: TextInputType.emailAddress,
+              enabled: !busy,
+            ),
+            Field(
+              'Password',
+              password,
+              obscure: hide,
+              enabled: !busy,
+              trailing: IconButton(
+                tooltip: hide ? 'Show password' : 'Hide password',
+                onPressed: () => setState(() => hide = !hide),
+                icon: Icon(
+                  hide
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: busy ? null : () => setState(() => extra = !extra),
+                child: Text(
+                  extra ? 'Hide authenticator field' : 'Use authenticator code',
+                ),
+              ),
+            ),
+            if (extra)
+              Field(
+                'Authenticator code',
+                otp,
+                type: TextInputType.number,
+                limit: 6,
+                enabled: !busy,
+              ),
+            FilledButton(
+              onPressed: busy ? null : () => login(),
+              child: Text(busy ? 'Connecting…' : 'Sign in'),
+            ),
+            if (error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+        if (demo)
+          Section(
+            title: 'Local demo',
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  for (final (role, label) in const [
+                    ('TEACHER', 'Teacher'),
+                    ('MARKER', 'Marker'),
+                    ('MODERATOR', 'Moderator'),
+                  ])
+                    OutlinedButton(
+                      onPressed: busy ? null : () => login(role),
+                      child: Text('Demo $label'),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        Section(
+          children: [
+            ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: const Text('Server connection'),
+              subtitle: Text(address.text, overflow: TextOverflow.ellipsis),
+              children: [
+                Field(
+                  'Server address',
+                  address,
+                  type: TextInputType.url,
+                  enabled: !busy,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage(this.workspace, {super.key});
+  final Workspace workspace;
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  bool refreshing = false;
+  @override
+  Widget build(BuildContext context) {
+    final workspace = widget.workspace;
+    final entries = <(String, IconData, Widget)>[
+      if (workspace.teacher)
+        ('Exams and rubrics', Icons.assignment_outlined, ExamsPage(workspace)),
+      ('Answer scripts', Icons.description_outlined, ScriptsPage(workspace)),
+      if (workspace.teacher)
+        ('Upload scripts', Icons.upload_file, ScriptSetup(workspace)),
+      if (workspace.moderator)
+        (
+          'Moderation',
+          Icons.fact_check_outlined,
+          ScriptsPage(workspace, moderation: true),
+        ),
+      if (workspace.reports)
+        (
+          'Results and appeals',
+          Icons.summarize_outlined,
+          ReportsPage(workspace),
+        ),
+      ('Verify signed bundle', Icons.verified_outlined, VerifyPage(workspace)),
+      if (workspace.teacher) ('Audit log', Icons.history, AuditPage(workspace)),
+    ];
+    return ListenableBuilder(
+      listenable: workspace,
+      builder: (context, _) {
+        final role = switch (workspace.role) {
+          'TEACHER' => 'Teacher',
+          'MARKER' => 'Marker',
+          _ => 'Moderator',
+        };
+        final pending = workspace.scripts
+            .where((row) => row['status'] == 'Pending Moderation')
+            .length;
+        final approved = workspace.scripts
+            .where((row) => row['status'] == 'Approved')
+            .length;
+        return AppPage(
+          title: 'Bangla Assessment',
+          actions: [
+            IconButton(
+              tooltip: 'Refresh workspace',
+              onPressed: refreshing
+                  ? null
+                  : () async {
+                      setState(() => refreshing = true);
+                      try {
+                        await workspace.refresh();
+                      } catch (failure) {
+                        if (context.mounted) {
+                          notice(context, errorText(failure));
+                        }
+                      } finally {
+                        if (mounted) setState(() => refreshing = false);
+                      }
+                    },
+              icon: const Icon(Icons.refresh),
+            ),
+            IconButton(
+              tooltip: 'Sign out',
+              onPressed: () async {
+                if (await confirm(
+                  context,
+                  'Sign out?',
+                  'End your assessment session on this device.',
+                  'Sign out',
+                )) {
+                  try {
+                    await workspace.signOut();
+                  } on ApiError catch (_) {
+                    // Local session is cleared even when the server is unreachable.
+                  }
+                }
+              },
+              icon: const Icon(Icons.logout),
+            ),
+          ],
+          children: [
+            Section(
+              children: [
+                Text(
+                  '$role workspace',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: ink,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(workspace.email),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    StatusTag('${workspace.scripts.length} scripts'),
+                    StatusTag('$pending pending moderation'),
+                    StatusTag('$approved approved'),
+                  ],
+                ),
+              ],
+            ),
+            for (final (label, icon, page) in entries)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  minTileHeight: 62,
+                  leading: Icon(icon, color: teal),
+                  title: Text(label),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => page),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

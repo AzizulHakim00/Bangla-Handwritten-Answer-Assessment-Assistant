@@ -85,26 +85,28 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/p33-browser" --no-save playwright@1.57.0
           "$RUNNER_TEMP/p33-browser/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
       - name: Build and start Compose using the local updater
+        env:
+          ASSESSMENT_FORWARD_HEADERS: framework
+          ASSESSMENT_SECURE_COOKIES: "true"
         run: |
-          printf '%s\n' 'ASSESSMENT_LOCAL_DEMO=true' > .env
-          pwsh -NoProfile -File ./scripts/update-local.ps1
+          printf '%s\n' ASSESSMENT_DEMO_WORKSPACE=false ASSESSMENT_LOCAL_DEMO=false ASSESSMENT_SECURE_COOKIES=true > .env
+          pwsh -NoProfile -File ./scripts/update-local.ps1 -EnableDemo
       - name: Enable HTTPS for the iPhone browser check
         if: matrix.engine == 'webkit'
-        env:
-          ASSESSMENT_LOCAL_DEMO: "false"
-          ASSESSMENT_DEMO_WORKSPACE: "true"
-          ASSESSMENT_SECURE_COOKIES: "true"
-          ASSESSMENT_FORWARD_HEADERS: framework
         run: |
           docker compose --profile https up -d --no-build
           for attempt in $(seq 1 30); do
-            if curl -kfsS -o /dev/null https://localhost/login; then exit 0; fi
+            if curl -kfsS https://localhost/login | grep -q 'name="isolated-demo-workspace" content="true"'; then
+              curl -fsS http://localhost:8085/login | grep -q 'name="isolated-demo-workspace" content="true"'
+              exit 0
+            fi
             sleep 2
           done
           exit 1
       - name: Verify the application in ${{ matrix.engine }}
         env:
           P33_BROWSER_ENGINE: ${{ matrix.engine }}
+          P33_BROWSER_ISOLATED_DEMO: "1"
         run: |
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/p33-browser/node_modules/playwright"
           if [ "$P33_BROWSER_ENGINE" = webkit ]; then

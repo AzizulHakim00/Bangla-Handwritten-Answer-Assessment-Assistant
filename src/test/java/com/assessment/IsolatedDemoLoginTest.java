@@ -54,3 +54,30 @@ class IsolatedDemoLoginTest {
             .andExpect(status().isNotFound()).andExpect(unauthenticated());
     }
 }
+
+@WebMvcTest(PageController.class)
+@Import(SecurityConfig.class)
+@TestPropertySource(properties = {"TEACHER_PASSWORD=teacher-test-password", "MARKER_PASSWORD=marker-test-password",
+    "MODERATOR_PASSWORD=moderator-test-password", "ASSESSMENT_DEMO_WORKSPACE=true",
+    "ASSESSMENT_FORWARD_HEADERS=native"})
+class DualTransportDemoLoginTest {
+    @Autowired MockMvc mvc;
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://localhost:8085/login", "https://assessment.example/login"})
+    void bothTransportsSignInToTheSameDemoRole(String url) throws Exception {
+        boolean secure = url.startsWith("https:");
+        mvc.perform(get(url).secure(secure))
+            .andExpect(content().string(containsString("name=\"isolated-demo-workspace\" content=\"true\"")));
+        mvc.perform(post(url).secure(secure).param("demoRole", "TEACHER").with(csrf()))
+            .andExpect(redirectedUrl("/dashboard"))
+            .andExpect(authenticated().withUsername("teacher@demo.local"));
+    }
+
+    @Test void unencryptedRemoteHttpCannotUseDemo() throws Exception {
+        mvc.perform(get("http://assessment.example/login"))
+            .andExpect(content().string(not(containsString("name=\"local-demo-enabled\""))));
+        mvc.perform(post("http://assessment.example/login").param("demoRole", "TEACHER").with(csrf()))
+            .andExpect(status().isNotFound()).andExpect(unauthenticated());
+    }
+}

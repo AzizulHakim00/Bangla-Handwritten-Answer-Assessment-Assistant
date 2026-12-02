@@ -19,9 +19,9 @@ Before starting Compose, set three distinct passwords with at least 12 character
 | `marker@school.local` | Segment assigned answers, request OCR, verify text, score and submit |
 | `moderator@school.local` | Review assigned submissions, return or approve them, resolve appeals and export approved marks |
 
-The localhost Compose login page shows **Demo Teacher**, **Demo Marker**, and **Demo Moderator** for one-click testing. The school-account form appears above the demo choices. Use sample scripts when demo access is on, since anyone with access to the local app can sign in under any demo role. Set `ASSESSMENT_LOCAL_DEMO=false` in your local `.env` to hide the buttons. Institutional accounts and authenticator configurations use credential sign-in.
+The localhost Compose login page shows **Demo Teacher**, **Demo Marker**, and **Demo Moderator** for one-click testing. The school-account form appears above the demo choices. Use sample scripts when demo access is on, since anyone with access to the local app can sign in under any demo role. To disable demo access, set `ASSESSMENT_LOCAL_DEMO=false` and `ASSESSMENT_DEMO_WORKSPACE=false` in `.env`. Institutional accounts and authenticator configurations use credential sign-in.
 
-For a shared test workspace over a private HTTPS connection such as Tailscale Serve, set `ASSESSMENT_DEMO_WORKSPACE=true`, `ASSESSMENT_LOCAL_DEMO=false`, `ASSESSMENT_SECURE_COOKIES=true`, and `ASSESSMENT_FORWARD_HEADERS=framework` before creating the app container. Open the HTTPS sign-in page and choose a demo role below **Sign In**. The Teacher, Moderator, and Marker demo accounts share a separate workspace that starts empty. Create a sample exam as Demo Teacher and upload sample scripts there. The school emails above still sign in to the school workspace.
+Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1 -EnableDemo` from the project folder to set up an isolated test workspace. The updater saves the demo settings in `.env` and confirms availability at the localhost login page. If Tailscale Serve already forwards private HTTPS to port 8085, the same demo buttons appear at that address. The Teacher, Moderator, and Marker demo accounts share a separate workspace that starts empty. Create a sample exam as Demo Teacher and upload sample scripts there. The school emails above still sign in to the school workspace.
 
 Compose starts a MongoDB replica set and an isolated PDFBox/Tesseract worker. The application is bound to localhost. MongoDB and the worker have no published host ports. MongoDB uses a named volume. Originals, encryption keys and the signing registry use the private scripts volume. The browser views rendered pages and can download the original after an authorization check.
 
@@ -38,7 +38,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.02-r8**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.02-r9**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 

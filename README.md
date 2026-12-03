@@ -6,6 +6,8 @@ Academic assessment prototype for Southeast University’s Cryptography and Netw
 
 Set `ASSESSMENT_AI_ENABLED=true` and `GROQ_API_KEY` in the server's `.env` and recreate the `app` container. Use only anonymized scripts approved for processing with Groq. The default models are `qwen/qwen3.8-27b` for page images and `openai/gpt-oss-20b` for answer grouping and rubric suggestions. Both model IDs can be overridden with the variables shown in `.env.example`. The container keeps its normal local OCR mode when AI is disabled.
 
+Set `GROQ_API_FALLBACK_KEY` in the same file to try a second authorized credential when Groq rejects the primary credential, rate-limits the request, or is temporarily unavailable. Keys in the same Groq organization share quota. If only the fallback key is set, the server uses it directly.
+
 Sign in as Marker and open a script. **Auto OCR & Assess** saves each page, groups answer fragments, and proposes criterion marks tied to the source. Unreadable lines and uncertain answer assignments need manual review. If you change the transcription, save it and select **Generate Suggestions** to check that answer again. Markers save their decisions and Moderators approve final marks. Provider quota delays are retried in the background. Large grouping requests can require manual review. Questions with more than three hand-selected regions use local OCR for those regions and AI for rubric suggestions.
 
 ## Run locally

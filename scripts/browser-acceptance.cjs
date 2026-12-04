@@ -191,15 +191,18 @@ async function main() {
     await teacher.getByLabel('Exam date').fill('2026-11-25');
     await teacher.getByLabel('Question 1 description').fill('সালোকসংশ্লেষণ ব্যাখ্যা করো।');
     let examRequests = 0;
+    let releaseExam;
+    const examGate = new Promise(resolve => { releaseExam = resolve; });
     await teacher.route('**/api/exams', async route => {
       if (route.request().method() === 'POST') {
         examRequests++;
-        await new Promise(resolve => setTimeout(resolve, 300));
+        await examGate;
       }
       await route.continue();
     });
     await teacher.locator('#exam-form').getByRole('button', { name: 'Create Exam', exact: true }).click();
     await teacher.locator('#exam-form').evaluate(form => form.requestSubmit());
+    releaseExam();
     await teacher.getByRole('heading', { name: 'Bangla assessment ' + key }).waitFor();
     assert.equal(examRequests, 1, 'Repeated submission must create the exam once');
     await teacher.unroute('**/api/exams');

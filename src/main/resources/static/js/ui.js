@@ -14,3 +14,19 @@ document.addEventListener('click', event => {
   // A preference change can suppress animationend while feedback is present.
   setTimeout(() => ripple.remove(), 750);
 });
+
+// Highlight the upload destination only while a file is over it.
+for (const type of ['dragenter', 'dragover']) {
+  document.addEventListener(type, event => {
+    const dropzone = event.target.closest('#dropzone');
+    if (dropzone) dropzone.classList.add('drag-active');
+  });
+}
+for (const type of ['dragleave', 'drop']) {
+  document.addEventListener(type, event => {
+    const dropzone = event.target.closest('#dropzone');
+    if (dropzone && (type === 'drop' || !dropzone.contains(event.relatedTarget))) {
+      dropzone.classList.remove('drag-active');
+    }
+  });
+}

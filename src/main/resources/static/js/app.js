@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.03-r11';
+const release='2026.12.04-r12';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const isolatedDemoWorkspace=document.querySelector('meta[name=isolated-demo-workspace]')?.content==='true';
@@ -22,7 +22,25 @@ function rememberRubric(){
   history.replaceState(null,'','/rubrics?'+new URLSearchParams({exam:rubricExam,rubric:rubricQuestion}));
   try{sessionStorage.setItem('rubric:'+state.tenant+':'+state.user,JSON.stringify([rubricExam,rubricQuestion]))}catch{}
 }
-const toast=t=>{$('#toast').textContent=t;$('#toast').classList.add('visible');setTimeout(()=>$('#toast').classList.remove('visible'),3500)};
+let toastTimer;
+const toast=t=>{
+  clearTimeout(toastTimer);
+  $('#toast').textContent=t;
+  $('#toast').classList.add('visible');
+  toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),5000);
+};
+let pendingOperation=false;
+function beginOperation(button){
+  pendingOperation=true;
+  document.body.classList.add('request-pending');
+  const disabled=button?.disabled;
+  if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+  return ()=>{
+    pendingOperation=false;
+    document.body.classList.remove('request-pending');
+    if(button){button.disabled=disabled;button.removeAttribute('aria-busy')}
+  };
+}
 const csrfField=()=>`<input type="hidden" name="_csrf" value="${esc(document.querySelector('meta[name=csrf-token]')?.content||'')}">`;
 const btn=(text,action,ic='',secondary=false)=>`<button class="button ${secondary?'secondary':''}" data-action="${action}">${ic?icon(ic):''}${text}</button>`;
 const link=(text,url,ic='',secondary=false)=>`<a class="button ${secondary?'secondary':''}" href="${url}">${ic?icon(ic):''}${text}</a>`;
@@ -62,17 +80,23 @@ function table(rows){
     <td data-label="Status">${badge(s.status)}<div class="small muted">${esc(s.updated?.slice(0,10)||'')}</div></td>
     <td data-label="Actions"><div class="script-actions">${link('Open','/review?script='+s.id,'',true)}${teacher()?`<button class="button secondary" data-assignment="${s.id}">Assign</button>${canRebind(s)?`<button class="button secondary" data-binding="${s.id}">Change Exam / Rubric</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty-state">${illustration('paper')}<p class="empty">No scripts match this selection.</p></div>`;
 }
+function assessmentScene(extra=''){
+  return `<div class="assessment-scene ${extra}" aria-hidden="true">
+    <div class="scene-orbit"></div><div class="scene-paper"><span></span><span></span><span></span><span></span><span></span><i class="scan-beam"></i></div>
+    ${illustration('robot','scene-assistant')}<span class="scene-seal">${icon('check')}</span>
+  </div>`;
+}
 function dashboard(){
   const action = teacher()?link('Create Exam','/exams?create=1','plus'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file');
   const pending = state.scripts.filter(s=>s.status==='Pending Moderation').length;
   const stats = [
-    ['layers',state.scripts.length,teacher()?'Uploaded scripts':'Assigned scripts','blue'],
-    ['shield',pending,'Pending moderation','lavender'],
-    ['check',state.scripts.filter(s=>s.approvedSnapshot||s.status==='Approved').length,'Approved','mint']
+    ['layers',state.scripts.length,teacher()?'Uploaded scripts':'Assigned scripts','blue','/scripts'],
+    ['shield',pending,'Pending moderation','lavender','/scripts?status=Pending+Moderation'],
+    ['check',state.scripts.filter(s=>s.status==='Approved').length,'Approved','mint','/scripts?status=Approved']
   ];
   return shell(`${heading('Welcome, '+esc(state.role||'Teacher'),teacher()?'Prepare exams, publish rubrics and assign answer scripts.':moderator()?'Review submitted marks and manage appeals.':'Review assigned answers against the original handwriting.',action)}
-    <section class="workspace-welcome"><div><h2>${teacher()?'Prepare your next assessment':moderator()?'Review submitted assessments':'Your next answer is ready to review'}</h2><p>${teacher()?'Create an exam, publish its rubric and upload the answer scripts.':moderator()?'Check the submitted marks and supporting evidence.':'Compare the transcription and rubric against the original pages.'}</p>${teacher()?link('Upload Scripts','/upload','upload'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}</div>${illustration('robot','welcome-art')}</section>
-    <div class="stats">${stats.map(([i,n,t,c])=>`<a href="/scripts" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div></a>`).join('')}</div>
+    <section class="workspace-welcome"><div><h2>${teacher()?'Prepare your next assessment':moderator()?'Review submitted assessments':'Your assessment workspace'}</h2><p>${teacher()?'Create an exam, publish its rubric and upload the answer scripts.':moderator()?'Check the submitted marks and supporting evidence.':'Compare the transcription and rubric against the original pages.'}</p>${teacher()?link('Upload Scripts','/upload','upload'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}</div>${assessmentScene()}</section>
+    <div class="stats">${stats.map(([i,n,t,c,url])=>`<a href="${url}" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div></a>`).join('')}</div>
     <section class="panel recent"><div class="section-heading"><h2>Recent Answer Scripts</h2><a href="/scripts">View All ${icon('arrow')}</a></div>${table([...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5))}</section>
     ${teacher()?`<div class="form-actions">${link('Publish Rubric','/rubrics','rubric',true)}${link('Upload Scripts','/upload','upload')}</div>`:''}`, 'Dashboard');
 }
@@ -232,8 +256,14 @@ function suggestionPanel(item){
     ${writable()&&result?.status==='ADVISORY'&&item.scoringMode==='CRITERIA'?btn('Use Matched Suggestions','apply-suggestions','rubric',true):''}</section>`;
 }
 function exams(){return shell(`${heading('Exams','Organize examinations and their assessment criteria.',btn('Create Exam','create-exam','plus'))}<div class="exam-grid">${state.exams.map(e=>`<article class="panel exam-card"><span class="stat-icon lavender">${icon('file')}</span><h2 lang="bn">${esc(e.name)}</h2><p>${esc(e.subject)} · ${e.questions} questions</p><p class="muted">${esc(e.date)}</p><div class="form-actions"><button class="button secondary" data-edit-exam="${e.id}">Edit Exam</button>${link('Set Rubric','/rubrics?exam='+e.id,'rubric',true)}${link('Upload','/upload?exam='+e.id,'upload',true)}${link('View Scripts','/scripts?exam='+e.id,'file')}</div></article>`).join('')}</div>`,'Exams')}
-function scripts(){return shell(`${heading('Answer Scripts','Upload, review and follow each script through assessment.',teacher()?link('Upload Scripts','/upload'+(routeParams.has('exam')?'?exam='+encodeURIComponent(routeParams.get('exam')):''),'upload'):'')}<section class="panel"><div class="filters"><label class="search-label">Search scripts<input id="search" type="search" placeholder="Search by script ID or candidate token"></label><label>Status<select id="status-filter"><option value="">All statuses</option>${['To Review','In Review','Pending Moderation','Approved','Appeal Review'].map(s=>`<option>${s}</option>`).join('')}</select></label></div><div id="script-table">${table(filteredScripts())}</div></section>`,'Scripts')}
-function filteredScripts(){const exam=new URLSearchParams(location.search).get('exam');return state.scripts.filter(s=>(!exam||s.exam===exam)&&(!$('#search')||[s.id,s.candidateToken||''].some(v=>v.toLowerCase().includes($('#search').value.toLowerCase())))&&(!$('#status-filter')||!$('#status-filter').value||s.status===$('#status-filter').value))}
+function scripts(){return shell(`${heading('Answer Scripts','Upload, review and follow each script through assessment.',teacher()?link('Upload Scripts','/upload'+(routeParams.has('exam')?'?exam='+encodeURIComponent(routeParams.get('exam')):''),'upload'):'')}<section class="panel"><div class="filters"><label class="search-label">Search scripts<input id="search" type="search" placeholder="Search by script ID or candidate token"></label><label>Status<select id="status-filter"><option value="">All statuses</option>${['To Review','In Review','Pending Moderation','Approved','Appeal Review'].map(s=>`<option ${routeParams.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></label></div><div id="script-table">${table(filteredScripts())}</div></section>`,'Scripts')}
+function filteredScripts(){
+  const exam=routeParams.get('exam');
+  const status=$('#status-filter')?.value??routeParams.get('status');
+  const query=($('#search')?.value||'').toLowerCase();
+  return state.scripts.filter(record=>(!exam||record.exam===exam)&&(!status||record.status===status)&&
+    [record.id,record.candidateToken||''].some(value=>value.toLowerCase().includes(query)));
+}
 function assigneeSelect(role,value=''){
   const choices=(state.assignees||[]).filter(a=>a.role===role.toUpperCase());
   return `<label>${role}<select name="${role.toLowerCase()}" required><option value="">Select ${role.toLowerCase()}</option>
@@ -306,7 +336,7 @@ function assignment(id){
     <button class="button">Save Assignment</button></div></form>`;
   modal.showModal();
 }
-function moderation(){const pending=state.scripts.filter(s=>s.status==='Pending Moderation');return shell(`${heading('Moderation & Approval','Review submitted marks before approving the final result.')}<section class="panel">${pending.length?pending.map(s=>`<article class="moderation-row"><div><h2>${s.id}</h2><p>${examName(s.exam)} · Reviewed score: ${s.score} / ${s.maximum}</p><p>${esc(s.remarks)}</p></div>${link('Inspect Answer','/review?script='+s.id,'eye',true)}${state.role==='MODERATOR'?`<button class="button secondary" data-return="${s.id}">Return for Correction</button><button class="button" data-approve="${s.id}">${icon('shield')} Approve Final Marks</button>`:''}</article>`).join(''):'<div class="empty">'+icon('shield')+'<h2>No marks awaiting approval</h2><p>Submit a reviewed answer to see it here.</p>'+link('Review Answers','/review','rubric')+'</div>'}</section><p class="notice">Approval requires the moderator account. Submitted revisions are preserved and approved marks cannot be edited.</p>`,'Reports')}
+function moderation(){const pending=state.scripts.filter(s=>s.status==='Pending Moderation');return shell(`${heading('Moderation & Approval','Review submitted marks before approving the final result.')}<section class="panel">${pending.length?pending.map(s=>`<article class="moderation-row"><div><h2>${s.id}</h2><p>${examName(s.exam)} · Reviewed score: ${s.score} / ${s.maximum}</p><p>${esc(s.remarks)}</p></div>${link('Inspect Answer','/review?script='+s.id,'eye',true)}${state.role==='MODERATOR'?`<button class="button secondary" data-return="${s.id}">Return for Correction</button><button class="button" data-approve="${s.id}">${icon('shield')} Approve Final Marks</button>`:''}</article>`).join(''):'<div class="empty">'+icon('shield')+'<h2>No marks awaiting approval</h2><p>Submit a reviewed answer to see it here.</p>'+link('Review Answers','/review','rubric')+'</div>'}</section><p class="notice">Approval requires the moderator account. Submitted revisions are preserved and approved marks cannot be edited.</p>`,'Moderation')}
 let reportExam=routeParams.get('exam')||'';
 function reports(){
   const approved=state.scripts.filter(row=>(!reportExam||row.exam===reportExam)&&(row.status==='Approved'||row.approvedSnapshot));
@@ -391,7 +421,7 @@ function login(){
       ${logo}
       <h1>Answer Assessment<br>Assistant</h1>
       <p>Bangla Handwritten Answer<br> Assessment for Schools<br> and Examinations</p>
-      ${illustration('robot','login-illustration')}
+      ${assessmentScene('login-scene')}<div class="login-workflow"><span>${icon('file')} Prepare</span><span>${icon('edit')} Assess</span><span>${icon('shield')} Approve</span></div>
     </div>
     <section class="login-card">
       <h1>Sign In</h1>
@@ -609,8 +639,9 @@ function applySuggestions(){
 }
 function assessmentJobPanel(parent){
   const job=jobFor(parent);
+  const progress=Math.min(100,Math.max(0,Number(job?.progress)||0));
   const labels={PENDING:'Queued',RUNNING:'Processing',NEEDS_REVIEW:'Ready to verify',MANUAL_REVIEW:'Needs manual review',STALE:'Outdated',FAILED:'Failed'};
-  return job?`<div class="notice assessment-progress${activeStatus(job.state)?' work-in-progress':''}" role="status"><p>${esc(labels[job.state]||job.state)} · ${job.progress}%</p>
+  return job?`<div class="notice assessment-progress${activeStatus(job.state)?' work-in-progress':''}" role="status"><p>${esc(labels[job.state]||job.state)} · ${progress}%</p><progress max="100" value="${progress}" aria-label="Assessment progress">${progress}%</progress>
     ${job.retry_at?'<p>Waiting for AI provider quota. This job will resume automatically.</p>':job.state==='MANUAL_REVIEW'?'<p>Check Script OCR for available page text and review any unmatched answers.</p>':job.state==='STALE'?'<p>This assessment is out of date. Run Auto OCR &amp; Assess again.</p>':''}
     ${btn('Refresh Job','refresh-job','',true)}</div>`:'';
 }
@@ -626,7 +657,11 @@ async function refreshJob(onlyChanges=false){
 }
 document.addEventListener('click',async event=>{
   const target=event.target.closest('[data-action],[data-tab],[data-approve],[data-return],[data-appeal],[data-region],[data-assignment],[data-uphold],[data-edit-exam],[data-binding],[data-source-page],[data-copy-page]');
-  if(!target)return;
+  if(!target||target.disabled)return;
+  if(pendingOperation){event.preventDefault();return}
+  const asyncActions=['save-draft','submit-review','next-question','prev-question','select-region','load-region-page','remove-region','run-ocr','suggestion','assess-script','refresh-job','refresh-ocr','export','export-pdf','export-signed','logout'];
+  const finish=target.dataset.approve||target.dataset.region!==undefined||asyncActions.includes(target.dataset.action)
+    ?beginOperation(target):()=>{};
   try{
     if(target.dataset.tab){
       const draft=writable()?reviewDraft():null;
@@ -723,7 +758,7 @@ document.addEventListener('click',async event=>{
       feedback.textContent=error.message;
       feedback.hidden=false;
     }else toast(error.message);
-  }
+  }finally{finish()}
 });
 function updateReviewTotal(){
   const awards=captureAwards();
@@ -751,7 +786,11 @@ document.addEventListener('change',event=>{
   if(target.id==='upload-exam'||target.id==='binding-exam')
     target.form.elements.rubricScope.innerHTML=rubricOptions(target.value,null);
   if(target.id==='exam-questions')showExamItems();
-  if(target.id==='status-filter')$('#script-table').innerHTML=table(filteredScripts());
+  if(target.id==='status-filter'){
+    if(target.value)routeParams.set('status',target.value);else routeParams.delete('status');
+    history.replaceState(null,'','/scripts'+(routeParams.size?'?'+routeParams:''));
+    $('#script-table').innerHTML=table(filteredScripts());
+  }
   if(target.id==='viewer-page'&&target.reportValidity())showPage(Number(target.value));
   if(target.id==='files')$('#file-list').innerHTML=[...target.files].map((f,i)=>`<div class="file-item">
     <span>${esc(f.name)} · ${(f.size/1024/1024).toFixed(2)} MB</span>
@@ -761,6 +800,8 @@ document.addEventListener('submit',async event=>{
   const form=event.target;
   if(form.id==='login-form'||form.id==='demo-login-form')return;
   event.preventDefault();
+  if(pendingOperation)return;
+  const finish=beginOperation(event.submitter||form.querySelector('button:not([type=button])'));
   try{
     switch(form.id){
       case 'region-form': await saveRegion(false);break;
@@ -820,6 +861,7 @@ document.addEventListener('submit',async event=>{
       }
     }
   }catch(error){if(form.id==='verify-form')$('#verify-result').textContent=error.message;toast(error.message)}
+  finally{finish()}
 });
 if(location.pathname==='/login'){
   render();

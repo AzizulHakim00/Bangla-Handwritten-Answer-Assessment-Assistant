@@ -86,7 +86,7 @@ $loaded = $false
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
     try {
         $page = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 3
-        if ($page.Content -match '\?v=2026\.12\.03-r11"') { $loaded = $true; break }
+        if ($page.Content -match '\?v=2026\.12\.04-r12"') { $loaded = $true; break }
     } catch {
         Start-Sleep -Seconds 2
         continue
@@ -100,5 +100,5 @@ if ($EnableDemo) {
     }
     Write-Host "Demo Teacher, Demo Moderator, and Demo Marker are available below Sign In at $url."
 }
-Write-Host "Open $url and check for Build 2026.12.03-r11."
+Write-Host "Open $url and check for Build 2026.12.04-r12."
 if ($FollowLogs) { Invoke-Compose logs --tail 80 -f app worker }

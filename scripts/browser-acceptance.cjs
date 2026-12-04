@@ -190,8 +190,19 @@ async function main() {
     await teacher.getByLabel('Exam reference').fill('P33-' + key);
     await teacher.getByLabel('Exam date').fill('2026-11-25');
     await teacher.getByLabel('Question 1 description').fill('সালোকসংশ্লেষণ ব্যাখ্যা করো।');
+    let examRequests = 0;
+    await teacher.route('**/api/exams', async route => {
+      if (route.request().method() === 'POST') {
+        examRequests++;
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      await route.continue();
+    });
     await teacher.locator('#exam-form').getByRole('button', { name: 'Create Exam', exact: true }).click();
+    await teacher.locator('#exam-form').evaluate(form => form.requestSubmit());
     await teacher.getByRole('heading', { name: 'Bangla assessment ' + key }).waitFor();
+    assert.equal(examRequests, 1, 'Repeated submission must create the exam once');
+    await teacher.unroute('**/api/exams');
     const examCard = teacher.locator('.exam-card').filter({ hasText: 'Bangla assessment ' + key });
     await examCard.getByRole('button', { name: 'Edit Exam' }).click();
     await teacher.getByLabel('Exam name').fill(examName);
@@ -385,6 +396,16 @@ async function main() {
     await mobile.emulateMedia({reducedMotion: 'reduce'});
     assert.equal(await mobile.locator('.button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
     console.log('Responsive screens passed at 320, 360, 440, 768, 1024 and 1440 CSS pixels.');
+    await teacher.goto(base + '/scripts?status=Approved');
+    await teacher.locator('#status-filter').waitFor();
+    assert.equal(await teacher.locator('#status-filter').inputValue(), 'Approved');
+    for (const status of await teacher.locator('#script-table .badge').allTextContents()) {
+      assert.equal(status, 'Approved', 'Dashboard status links must filter the initial table');
+    }
+    await teacher.locator('#status-filter').selectOption('Pending Moderation');
+    await teacher.reload();
+    await teacher.locator('#status-filter').waitFor();
+    assert.equal(await teacher.locator('#status-filter').inputValue(), 'Pending Moderation');
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
     console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');

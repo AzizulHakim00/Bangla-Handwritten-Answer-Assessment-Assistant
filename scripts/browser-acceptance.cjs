@@ -401,7 +401,7 @@ async function main() {
     await mobile.locator('.workbench').waitFor();
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false,
       'Landscape phone review overflows');
-    assert.equal(await mobile.locator('header').evaluate(header => {
+    assert.equal(await mobile.locator('.workspace-sidebar').evaluate(header => {
       const account = header.querySelector('.account').getBoundingClientRect();
       return [...header.querySelectorAll('nav a')].some(link => {
         const bounds = link.getBoundingClientRect();

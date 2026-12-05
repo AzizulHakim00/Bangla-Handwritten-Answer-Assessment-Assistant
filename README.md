@@ -10,6 +10,12 @@ Set `GROQ_API_FALLBACK_KEY` in the same file to try a second authorized credenti
 
 Sign in as Marker and open a script. **Auto OCR & Assess** saves each page, groups answer fragments, and proposes criterion marks tied to the source. Unreadable lines and uncertain answer assignments need manual review. If you change the transcription, save it and select **Generate Suggestions** to check that answer again. Markers save their decisions and Moderators approve final marks. Provider quota delays are retried in the background. Large grouping requests can require manual review. Questions with more than three hand-selected regions use local OCR for those regions and AI for rubric suggestions.
 
+## Assessment Assistant
+
+Open **Assistant** after signing in. **Next step** checks your assigned work and **OCR status** reads the current script's whole-document OCR job. **Role guide** gives step-by-step help for Teacher, Marker, or Moderator. These shortcuts work with local OCR and without a Groq key.
+
+With `ASSESSMENT_AI_ENABLED=true` and a configured Groq key, you can ask questions in English or Bangla. The helper sends the typed question, the previous typed question, and its role guide to the existing Groq text model. Queue information, script records, and OCR output stay in the application for this chat feature. If Groq is unavailable, the helper displays the role guide. The assistant can open the appropriate page for you. Assessment and moderation decisions remain with the assigned roles.
+
 ## Run locally
 
 Requires Docker Desktop or Docker Compose. On Windows, run these commands from the project directory in PowerShell.
@@ -46,7 +52,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.04-r12**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.05-r13**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 

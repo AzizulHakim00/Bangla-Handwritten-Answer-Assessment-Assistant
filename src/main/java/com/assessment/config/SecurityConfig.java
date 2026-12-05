@@ -71,6 +71,7 @@ public class SecurityConfig {
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/region").hasAnyRole("TEACHER", "MARKER")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/reviews").hasRole("MODERATOR")
             .requestMatchers("/api/exports/**", "/reports").hasAnyRole("TEACHER", "MODERATOR")
+            .requestMatchers("/api/assistant").hasAnyRole("TEACHER", "MARKER", "MODERATOR")
             .requestMatchers("/moderation").hasRole("MODERATOR")
             .requestMatchers("/exams", "/upload", "/rubrics", "/audit", "/api/audit").hasRole("TEACHER")
             .anyRequest().authenticated())

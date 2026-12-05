@@ -1,1 +1,27 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5031e8"><meta name="csrf-token" th:content="${_csrf.token}"><meta name="authenticator-enabled" th:if="${authenticatorEnabled}" content="true"><meta name="local-demo-enabled" th:if="${localDemoEnabled}" content="true"><meta name="isolated-demo-workspace" th:if="${isolatedDemoWorkspace}" content="true"><title>Answer Assessment Assistant</title><link rel="stylesheet" href="/css/app.css?v=2026.12.04-r12"><link rel="stylesheet" href="/css/workspace.css?v=2026.12.04-r12"><link rel="stylesheet" href="/css/experience.css?v=2026.12.04-r12"><script defer src="/js/app.js?v=2026.12.04-r12"></script><script defer src="/js/ui.js?v=2026.12.04-r12"></script></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="modal"></dialog></body></html>
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5031e8"><meta name="csrf-token" th:content="${_csrf.token}"><meta name="authenticator-enabled" th:if="${authenticatorEnabled}" content="true"><meta name="local-demo-enabled" th:if="${localDemoEnabled}" content="true"><meta name="isolated-demo-workspace" th:if="${isolatedDemoWorkspace}" content="true"><title>Answer Assessment Assistant</title><link rel="stylesheet" href="/css/app.css?v=2026.12.05-r13"><link rel="stylesheet" href="/css/workspace.css?v=2026.12.05-r13"><link rel="stylesheet" href="/css/experience.css?v=2026.12.05-r13"><link rel="stylesheet" href="/css/assistant.css?v=2026.12.05-r13"><script defer src="/js/app.js?v=2026.12.05-r13"></script><script defer src="/js/ui.js?v=2026.12.05-r13"></script><script defer src="/js/assistant.js?v=2026.12.05-r13"></script></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="modal"></dialog>
+<dialog id="workspace-assistant" aria-labelledby="assistant-title">
+  <div class="assistant-layout">
+    <header class="assistant-heading">
+      <div><h2 id="assistant-title">Assessment Assistant</h2><p>Guidance for your workspace</p></div>
+      <button type="button" class="icon-button" id="assistant-close" aria-label="Close assistant" autofocus>×</button>
+    </header>
+    <div class="assistant-shortcuts" aria-label="Common questions">
+      <button type="button" data-topic="next">Next step</button>
+      <button type="button" data-topic="ocr">OCR status</button>
+      <button type="button" data-topic="guide">Role guide</button>
+    </div>
+    <div id="assistant-messages" role="log" aria-label="Conversation" aria-live="polite" tabindex="0">
+      <p class="assistant-message">Check your queue or ask how to use an assessment feature.</p>
+    </div>
+    <form id="assistant-form">
+      <label for="assistant-question">Ask in English or Bangla</label>
+      <div class="assistant-composer">
+        <input id="assistant-question" name="question" type="text" maxlength="500" required autocomplete="off"
+          aria-describedby="assistant-privacy" placeholder="How do I review an OCR draft?">
+        <button class="button" type="submit">Send</button>
+      </div>
+      <p id="assistant-privacy">Questions may be sent to Groq. Keep student details and passwords out of chat.</p>
+    </form>
+  </div>
+</dialog>
+</body></html>

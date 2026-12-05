@@ -167,6 +167,14 @@ async function main() {
     const key = Date.now().toString();
     const examName = 'Bangla assessment updated ' + key;
     const teacher = await signIn(browser, 'teacher');
+    await teacher.getByRole('button', { name: 'Assistant', exact: true }).click();
+    const helper = teacher.getByRole('dialog', { name: 'Assessment Assistant' });
+    await helper.getByRole('button', { name: 'Next step', exact: true }).click();
+    await helper.getByText('Start by creating an exam', { exact: false }).waitFor();
+    await helper.getByRole('button', { name: 'Role guide' }).click();
+    await helper.getByText('Create the exam and set the maximum', { exact: false }).waitFor();
+    await helper.getByRole('button', { name: 'Close assistant' }).click();
+
     if (testIsolatedDemo) {
       const school = await signIn(browser, 'teacher', false, true);
       const privateExam = 'PRIVATE-' + key;
@@ -274,6 +282,12 @@ async function main() {
     assert.match(await marker.getByLabel('Unverified OCR draft').inputValue(), /POWERED BY LIGHT/i);
     await marker.getByRole('button', { name: 'Auto OCR & Assess' }).click();
     await marker.getByText('Ready to verify · 100%', { exact: true }).waitFor({ timeout: 45_000 });
+    await marker.getByRole('button', { name: 'Assistant', exact: true }).click();
+    const markerHelper = marker.getByRole('dialog', { name: 'Assessment Assistant' });
+    await markerHelper.getByRole('button', { name: 'OCR status' }).click();
+    await markerHelper.getByText('OCR is ready to verify.', { exact: false }).waitFor();
+    await markerHelper.getByRole('button', { name: 'Close assistant' }).click();
+
     const draft = await marker.getByLabel('Unverified OCR draft').inputValue();
     assert.match(draft, /POWERED BY LIGHT/i);
     const text = 'সালোকসংশ্লেষণ হলো খাদ্য তৈরির প্রক্রিয়া।';

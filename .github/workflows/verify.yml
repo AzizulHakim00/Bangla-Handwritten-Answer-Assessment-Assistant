@@ -90,7 +90,7 @@ jobs:
           ASSESSMENT_SECURE_COOKIES: "true"
         run: |
           printf '%s\n' ASSESSMENT_DEMO_WORKSPACE=false ASSESSMENT_LOCAL_DEMO=false ASSESSMENT_SECURE_COOKIES=true > .env
-          pwsh -NoProfile -File ./scripts/update-local.ps1 -EnableDemo
+          pwsh -NoProfile -File ./scripts/update-local.ps1 -EnableDemo -VerifyAssistant
       - name: Enable HTTPS for the iPhone browser check
         if: matrix.engine == 'webkit'
         run: |

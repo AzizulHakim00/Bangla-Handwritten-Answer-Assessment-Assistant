@@ -16,6 +16,12 @@ Open **Assistant** after signing in. **Next step** checks your assigned work and
 
 With `ASSESSMENT_AI_ENABLED=true` and a configured Groq key, you can ask questions in English or Bangla. The helper sends the typed question, the previous typed question, and its role guide to the existing Groq text model. Queue information, script records, and OCR output stay in the application for this chat feature. If Groq is unavailable, the helper displays the role guide. The assistant can open the appropriate page for you. Assessment and moderation decisions remain with the assigned roles.
 
+To enable and check live chat during a Windows update, use the following command with an existing Groq key in `.env`. The updater verifies a live assistant reply using the isolated demo workspace.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1 -EnableDemo -EnableLiveChat
+```
+
 ## Run locally
 
 Requires Docker Desktop or Docker Compose. On Windows, run these commands from the project directory in PowerShell.

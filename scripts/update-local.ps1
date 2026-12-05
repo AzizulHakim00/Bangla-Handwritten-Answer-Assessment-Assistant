@@ -1,7 +1,10 @@
 [CmdletBinding()]
-param([switch]$FollowLogs, [switch]$EnableDemo)
+param([switch]$FollowLogs, [switch]$EnableDemo, [switch]$VerifyAssistant, [switch]$EnableLiveChat)
 
 $ErrorActionPreference = 'Stop'
+if (($VerifyAssistant -or $EnableLiveChat) -and -not $EnableDemo) {
+    throw 'Use -EnableDemo to verify the assistant with a temporary demo sign-in.'
+}
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
 function Invoke-Compose {
@@ -69,6 +72,22 @@ if ($saveSettings) {
     [IO.File]::WriteAllLines($envPath, [string[]]$lines, (New-Object Text.UTF8Encoding($false)))
 }
 
+if ($EnableLiveChat) {
+    # Compose resolves both the shell environment and .env. Keep its output off the console.
+    $resolved = & docker compose config --format json
+    if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the Docker Compose settings.' }
+    $appEnvironment = ($resolved -join "`n" | ConvertFrom-Json).services.app.environment
+    $resolved = $null
+    if ([string]::IsNullOrWhiteSpace($appEnvironment.GROQ_API_KEY) -and
+        [string]::IsNullOrWhiteSpace($appEnvironment.GROQ_API_FALLBACK_KEY)) {
+        throw 'Add your Groq key to the local .env as GROQ_API_KEY or GROQ_API_FALLBACK_KEY, then retry.'
+    }
+    $appEnvironment = $null
+    $lines = @($lines | Where-Object { $_ -notmatch '^\s*(?:export\s+)?ASSESSMENT_AI_ENABLED\s*=' }) + 'ASSESSMENT_AI_ENABLED=true'
+    [IO.File]::WriteAllLines($envPath, [string[]]$lines, (New-Object Text.UTF8Encoding($false)))
+    $env:ASSESSMENT_AI_ENABLED = 'true'
+}
+
 Invoke-Compose build
 Invoke-Compose stop app
 Invoke-Compose run --rm --no-deps --user root --entrypoint chown app -R 10001:10001 /data/scripts
@@ -99,6 +118,32 @@ if ($EnableDemo) {
         throw 'Demo sign-in is unavailable. Check for pilot mode, institutional accounts, or configured authenticators.'
     }
     Write-Host "Demo Teacher, Demo Moderator, and Demo Marker are available below Sign In at $url."
+}
+
+if ($VerifyAssistant -or $EnableLiveChat) {
+    $base = "http://localhost:$port"
+    $loginPage = Invoke-WebRequest -Uri $url -UseBasicParsing -SessionVariable assistantSession -TimeoutSec 10
+    if ($loginPage.Content -notmatch '<meta name="csrf-token" content="([^"]+)"') {
+        throw 'Could not find the sign-in token for the assistant check.'
+    }
+    $loginToken = [System.Net.WebUtility]::HtmlDecode($Matches[1])
+    Invoke-WebRequest -Uri $url -UseBasicParsing -WebSession $assistantSession -TimeoutSec 15 -Method Post `
+        -Body @{ demoRole = 'TEACHER'; _csrf = $loginToken } | Out-Null
+
+    $csrf = Invoke-RestMethod -Uri "$base/api/csrf" -WebSession $assistantSession -TimeoutSec 10
+    $headers = @{ ($csrf.headerName) = $csrf.token }
+    $requestBody = @{ topic = 'guide' }
+    $expectedSource = 'Guide'
+    if ($EnableLiveChat) {
+        $requestBody = @{ topic = 'ask'; question = 'How do I publish a rubric?' }
+        $expectedSource = 'AI guide'
+    }
+    $reply = Invoke-RestMethod -Uri "$base/api/assistant" -WebSession $assistantSession -TimeoutSec 90 `
+        -Method Post -ContentType 'application/json' -Headers $headers -Body ($requestBody | ConvertTo-Json -Compress)
+    if ($reply.source -ne $expectedSource -or [string]::IsNullOrWhiteSpace($reply.answer)) {
+        throw "The assistant did not return the expected '$expectedSource' reply. Check Docker app logs and Groq settings."
+    }
+    Write-Host "Assessment Assistant verified ($expectedSource)."
 }
 Write-Host "Open $url and check for Build 2026.12.05-r13."
 if ($FollowLogs) { Invoke-Compose logs --tail 80 -f app worker }

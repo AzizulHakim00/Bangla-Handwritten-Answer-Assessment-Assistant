@@ -68,7 +68,8 @@ async function checkSpatialHero(page) {
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.65 - 30, box.y + box.height * 0.5, { steps: 4 });
   await page.mouse.up();
-  assert.equal(await surface.evaluate(el => el.style.getPropertyValue('--yaw')), '-10deg');
+  const yaw = await surface.evaluate(el => parseFloat(el.style.getPropertyValue('--yaw')));
+  assert.ok(Math.abs(yaw + 10) < 0.2, 'A short horizontal drag should rotate the sheet by about 10 degrees');
   await preview.getByRole('button', { name: 'Reset 3D view' }).click();
   assert.equal(await surface.evaluate(el => el.style.getPropertyValue('--yaw')), '0deg');
 

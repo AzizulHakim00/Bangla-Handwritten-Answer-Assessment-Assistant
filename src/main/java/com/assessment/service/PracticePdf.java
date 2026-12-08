@@ -40,7 +40,7 @@ public final class PracticePdf {
     public static byte[] student(PracticePack pack, int index) throws IOException {
         var student = pack.students().get(index);
         var entries = student.answers().stream()
-            .map(answer -> new Entry("Q" + answer.question(), List.of(answer.text()))).toList();
+            .map(answer -> new Entry("উত্তর " + (char) ('০' + answer.question()) + "।", List.of(answer.text()))).toList();
         return render(pack.title(), student.id() + "  /  STUDENT ANSWER SCRIPT", entries, index);
     }
 
@@ -163,8 +163,13 @@ public final class PracticePdf {
 
         void write(String label, List<TextLayout> lines, int candidate, Random random) {
             pen.setColor(candidate < 0 ? TEXT : INKS[candidate]);
-            pen.setFont(LABEL);
-            pen.drawString(label, LEFT, y);
+            if (candidate < 0) {
+                pen.setFont(LABEL);
+                pen.drawString(label, LEFT, y);
+            } else {
+                var heading = new TextLayout(label, BengaliFont.FACE.deriveFont(25f), pen.getFontRenderContext());
+                heading.draw(pen, LEFT, y);
+            }
             for (var line : lines) {
                 y += LINE;
                 var transform = pen.getTransform();

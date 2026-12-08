@@ -61,6 +61,9 @@ function resetSpatialTilt(viewport) {
 }
 
 document.addEventListener('click', event => {
+  const previewDialog = document.querySelector('#workflow-preview');
+  if (event.target.closest('[data-preview-open]') && previewDialog && !previewDialog.open) previewDialog.showModal();
+  if (event.target.closest('[data-preview-close]') || (previewDialog && event.target === previewDialog)) previewDialog?.close();
   const stage = event.target.closest(stageSelector);
   if (stage) {
     const preview = stage.closest('.spatial-preview');

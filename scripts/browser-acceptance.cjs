@@ -55,6 +55,9 @@ async function signIn(browser, role, mobile = false, passwordOnly = false) {
 }
 
 async function checkSpatialHero(page) {
+  assert.ok(await page.locator('#recent-scripts').evaluate(el=>el.getBoundingClientRect().top<innerHeight),
+    'The answer queue should begin within the first dashboard screen');
+  await page.getByRole('button', { name: 'Workflow preview', exact: true }).click();
   const preview = page.getByRole('region', { name: 'Interactive assessment workflow' });
   const surface = preview.getByRole('group', { name: 'Rotate the sample answer sheet' });
   const assess = preview.getByRole('button', { name: 'Assess', exact: true });
@@ -63,6 +66,9 @@ async function checkSpatialHero(page) {
   assert.equal(await assess.getAttribute('aria-pressed'), 'true');
   assert.equal(await preview.getByRole('link', { name: 'Open review queue' }).getAttribute('href'), '/scripts?status=To+Review');
 
+  await page.locator('#workflow-preview').evaluate(async dialog => {
+    await Promise.allSettled(dialog.getAnimations().map(animation => animation.finished));
+  });
   const box = await surface.boundingBox();
   await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
   await page.mouse.down();
@@ -78,6 +84,7 @@ async function checkSpatialHero(page) {
   await page.mouse.move(box.x + box.width * 0.65 - 80, box.y + box.height * 0.5, { steps: 7 });
   await page.mouse.up();
   assert.equal(await preview.getByRole('button', { name: 'Approve', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Close workflow preview', exact: true }).click();
   await page.getByRole('link', { name: 'Recent scripts', exact: true }).click();
   await page.waitForURL('**/dashboard#recent-scripts');
 }
@@ -399,6 +406,7 @@ async function main() {
     await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('APPEAL UPHELD', { exact: true }).waitFor();
 
     const mobile = await signIn(browser, 'marker', true);
+    await mobile.getByRole('button', { name: 'Workflow preview', exact: true }).click();
     const approveStage = mobile.getByRole('button', { name: 'Approve', exact: true });
     await approveStage.tap();
     assert.equal(await approveStage.getAttribute('aria-pressed'), 'true');

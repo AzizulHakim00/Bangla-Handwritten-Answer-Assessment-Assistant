@@ -25,6 +25,9 @@ async function loadDataset() {
     }
     sampleCards.append(card);
   }
+  const count = document.querySelector('#dataset-count');
+  count.textContent = samples.length + (samples.length === 1 ? ' sheet' : ' sheets');
+  count.hidden = false;
   message.hidden = true;
 }
 

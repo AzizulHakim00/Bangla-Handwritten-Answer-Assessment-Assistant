@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 public record PracticePack(String title, List<Question> questions, List<Student> students) {
@@ -12,6 +13,22 @@ public record PracticePack(String title, List<Question> questions, List<Student>
     public record Question(int number, String prompt, String key) {}
     public record Answer(int question, String text) {}
     public record Student(String id, List<Answer> answers) {}
+
+    public static Map<String, Object> responseSchema(int questions, int students) {
+        var string = Map.of("type", "string");
+        var question = object(Map.of("prompt", string, "key", string));
+        return object(Map.of("title", string, "questions", arraySchema(question, questions),
+            "students", arraySchema(arraySchema(string, questions), students)));
+    }
+
+    private static Map<String, Object> object(Map<String, ?> fields) {
+        return Map.of("type", "object", "properties", fields, "required", List.copyOf(fields.keySet()),
+            "additionalProperties", false);
+    }
+
+    private static Map<String, Object> arraySchema(Map<String, ?> items, int size) {
+        return Map.of("type", "array", "items", items, "minItems", size, "maxItems", size);
+    }
 
     public static PracticePack parse(JsonNode data, int questionCount, int studentCount) {
         var title = bangla(data.path("title"), 100);

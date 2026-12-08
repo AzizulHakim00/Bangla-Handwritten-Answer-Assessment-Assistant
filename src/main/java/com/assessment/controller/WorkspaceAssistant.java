@@ -230,24 +230,35 @@ public class WorkspaceAssistant {
     private Reply generatePack(String prompt, int questions, int students, String address, HttpSession session) {
         if (publicDemo && !publicBudget.pack(address))
             return unavailable("The public demo has reached its practice pack limit. Try again later.");
-        var result = groq.text("""
+        String instructions = """
             Write a Bangladesh school practice assessment entirely in natural Bangla. Follow the requested
             subject and grade or use grade 8 general science. Each question is worth 5 marks. The answer key is
             accurate and concise. Create the specified number of distinct fictional student scripts. Each
             student gives exactly one answer to each question, in the SAME canonical question order. Write
             different explanations across students, including realistic partial answers for some. Use no
             identities, serial numbers, Markdown, student labels, or answer prefixes inside the text.
-            Each student answer must be 20–240 characters. Prompts must be under 160 characters, keys under 330,
-            title under 80. The app shuffles the question order and adds the original numbers later.
+            Each student answer should be one or two short sentences, strictly under 240 characters. Prompts
+            must be under 160 characters, keys under 300, title under 80. The app shuffles the answers later.
             Return JSON with exactly this structure: {"title":"Bangla title",
               "questions":[{"prompt":"Bangla question","key":"Bangla reference answer"}],
               "students":[["Bangla answer for question 1","Bangla answer for question 2"]]}.
-            """, Map.of("questionCount", questions, "studentCount", students, "teacherBrief", prompt), 7500);
+            """;
+        var context = Map.of("questionCount", questions, "studentCount", students, "teacherBrief", prompt);
+        var schema = PracticePack.responseSchema(questions, students);
+        var result = groq.structuredText(instructions, context, 7500, schema);
         PracticePack pack;
         try {
             pack = PracticePack.parse(result, questions, students);
-        } catch (IllegalArgumentException ex) {
-            return unavailable("Groq returned an incomplete practice pack. Try again with a short topic and grade.");
+        } catch (IllegalArgumentException invalid) {
+            var retry = groq.structuredText(instructions + """
+                A previous attempt was incomplete. Match the supplied counts exactly and keep each field
+                to one short Bangla sentence. Use different wording in every student's set of answers.
+                """, context, 7500, schema);
+            try {
+                pack = PracticePack.parse(retry, questions, students);
+            } catch (IllegalArgumentException incomplete) {
+                return unavailable("Groq returned an incomplete practice pack. Try again with a short topic and grade.");
+            }
         }
         String id = UUID.randomUUID().toString();
         synchronized (session) {

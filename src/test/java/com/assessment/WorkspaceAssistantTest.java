@@ -95,7 +95,7 @@ class WorkspaceAssistantTest {
         when(groq.text(anyString(), any())).thenReturn(mapper.readTree("""
             {"action":"practice_pack","questions":2,"students":1,"brief":"অষ্টম শ্রেণির বিজ্ঞান"}
             """));
-        when(groq.text(anyString(), any(), eq(7500))).thenReturn(mapper.readTree("""
+        when(groq.structuredText(anyString(), any(), eq(7500), anyMap())).thenReturn(mapper.readTree("""
             {"title":"বিজ্ঞান অনুশীলন","questions":[
                 {"prompt":"পানি কেন প্রয়োজন?","key":"পানি দেহের তাপমাত্রা নিয়ন্ত্রণ করে।"},
                 {"prompt":"গাছ কীভাবে খাদ্য তৈরি করে?","key":"গাছ আলো ব্যবহার করে খাদ্য তৈরি করে।"}],

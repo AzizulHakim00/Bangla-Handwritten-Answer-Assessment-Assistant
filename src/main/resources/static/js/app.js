@@ -501,6 +501,7 @@ function login(){
           </form>
         </section>` : ''}
       <button class="text-button" data-action="forgot">Forgot password?</button>
+      <p class="small muted">Build ${release}</p>
     </section>
   </div>`;
 }

@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.08-r19';
+const release='2026.12.08-r20';
 const publicDemo=document.querySelector('meta[name=public-demo]')?.content==='true';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
@@ -292,9 +292,9 @@ function practicePacks(){
             placeholder="e.g. সালোকসংশ্লেষণ ও জলচক্র" dir="auto" aria-describedby="practice-help">
           <p id="practice-help" class="small muted">Enter a topic in Bangla or English. The PDFs are written in Bangla.</p>
           <div class="practice-fields">
-            <label>Grade<select name="grade">${options(12,8)}</select></label>
-            <label>Questions<select name="questions">${options(5,5)}</select></label>
-            <label>Student scripts<select name="students">${options(5,5)}</select></label>
+            <div><label for="practice-grade">Grade</label><select id="practice-grade" name="grade">${options(12,8)}</select></div>
+            <div><label for="practice-questions">Questions</label><select id="practice-questions" name="questions">${options(5,5)}</select></div>
+            <div><label for="practice-students">Student scripts</label><select id="practice-students" name="students">${options(5,5)}</select></div>
           </div>
           <button type="submit" class="button">${icon('file')}Generate PDFs</button>
         </form>

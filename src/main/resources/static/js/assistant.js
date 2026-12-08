@@ -13,7 +13,10 @@
   let previousQuestion = '';
 
   document.addEventListener('click', event => {
-    if (event.target.closest('.assistant-launch') && !dialog.open) dialog.showModal();
+    if (event.target.closest('.assistant-launch') && !dialog.open) {
+      dialog.querySelector('[data-topic="practice"]').hidden = state.role !== 'TEACHER';
+      dialog.showModal();
+    }
   });
   dialog.querySelector('#assistant-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => document.querySelector('.assistant-launch')?.focus());
@@ -50,6 +53,7 @@
     busy = true;
     controls.forEach(button => { button.disabled = true; });
     appendMessage(label, 'assistant-user');
+    pending.textContent = topic === 'practice' ? 'Generating the questions and student scripts…' : 'Working on it…';
     messages.append(pending);
     messages.scrollTop = messages.scrollHeight;
     const current = location.pathname === '/review' ? script() : null;
@@ -58,8 +62,10 @@
         topic, question, previousQuestion: topic === 'ask' ? previousQuestion : undefined, scriptId: current?.id
       });
       pending.remove();
-      appendMessage(reply.answer, 'assistant-reply', reply.source, reply.links);
-      if (question) previousQuestion = question;
+      const unavailable = reply.source === 'AI unavailable';
+      appendMessage(reply.answer, unavailable ? 'assistant-error' : 'assistant-reply', reply.source, reply.links);
+      if (question && !unavailable) previousQuestion = question;
+      if (question && unavailable && !input.value) input.value = question;
     } catch (error) {
       pending.remove();
       appendMessage(error.message, 'assistant-error');

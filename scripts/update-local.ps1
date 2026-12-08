@@ -143,7 +143,7 @@ if ($VerifyAssistant -or $EnableLiveChat) {
     $expectedSource = 'Guide'
     if ($EnableLiveChat) {
         $requestBody = @{ topic = 'ask'; question = 'How do I publish a rubric?' }
-        $expectedSource = 'AI guide'
+        $expectedSource = 'Groq AI'
     }
     $reply = Invoke-RestMethod -Uri "$base/api/assistant" -WebSession $assistantSession -TimeoutSec 90 `
         -Method Post -ContentType 'application/json' -Headers $headers -Body ($requestBody | ConvertTo-Json -Compress)

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5031e8"><meta name="csrf-token" th:content="${_csrf.token}"><meta name="authenticator-enabled" th:if="${authenticatorEnabled}" content="true"><meta name="public-demo" th:if="${publicDemo}" content="true"><meta name="local-demo-enabled" th:if="${localDemoEnabled}" content="true"><meta name="isolated-demo-workspace" th:if="${isolatedDemoWorkspace}" content="true"><title>Answer Assessment Assistant</title><link rel="stylesheet" href="/css/app.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/workspace.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/experience.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/assistant.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/public-demo.css?v=2026.12.08-r17"><script defer src="/js/app.js?v=2026.12.08-r17"></script><script defer src="/js/ui.js?v=2026.12.08-r17"></script><script defer src="/js/assistant.js?v=2026.12.08-r17"></script></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="modal"></dialog>
+<!DOCTYPE html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#5031e8"><meta name="csrf-token" th:content="${_csrf.token}"><meta name="authenticator-enabled" th:if="${authenticatorEnabled}" content="true"><meta name="public-demo" th:if="${publicDemo}" content="true"><meta name="local-demo-enabled" th:if="${localDemoEnabled}" content="true"><meta name="isolated-demo-workspace" th:if="${isolatedDemoWorkspace}" content="true"><title>Answer Assessment Assistant</title><link rel="stylesheet" href="/css/app.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/workspace.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/experience.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/assistant.css?v=2026.12.08-r17"><link rel="stylesheet" href="/css/public-demo.css?v=2026.12.08-r17"><script defer src="/js/app.js?v=2026.12.08-r17"></script><script defer src="/js/ui.js?v=2026.12.08-r17"></script><script defer src="/js/assistant.js?v=2026.12.08-r18"></script></head><body><div id="app"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="modal"></dialog>
 <dialog id="workspace-assistant" aria-labelledby="assistant-title">
   <div class="assistant-layout">
     <header class="assistant-heading">
@@ -9,9 +9,10 @@
       <button type="button" data-topic="next">Next step</button>
       <button type="button" data-topic="ocr">OCR status</button>
       <button type="button" data-topic="guide">Role guide</button>
+      <button type="button" data-topic="practice" hidden>Make a practice pack</button>
     </div>
     <div id="assistant-messages" role="log" aria-label="Conversation" aria-live="polite" tabindex="0">
-      <p class="assistant-message">Check your queue or ask how to use an assessment feature.</p>
+      <p class="assistant-message">Ask a question in Bangla or English. As Teacher, ask for a Bangla question set and sample student PDFs.</p>
     </div>
     <form id="assistant-form">
       <label for="assistant-question">Ask in English or Bangla</label>

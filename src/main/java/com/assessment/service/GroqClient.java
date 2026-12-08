@@ -23,24 +23,35 @@ public class GroqClient {
     private final List<String> keys;
     private final String visionModel;
     private final String textModel;
+    private final boolean assessmentEnabled;
+    private final boolean assistantEnabled;
 
     @Autowired
     public GroqClient(@Value("${ASSESSMENT_AI_ENABLED:false}") boolean enabled,
+        @Value("${ASSESSMENT_ASSISTANT_ENABLED:${ASSESSMENT_AI_ENABLED:false}}") boolean assistantEnabled,
         @Value("${GROQ_API_KEY:}") String key,
         @Value("${GROQ_API_FALLBACK_KEY:}") String fallbackKey,
         @Value("${ASSESSMENT_AI_VISION_MODEL:qwen/qwen3.8-27b}") String visionModel,
         @Value("${ASSESSMENT_AI_TEXT_MODEL:openai/gpt-oss-20b}") String textModel) {
         this(URI.create("https://api.groq.com/openai/v1/chat/completions"),
-            enabled ? configuredKeys(key, fallbackKey) : List.of(), visionModel, textModel);
-        if (enabled && !enabled()) throw new IllegalArgumentException("Set a Groq API key to enable AI assessment");
-        if (enabled && (visionModel.isBlank() || textModel.isBlank())) throw new IllegalArgumentException("Set both AI model IDs");
+            enabled || assistantEnabled ? configuredKeys(key, fallbackKey) : List.of(), visionModel, textModel, enabled, assistantEnabled);
+        if ((enabled || assistantEnabled) && keys.isEmpty()) throw new IllegalArgumentException("Set a Groq API key to enable AI");
+        if ((enabled && visionModel.isBlank()) || ((enabled || assistantEnabled) && textModel.isBlank()))
+            throw new IllegalArgumentException("Set the model IDs for the enabled AI features");
     }
 
     GroqClient(URI endpoint, List<String> keys, String visionModel, String textModel) {
+        this(endpoint, keys, visionModel, textModel, !keys.isEmpty(), !keys.isEmpty());
+    }
+
+    private GroqClient(URI endpoint, List<String> keys, String visionModel, String textModel,
+                       boolean assessmentEnabled, boolean assistantEnabled) {
         this.endpoint = endpoint;
         this.keys = List.copyOf(keys);
         this.visionModel = visionModel;
         this.textModel = textModel;
+        this.assessmentEnabled = assessmentEnabled;
+        this.assistantEnabled = assistantEnabled;
     }
 
     private static List<String> configuredKeys(String key, String fallbackKey) {
@@ -48,7 +59,8 @@ public class GroqClient {
             .filter(value -> !value.isEmpty()).distinct().toList();
     }
 
-    public boolean enabled() { return !keys.isEmpty(); }
+    public boolean enabled() { return assessmentEnabled; }
+    public boolean assistantEnabled() { return assistantEnabled; }
     public String visionModel() { return visionModel; }
     public String textModel() { return textModel; }
 
@@ -59,15 +71,19 @@ public class GroqClient {
     }
 
     public JsonNode text(String instructions, Object data) {
+        return text(instructions, data, 3000);
+    }
+
+    public JsonNode text(String instructions, Object data, int limit) {
         try {
-            return complete(textModel, instructions, json.writeValueAsString(data), 3000);
+            return complete(textModel, instructions, json.writeValueAsString(data), limit);
         } catch (IOException ex) {
             throw new Unavailable(0);
         }
     }
 
     private JsonNode complete(String model, String instructions, Object content, int limit) {
-        if (!enabled()) throw new Unavailable(0);
+        if (keys.isEmpty()) throw new Unavailable(0);
         String payload;
         try {
             var body = Map.of("model", model, "temperature", 0, "max_completion_tokens", limit,

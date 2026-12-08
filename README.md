@@ -32,7 +32,9 @@ Sign in as Marker and open a script. **Auto OCR & Assess** saves each page, grou
 
 Open **Assistant** after signing in. **Next step** checks your assigned work and **OCR status** reads the current script's whole-document OCR job. **Role guide** gives step-by-step help for Teacher, Marker, or Moderator. These shortcuts work with local OCR and without a Groq key.
 
-With `ASSESSMENT_AI_ENABLED=true` and a configured Groq key, you can ask questions in English or Bangla. The helper sends the typed question, the previous typed question, and its role guide to the existing Groq text model. Queue information, script records, and OCR output stay in the application for this chat feature. If Groq is unavailable, the helper displays the role guide. The assistant can open the appropriate page for you. Assessment and moderation decisions remain with the assigned roles.
+Set `ASSESSMENT_ASSISTANT_ENABLED=true` and `GROQ_API_KEY` on the server to enable live chat independently of AI-assisted OCR. Chat uses the active role, role-scoped queue counts, and recent turns to answer in English or Bangla. It does not send script images, transcriptions, or individual marks. The public demo also requires `ASSESSMENT_PUBLIC_ASSISTANT_ENABLED=true` and applies usage limits.
+
+From a Teacher session, ask for a Bangla question paper and sample scripts for a subject and grade, or select **Generate practice pack**. Download the question paper, teacher key, and up to five synthetic handwriting-style scripts individually, or download their ZIP with the ground-truth JSON. Original question numbers are preserved in shuffled order. Keep the ZIP if you need the pack after your browser session ends. Use the authenticated school workspace to upload the PDFs for OCR testing.
 
 To enable and check live chat during a Windows update, use the following command with an existing Groq key in `.env`. The updater verifies a live assistant reply using the isolated demo workspace.
 

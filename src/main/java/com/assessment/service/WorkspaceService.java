@@ -7,6 +7,7 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -20,12 +21,22 @@ public class WorkspaceService {
     private final WorkspacePrivacy privacy;
 
     private final WorkspaceRepository repository;
+    private final PublicDemoWorkspace demo;
 
     public WorkspaceService(MongoTemplate mongo) { this(mongo, null, false); }
 
+    public WorkspaceService(MongoTemplate mongo, WorkspacePrivacy privacy, boolean partitioned) {
+        this(mongo, privacy, partitioned, null);
+    }
+
     @Autowired
-    public WorkspaceService(MongoTemplate mongo, WorkspacePrivacy privacy,
-        @Value("${assessment.partitioned:false}") boolean partitioned) {
+    WorkspaceService(ObjectProvider<MongoTemplate> mongo, WorkspacePrivacy privacy,
+        @Value("${assessment.partitioned:false}") boolean partitioned, Optional<PublicDemoWorkspace> demo) {
+        this(demo.isPresent() ? null : mongo.getObject(), privacy, partitioned && demo.isEmpty(), demo.orElse(null));
+    }
+
+    private WorkspaceService(MongoTemplate mongo, WorkspacePrivacy privacy, boolean partitioned, PublicDemoWorkspace demo) {
+        this.demo = demo;
         this.mongo = mongo;
         this.privacy = privacy;
         this.repository = partitioned ? new WorkspaceRepository(mongo, privacy) : null;
@@ -63,6 +74,7 @@ public class WorkspaceService {
     }
 
     public Workspace read(String tenant) {
+        if (demo != null) return demo.read(tenant);
         if (repository != null) return readPartitioned(tenant, true);
         Workspace w = mongo.findById(tenant, Workspace.class);
         if (w != null) {
@@ -79,6 +91,7 @@ public class WorkspaceService {
         return change(AccessScope.tenant(), expected, mutation);
     }
     public Workspace change(String tenant, long expected, Consumer<Workspace> mutation) {
+        if (demo != null) return demo.change(tenant, expected, mutation);
         if (repository != null) {
             try { return repository.change(tenant, expected, mutation); }
             catch (RuntimeException ex) {
@@ -98,6 +111,7 @@ public class WorkspaceService {
         catch (OptimisticLockingFailureException ex) { throw conflict(); }
     }
     public List<String> tenants() {
+        if (demo != null) return List.of();
         return mongo.query(Workspace.class).distinct("_id").as(String.class).all();
     }
     static ResponseStatusException conflict() {

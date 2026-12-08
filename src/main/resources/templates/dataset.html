@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142839">
+  <title>Bangla Answer Dataset · Assessment Assistant</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/dataset.css">
+  <script defer src="/js/dataset.js"></script>
+</head>
+<body class="dataset-page">
+  <main class="dataset-main">
+    <section class="dataset-hero" aria-labelledby="dataset-title">
+      <a class="dataset-home" href="/login">← Assessment Assistant</a>
+      <h1 id="dataset-title">Bangla answer dataset</h1>
+      <p>Explore synthetic science answers alongside their reference transcriptions and marking rubrics.</p>
+      <div class="dataset-actions">
+        <a class="button" href="/samples/dataset.json" download>Download dataset JSON</a>
+        <a class="button secondary" href="/login">Try the assessment demo</a>
+      </div>
+      <p class="dataset-source">These typeset teaching examples contain no student records. The dataset is CC0-1.0.</p>
+    </section>
+    <section class="dataset-collection" aria-labelledby="sample-title">
+      <h2 id="sample-title">Practice answer sheets</h2>
+      <p role="status" id="dataset-message">Loading examples…</p>
+      <noscript><p>Download the dataset JSON, plus the <a href="/samples/photosynthesis.png">photosynthesis</a> and <a href="/samples/water-cycle.png">water cycle</a> sample sheets.</p></noscript>
+      <div id="dataset-samples"></div>
+    </section>
+  </main>
+  <template id="dataset-card">
+    <article class="dataset-card">
+      <div class="dataset-card-heading"><span class="sample-id"></span><h3></h3></div>
+      <a class="sample-image-link"><img alt="" width="900" height="560" loading="lazy"></a>
+      <div class="dataset-card-copy">
+        <h4>Question</h4><p lang="bn" class="sample-question"></p>
+        <h4>Reference transcription</h4><p lang="bn" class="sample-transcription"></p>
+        <details><summary>Marking rubric</summary><ul></ul></details>
+        <a class="button secondary sample-download" download>Download answer sheet</a>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "title": "Bangla Answer Assessment Demo Dataset",
+  "source": "Original synthetic teaching examples. No student records are included. The images are typeset imitations of answer sheets.",
+  "license": "CC0-1.0",
+  "samples": [
+    {
+      "id": "SAMPLE-01",
+      "image": "/samples/photosynthesis.png",
+      "subject": "General Science",
+      "topic": "Photosynthesis",
+      "question": "সালোকসংশ্লেষণ কী? উদ্ভিদের জন্য এর গুরুত্ব লেখো।",
+      "transcription": "সবুজ উদ্ভিদ সূর্যের আলো ব্যবহার করে খাদ্য তৈরি করে। এই প্রক্রিয়ায় পানি ও কার্বন ডাই-অক্সাইড লাগে। উদ্ভিদ অক্সিজেন ছাড়ে।",
+      "rubric": [{"text": "Explains food production using sunlight", "marks": 4}, {"text": "Names water and carbon dioxide", "marks": 4}, {"text": "Identifies oxygen as a product", "marks": 2}]
+    },
+    {
+      "id": "SAMPLE-02",
+      "image": "/samples/water-cycle.png",
+      "subject": "General Science",
+      "topic": "Water Cycle",
+      "question": "পানিচক্রের প্রধান ধাপগুলো ব্যাখ্যা করো।",
+      "transcription": "সূর্যের তাপে পানি বাষ্প হয়ে ওপরে ওঠে। বাষ্প ঠান্ডা হয়ে মেঘ তৈরি করে। পরে মেঘ থেকে বৃষ্টি হয়ে পানি আবার মাটিতে ফিরে আসে।",
+      "rubric": [{"text": "Describes evaporation", "marks": 4}, {"text": "Describes condensation", "marks": 3}, {"text": "Describes precipitation and collection", "marks": 3}]
+    }
+  ]
+}

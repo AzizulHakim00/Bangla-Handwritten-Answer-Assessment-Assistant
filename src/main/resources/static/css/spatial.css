@@ -557,3 +557,9 @@ body:has(.login-page) {
 @media print {
   .spatial-preview, .review-jumps, .hero-actions { display: none; }
 }
+
+.public-demo-guide { margin-top: 22px; }
+.public-demo-guide h2 { font-size: 1.12rem; margin: 0 0 5px; }
+.public-demo-guide p { margin: 0 0 14px; color: var(--muted); }
+.demo-switcher { display: flex; flex-wrap: wrap; gap: 8px; }
+.login-demo:has(h2 + .login-demo-roles) h2 { margin-bottom: 10px; }

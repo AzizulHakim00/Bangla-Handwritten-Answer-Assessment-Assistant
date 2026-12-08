@@ -13,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
@@ -20,11 +22,13 @@ public class WorkspaceAssistant {
     private static final int MAX_QUESTION = 500;
     private final WorkspaceService workspaces;
     private final GroqClient groq;
+    private final boolean publicDemo;
     private final Semaphore providerRequests = new Semaphore(2);
 
-    public WorkspaceAssistant(WorkspaceService workspaces, GroqClient groq) {
+    public WorkspaceAssistant(WorkspaceService workspaces, GroqClient groq, Environment environment) {
         this.workspaces = workspaces;
         this.groq = groq;
+        this.publicDemo = environment.acceptsProfiles(Profiles.of("public-demo"));
     }
 
     public record Request(String topic, String question, String previousQuestion, String scriptId) {}
@@ -38,13 +42,14 @@ public class WorkspaceAssistant {
             throw DocumentApi.invalid("Use up to 500 characters per question and a valid script reference.");
         }
         String role = AccessScope.role();
-        var guide = guide(role);
+        var guide = publicDemo ? new Reply("Open a sample as Marker and use exact excerpts from its reference transcription to support your marks. After submitting, switch to Moderator to approve it and download the mark sheet.", "Guide",
+            List.of(new Link("Answer scripts", "/scripts"), new Link("Switch demo role", "/profile"))) : guide(role);
         String topic = Objects.toString(request.topic(), "");
         Reply reply = switch (topic) {
-            case "next" -> next(role);
-            case "ocr" -> ocr(request.scriptId(), role);
+            case "next" -> publicDemo ? guide : next(role);
+            case "ocr" -> publicDemo ? new Reply("The demo comes with a reference transcription for each sample. Open OCR Text beside the original page to compare them.", "Guide", List.of(new Link("Public dataset", "/dataset"))) : ocr(request.scriptId(), role);
             case "guide" -> guide;
-            case "ask" -> ask(request, role, guide);
+            case "ask" -> publicDemo ? guide : ask(request, role, guide);
             default -> throw DocumentApi.invalid("Choose next, ocr, guide, or ask.");
         };
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(reply);

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.*;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 public class InstitutionAccounts {
     static final List<String> ROLES = List.of("TEACHER", "MARKER", "MODERATOR");
@@ -19,7 +20,10 @@ public class InstitutionAccounts {
     public InstitutionAccounts(Environment env) throws IOException {
         String configured = env.getProperty("ASSESSMENT_ACCOUNTS_JSON", "");
         List<Member> accounts;
-        if (!configured.isBlank()) {
+        boolean publicDemo = env.acceptsProfiles(Profiles.of("public-demo"));
+        if (publicDemo) {
+            accounts = List.of();
+        } else if (!configured.isBlank()) {
             accounts = List.copyOf(new ObjectMapper().readValue(configured, new TypeReference<List<Member>>() {}));
         } else {
             var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
@@ -46,10 +50,10 @@ public class InstitutionAccounts {
         }
         var demo = new HashMap<String, String>();
         var combined = new ArrayList<>(accounts);
-        if (env.getProperty("ASSESSMENT_DEMO_WORKSPACE", Boolean.class, false)
+        if (publicDemo || (env.getProperty("ASSESSMENT_DEMO_WORKSPACE", Boolean.class, false)
             && configured.isBlank()
             && !env.getProperty("ASSESSMENT_PILOT", Boolean.class, false)
-            && env.getProperty("ASSESSMENT_MFA_SECRETS_JSON", "").isBlank()) {
+            && env.getProperty("ASSESSMENT_MFA_SECRETS_JSON", "").isBlank())) {
             var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
             for (String role : ROLES) {
                 String password = UUID.randomUUID().toString();

@@ -2,6 +2,24 @@
 
 Academic assessment prototype for Southeast University’s Cryptography and Network Security course. Teachers prepare exams and publish signed rubrics. Assigned markers review the handwriting and submit criterion marks. Assigned moderators independently approve, return or resolve an appeal.
 
+## Public demo
+
+The public demo uses the same Spring Boot web interface with an isolated sample
+workspace for each browser session. Visitors can browse the two synthetic Bangla
+answers, their reference transcriptions, and the marking rubrics at `/dataset`
+without signing in. The samples are CC0-1.0 teaching examples.
+
+Choose Demo Marker, mark a sample script, and submit it. Switch to Demo Moderator
+from the dashboard or profile to approve it and download a signed report. Use Demo
+Teacher to browse exams and the sample rubrics. Sessions reset on sign-out,
+expiration, or a host restart. This profile supplies reference transcriptions.
+
+Deploy the existing Dockerfile with `SPRING_PROFILES_ACTIVE=public-demo`,
+`SCRIPT_STORAGE=/data/scripts`, `ASSESSMENT_SECURE_COOKIES=true`, and
+`ASSESSMENT_FORWARD_HEADERS=framework` behind an HTTPS proxy. The public profile
+requires no MongoDB or external AI keys. Institutional workflows use the default
+profile and their configured MongoDB, storage, OCR worker, and AI provider.
+
 ## Optional Groq assessment pilot
 
 Set `ASSESSMENT_AI_ENABLED=true` and `GROQ_API_KEY` in the server's `.env` and recreate the `app` container. Use only anonymized scripts approved for processing with Groq. The default models are `qwen/qwen3.8-27b` for page images and `openai/gpt-oss-20b` for answer grouping and rubric suggestions. Both model IDs can be overridden with the variables shown in `.env.example`. The container keeps its normal local OCR mode when AI is disabled.

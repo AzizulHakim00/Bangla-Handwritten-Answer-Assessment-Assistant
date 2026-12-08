@@ -4,6 +4,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -57,12 +59,23 @@ public class SecurityConfig {
     }
 
     @Bean SecurityFilterChain security(HttpSecurity http, DaoAuthenticationProvider institutionalLogin,
-        LocalDemoLogin localDemoLogin) throws Exception {
+        LocalDemoLogin localDemoLogin, Environment env) throws Exception {
+        if (env.acceptsProfiles(Profiles.of("public-demo"))) {
+            var path = PathPatternRequestMatcher.withDefaults();
+            var api = path.matcher("/api/**");
+            var allowedWrites = java.util.List.of(
+                path.matcher(HttpMethod.POST, "/api/scripts/*/review"),
+                path.matcher(HttpMethod.POST, "/api/v1/reviews"),
+                path.matcher(HttpMethod.POST, "/api/assistant"));
+            http.authorizeHttpRequests(a -> a.requestMatchers(request ->
+                api.matches(request) && !java.util.Set.of("GET", "HEAD", "OPTIONS").contains(request.getMethod())
+                    && allowedWrites.stream().noneMatch(route -> route.matches(request))).denyAll());
+        }
         return http.authenticationProvider(institutionalLogin)
             .addFilterBefore(new LoginThrottle(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(localDemoLogin.roleLoginFilter(), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
-            .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+            .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/dataset", "/samples/**", "/error").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/exams", "/api/exams/*", "/api/rubrics", "/api/uploads", "/api/scripts/*/assignment", "/api/scripts/*/binding").hasRole("TEACHER")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/approve", "/api/scripts/*/return", "/api/scripts/*/appeals/resolve").hasRole("MODERATOR")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/appeals").hasAnyRole("TEACHER", "MODERATOR")

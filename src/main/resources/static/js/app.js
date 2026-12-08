@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.05-r13';
+const release='2026.12.08-r14';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
 const isolatedDemoWorkspace=document.querySelector('meta[name=isolated-demo-workspace]')?.content==='true';
@@ -65,7 +65,7 @@ const badge=s=>`<span class="badge ${s==='Approved'?'green':s==='To Review'?'ora
 const examName=id=>esc(state.exams.find(e=>e.id===id)?.name||'Unknown exam');
 const roleIllustration=()=>['TEACHER','MARKER','MODERATOR'].includes(state.role)?state.role.toLowerCase():'teacher';
 const illustration=(name,extra='')=>`<span class="app-art art-${name} ${extra}" aria-hidden="true"></span>`;
-function shell(content,page){return `<header class="workspace-sidebar"><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button type="button" class="assistant-launch" aria-haspopup="dialog" aria-controls="workspace-assistant">${icon('layers')}<span>Assistant</span></button><button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">${illustration(roleIllustration())}</a><a href="/profile" class="teacher">${esc(state.role||'Teacher')}</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" ${page===n?'aria-current="page"':''} href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}" ${location.pathname===u?'aria-current="page"':''}>${icon(i)}${n}</a>`).join('')}</div>`}
+function shell(content,page){return `<a class="skip-link" href="#workspace-content">Skip to workspace</a><header class="workspace-sidebar"><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button type="button" class="assistant-launch" aria-haspopup="dialog" aria-controls="workspace-assistant">${icon('layers')}<span>Assistant</span></button><button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">${illustration(roleIllustration())}</a><a href="/profile" class="teacher">${esc(state.role||'Teacher')}</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" ${page===n?'aria-current="page"':''} href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main id="workspace-content" tabindex="-1"${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':'Verify',moderator()?'/moderation':teacher()?'/exams':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}" ${location.pathname===u?'aria-current="page"':''}>${icon(i)}${n}</a>`).join('')}</div>`}
 const heading=(title,desc,action='')=>`<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`;
 function rubricLabel(record){
   const scope=record.rubricScope;
@@ -80,24 +80,78 @@ function table(rows){
     <td data-label="Status">${badge(s.status)}<div class="small muted">${esc(s.updated?.slice(0,10)||'')}</div></td>
     <td data-label="Actions"><div class="script-actions">${link('Open','/review?script='+s.id,'',true)}${teacher()?`<button class="button secondary" data-assignment="${s.id}">Assign</button>${canRebind(s)?`<button class="button secondary" data-binding="${s.id}">Change Exam / Rubric</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty-state">${illustration('paper')}<p class="empty">No scripts match this selection.</p></div>`;
 }
-function assessmentScene(extra=''){
-  return `<div class="assessment-scene ${extra}" aria-hidden="true">
-    <div class="scene-orbit"></div><div class="scene-paper"><span></span><span></span><span></span><span></span><span></span><i class="scan-beam"></i></div>
-    ${illustration('robot','scene-assistant')}<span class="scene-seal">${icon('check')}</span>
-  </div>`;
+const assessmentStages = [
+  {label:'Prepare', icon:'upload', title:'Collect the answer scripts', description:'Create the exam, publish its rubric, then upload and assign scripts.', sheet:'Answer script', detail:'Original page'},
+  {label:'Assess', icon:'edit', title:'Review handwriting with OCR', description:'Check the extracted Bangla text against the original and record marks using the rubric.', sheet:'OCR review', detail:'Check the highlighted text'},
+  {label:'Approve', icon:'shield', title:'Moderate and approve marks', description:'Review the evidence, approve the final result, then verify the signed marks.', sheet:'Final marks', detail:'Approved after moderation'}
+];
+function spatialHero(actions=[], initial=0){
+  return `<section class="spatial-preview" aria-label="Interactive assessment workflow" data-stage="${initial}">
+    <div class="spatial-viewport" tabindex="0" role="group" aria-label="Rotate the sample answer sheet" aria-describedby="spatial-help">
+      <div class="spatial-grid" aria-hidden="true"></div>
+      <span class="spatial-sample">Sample answer sheet</span>
+      <div class="spatial-world" aria-hidden="true">
+        <div class="spatial-base"></div>
+        <div class="spatial-paper spatial-underlay"></div>
+        <div class="spatial-paper spatial-sheet">
+          <div class="spatial-sheet-header">${icon('file')} <span>বাংলা</span><span>01</span></div>
+          <div class="spatial-handwriting" lang="bn">
+            <strong>সালোকসংশ্লেষণ</strong>
+            <span>উদ্ভিদ সূর্যের আলো ব্যবহার করে।</span>
+            <span>পাতায় খাদ্য তৈরি হয়।</span>
+          </div>
+          <div class="spatial-scan"></div>
+          <div class="spatial-seal">${icon('check')}</div>
+          <div class="spatial-sheet-footer"><span></span><span></span><span></span></div>
+        </div>
+        ${assessmentStages.map((stage,index)=>`<div class="spatial-float"${index===initial?'':' hidden'}>
+          <span>${icon(stage.icon)}</span><div><strong>${stage.sheet}</strong><small>${stage.detail}</small></div>
+        </div>`).join('')}
+      </div>
+      <p class="spatial-help" id="spatial-help"><span class="spatial-pointer-help">Drag to rotate · Use arrow keys to switch stages</span><span class="spatial-touch-help">Drag or swipe to explore</span></p>
+      <button type="button" class="spatial-reset" aria-label="Reset 3D view" title="Reset 3D view">↺</button>
+    </div>
+    <div class="spatial-stages" role="group" aria-label="Assessment stages">
+      ${assessmentStages.map((stage,index)=>`<button type="button" data-spatial-stage="${index}" aria-pressed="${index===initial}" aria-controls="spatial-stage-${index}">${icon(stage.icon)}${stage.label}</button>`).join('')}
+    </div>
+    <div class="spatial-details">
+      <span class="visually-hidden" data-spatial-announcement role="status"></span>
+      ${assessmentStages.map((stage,index)=>`<div class="spatial-detail" id="spatial-stage-${index}"${index===initial?'':' hidden'}>
+        <div><h3>${stage.title}</h3><p>${stage.description}</p></div>
+        ${actions[index]?link(...actions[index]):''}
+      </div>`).join('')}
+    </div>
+  </section>`;
 }
 function dashboard(){
-  const action = teacher()?link('Create Exam','/exams?create=1','plus'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file');
+  const role = roleIllustration();
   const pending = state.scripts.filter(s=>s.status==='Pending Moderation').length;
   const stats = [
     ['layers',state.scripts.length,teacher()?'Uploaded scripts':'Assigned scripts','blue','/scripts'],
     ['shield',pending,'Pending moderation','lavender','/scripts?status=Pending+Moderation'],
     ['check',state.scripts.filter(s=>s.status==='Approved').length,'Approved','mint','/scripts?status=Approved']
   ];
-  return shell(`${heading('Welcome, '+esc(state.role||'Teacher'),teacher()?'Prepare exams, publish rubrics and assign answer scripts.':moderator()?'Review submitted marks and manage appeals.':'Review assigned answers against the original handwriting.',action)}
-    <section class="workspace-welcome"><div><h2>${teacher()?'Prepare your next assessment':moderator()?'Review submitted assessments':'Your assessment workspace'}</h2><p>${teacher()?'Create an exam, publish its rubric and upload the answer scripts.':moderator()?'Check the submitted marks and supporting evidence.':'Compare the transcription and rubric against the original pages.'}</p>${teacher()?link('Upload Scripts','/upload','upload'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}</div>${assessmentScene()}</section>
-    <div class="stats">${stats.map(([i,n,t,c,url])=>`<a href="${url}" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div></a>`).join('')}</div>
-    <section class="panel recent"><div class="section-heading"><h2>Recent Answer Scripts</h2><a href="/scripts">View All ${icon('arrow')}</a></div>${table([...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5))}</section>
+  const actions = [
+    teacher()?['Set up exams','/exams','file',true]:['Browse scripts','/scripts','file',true],
+    ['Open review queue','/scripts?status=To+Review','edit',true],
+    moderator()?['Open moderation','/moderation','shield',true]:['Verify a result','/verify','shield',true]
+  ];
+  return shell(`<section class="dashboard-hero">
+    <div class="dashboard-intro">
+      <h1>Welcome, ${role[0].toUpperCase()+role.slice(1)}</h1>
+      <p>${teacher()?'Prepare exams and guide handwritten Bangla answers from upload to final marks.':moderator()?'Check submitted marks and supporting evidence before approving results.':'Compare Bangla transcriptions and rubric criteria with the original answer pages.'}</p>
+      <div class="hero-actions">
+        ${teacher()?link('Create Exam','/exams?create=1','plus'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}
+        <a class="hero-jump" href="#recent-scripts">${icon('download')} Recent scripts</a>
+      </div>
+    </div>
+    ${spatialHero(actions, teacher()?0:moderator()?2:1)}
+    </section>
+    <section id="assessment-overview" class="dashboard-overview" aria-labelledby="overview-title">
+      <h2 id="overview-title">Assessment overview</h2>
+      <div class="stats">${stats.map(([i,n,t,c,url])=>`<a href="${url}" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div>${icon('chevron','stat-arrow')}</a>`).join('')}</div>
+    </section>
+    <section id="recent-scripts" class="panel recent" aria-labelledby="recent-title" data-reveal><div class="section-heading"><h2 id="recent-title">Recent Answer Scripts</h2><a href="/scripts">View All ${icon('arrow')}</a></div>${table([...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5))}</section>
     ${teacher()?`<div class="form-actions">${link('Publish Rubric','/rubrics','rubric',true)}${link('Upload Scripts','/upload','upload')}</div>`:''}`, 'Dashboard');
 }
 function workflow(){
@@ -192,7 +246,11 @@ function review(){
     <button class="icon-button" data-action="prev-question" aria-label="Previous question" ${question<=1?'disabled':''}>${icon('back')}</button>
     <button class="icon-button" data-action="next-question" aria-label="Next question" ${question>=(parent.answers?.length||1)?'disabled':''}>${icon('chevron')}</button></div>
     ${reviewControls(parent)}
-    <section class="panel workbench"><div class="document">
+    <div class="review-jumps" role="group" aria-label="Review sections">
+      <a href="#original-answer">${icon('file')} Original answer</a>
+      <a href="#marking-workspace">${icon('edit')} Transcription &amp; marks</a>
+    </div>
+    <section class="panel workbench"><div class="document" id="original-answer" tabindex="-1">
       <div class="viewer-toolbar">
       <button class="icon-button" data-action="prev-page" aria-label="Previous Page" ${shownPage<=1?'disabled':''}>${icon('back')}</button>
       <label>Page <input id="viewer-page" type="number" min="1" max="${pages}" value="${shownPage}"></label>
@@ -208,7 +266,7 @@ function review(){
         ${writable()?`<button class="button" data-action="assess-script" ${assessing||regionOcr?'disabled':''}>${icon('layers')} Auto OCR &amp; Assess</button>`:''}
       </div>`:''}
       ${assessmentJobPanel(parent)}
-    </div><div class="review-main"><div class="transcription">
+    </div><div class="review-main" id="marking-workspace" tabindex="-1"><div class="transcription">
       <div class="tabs" role="tablist">${['OCR Text','Script OCR','Rubric & Score','History'].map(t=>`<button role="tab" aria-selected="${tab===t}" class="${tab===t?'active':''}" data-tab="${t}">${t}</button>`).join('')}</div>
       ${tab==='OCR Text'?`<div class="section-heading"><h2>Answer Transcription</h2>${icon('edit')}</div>`:''}
       <textarea id="ocr-text" lang="bn" aria-label="Verified transcription" ${tab==='OCR Text'?'':'hidden'} placeholder="Verify against the original handwriting">${esc(s.ocr||'')}</textarea>
@@ -418,12 +476,15 @@ function login(){
       </form>`;
   return `<div class="login-page">
     <div class="login-brand">
-      ${logo}
-      <h1>Answer Assessment<br>Assistant</h1>
-      <p>Bangla Handwritten Answer<br> Assessment for Schools<br> and Examinations</p>
-      ${assessmentScene('login-scene')}<div class="login-workflow"><span>${icon('file')} Prepare</span><span>${icon('edit')} Assess</span><span>${icon('shield')} Approve</span></div>
+      <div class="login-brand-top">
+        <div class="login-identity">${logo}<span lang="bn">বাংলা উত্তরপত্র</span></div>
+        <a class="hero-jump login-jump" href="#account-sign-in">Sign in ${icon('arrow')}</a>
+      </div>
+      <h1>Answer Assessment Assistant</h1>
+      <p>Review handwritten Bangla answers, apply rubrics and approve marks in one workspace.</p>
+      ${spatialHero()}
     </div>
-    <section class="login-card">
+    <section class="login-card" id="account-sign-in" tabindex="-1">
       <h1>Sign In</h1>
       <p>Access your academic assessment account.</p>
       ${accountLogin}
@@ -433,14 +494,13 @@ function login(){
           <p>${isolatedDemoWorkspace ? 'Choose a role in the shared test workspace.' : 'Choose a role for local testing.'}</p>
           <form id="demo-login-form" class="login-demo-roles" action="/login" method="post">
             ${csrfField()}
-            ${[['TEACHER','Teacher','rubric'],['MODERATOR','Moderator','shield'],['MARKER','Marker','edit']].map(([role,label,glyph])=>`
+            ${[['TEACHER','Teacher'],['MARKER','Marker'],['MODERATOR','Moderator']].map(([role,label])=>`
               <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-email-${role}">
                 ${illustration(role.toLowerCase(),'role-avatar')}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
               </button>`).join('')}
           </form>
         </section>` : ''}
       <button class="text-button" data-action="forgot">Forgot password?</button>
-      <p class="small muted">Build ${release}</p>
     </section>
   </div>`;
 }

@@ -35,3 +35,6 @@
 .dataset-card-copy summary { cursor: pointer; color: #1b5188; font-weight: 620; padding: 6px 0; }
 .dataset-card-copy ul { padding-left: 20px; }
 .dataset-card .sample-download { color: #21538b; border-color: #c5d8e8; }
+
+/* Sign-in redirects cross documents. The demo uses in-page motion for these screens. */
+@view-transition { navigation: none; }

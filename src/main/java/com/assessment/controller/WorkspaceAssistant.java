@@ -39,6 +39,13 @@ public class WorkspaceAssistant {
     private static final String PACKS = WorkspaceAssistant.class.getName() + ".packs";
     private static final String HISTORY = WorkspaceAssistant.class.getName() + ".history";
     private static final String DEFAULT_PACK = "Create a grade 8 Bangla general science practice set with five questions and five distinct student scripts in shuffled question order.";
+    private static final List<String> STUDENT_PROFILES = List.of(
+        "Full-credit reasoning with a clear cause or justification",
+        "Partial credit, using a short everyday explanation that leaves out one key detail",
+        "Mostly correct, explaining the answer through a concrete example when applicable",
+        "Developing understanding, with a plausible error in the first answer",
+        "Concise reasoning that explains an effect or gives a practical application when applicable"
+    );
     private final boolean publicDemo;
     private final boolean publicAiEnabled;
     private final PublicAiBudget publicBudget = new PublicAiBudget();
@@ -237,8 +244,10 @@ public class WorkspaceAssistant {
             Write a Bangladesh school practice assessment entirely in natural Bangla. Follow the requested
             subject and grade or use grade 8 general science. Each question is worth 5 marks. The answer key is
             accurate and concise. Create the specified number of distinct fictional student scripts. Each
-            student gives exactly one answer to each question, in the SAME canonical question order. Write
-            different explanations across students, including realistic partial answers for some. Use no
+            student gives exactly one answer to each question, in the SAME canonical question order.
+            The studentProfiles array assigns a distinct writing and understanding style to each student
+            in order. Apply those differences throughout. Every student's FIRST answer must be visibly
+            different in wording and explanation. Never copy the teacher key into a student's answer. Use no
             identities, serial numbers, Markdown, student labels, or answer prefixes inside the text.
             Each student answer should be one or two short sentences, strictly under 240 characters. Prompts
             must be under 160 characters, keys under 300, title under 80. The app shuffles the answers later.
@@ -246,7 +255,8 @@ public class WorkspaceAssistant {
               "questions":[{"prompt":"Bangla question","key":"Bangla reference answer"}],
               "students":[["Bangla answer for question 1","Bangla answer for question 2"]]}.
             """;
-        var context = Map.of("questionCount", questions, "studentCount", students, "teacherBrief", prompt);
+        var context = Map.of("questionCount", questions, "studentCount", students, "teacherBrief", prompt,
+            "studentProfiles", STUDENT_PROFILES.subList(0, students));
         var schema = PracticePack.responseSchema(questions, students);
         var result = groq.structuredText(instructions, context, 7500, schema);
         PracticePack pack;
@@ -254,8 +264,10 @@ public class WorkspaceAssistant {
             pack = PracticePack.parse(result, questions, students);
         } catch (IllegalArgumentException invalid) {
             var retry = groq.structuredText(instructions + """
-                A previous attempt was incomplete. Match the supplied counts exactly and keep each field
-                to one short Bangla sentence. Use different wording in every student's set of answers.
+                Rewrite the first answer separately for every student. The first student explains the
+                correct answer thoroughly, the second gives a partial answer, the third uses an example,
+                the fourth makes a believable factual mistake, and the fifth connects it to daily life.
+                Match the supplied counts and keep the requested Bangla text short.
                 """, context, 7500, schema);
             try {
                 pack = PracticePack.parse(retry, questions, students);

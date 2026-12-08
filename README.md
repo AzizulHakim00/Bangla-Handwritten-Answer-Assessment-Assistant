@@ -34,7 +34,7 @@ Open **Assistant** after signing in. **Next step** checks your assigned work and
 
 Set `ASSESSMENT_ASSISTANT_ENABLED=true` and `GROQ_API_KEY` on the server to enable live chat independently of AI-assisted OCR. Chat uses the active role, role-scoped queue counts, and recent turns to answer in English or Bangla. It does not send script images, transcriptions, or individual marks. The public demo also requires `ASSESSMENT_PUBLIC_ASSISTANT_ENABLED=true` and applies usage limits.
 
-From a Teacher session, ask for a Bangla question paper and sample scripts for a subject and grade, or select **Make a practice pack**. Download the question paper, teacher key, and up to five synthetic handwriting-style scripts individually, or download their ZIP with the ground-truth JSON. Original question numbers are preserved in shuffled order. Keep the ZIP if you need the pack after your browser session ends. Use the authenticated school workspace to upload the PDFs for OCR testing.
+From a Teacher session, open **PDF Generator** to choose a topic, grade, question count and student count, then select **Generate PDFs**. You can also ask for a pack from the Assistant. Download the question paper, teacher key, and up to five synthetic handwriting-style scripts individually, or download their ZIP with the ground-truth JSON. Original question numbers are preserved in shuffled order. Keep the ZIP if you need the pack after your browser session ends. Use the authenticated school workspace to upload the PDFs for OCR testing.
 
 To enable and check live chat during a Windows update, use the following command with an existing Groq key in `.env`. The updater verifies a live assistant reply using the isolated demo workspace.
 

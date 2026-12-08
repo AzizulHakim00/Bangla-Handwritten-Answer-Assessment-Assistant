@@ -52,7 +52,8 @@ public class WorkspaceAssistant {
         this.publicAiEnabled = environment.getProperty("ASSESSMENT_PUBLIC_ASSISTANT_ENABLED", Boolean.class, false);
     }
 
-    public record Request(String topic, String question, String previousQuestion, String scriptId) {}
+    public record Request(String topic, String question, String previousQuestion, String scriptId,
+        Integer questionCount, Integer studentCount) {}
     public record Link(String label, String href) {}
     public record Reply(String answer, String source, List<Link> links) {}
 
@@ -167,6 +168,8 @@ public class WorkspaceAssistant {
         String question = Objects.toString(request.question(), explicitPack ? DEFAULT_PACK : "").strip();
         if (question.isBlank()) throw DocumentApi.invalid("Enter a question for the assistant.");
         if (explicitPack && !"TEACHER".equals(role)) return teacherOnly();
+        int practiceQuestions = explicitPack ? practiceCount(request.questionCount()) : 5;
+        int practiceStudents = explicitPack ? practiceCount(request.studentCount()) : 5;
         if (!groq.assistantEnabled() || (publicDemo && !publicAiEnabled))
             return unavailable("Live AI chat is disabled for this workspace. The workspace shortcuts are available.");
         if (!providerRequests.tryAcquire()) return unavailable("AI chat is busy. Try again in a moment.");
@@ -177,7 +180,7 @@ public class WorkspaceAssistant {
                 return unavailable("The public demo has reached its chat limit. Try again in a minute.");
             String cleanQuestion = redact(question);
             var session = http.getSession();
-            if (explicitPack) return generatePack(cleanQuestion, 5, 5, address, session);
+            if (explicitPack) return generatePack(cleanQuestion, practiceQuestions, practiceStudents, address, session);
 
             var context = new LinkedHashMap<String, Object>();
             context.put("role", role);
@@ -274,7 +277,8 @@ public class WorkspaceAssistant {
         for (int i = 1; i <= students; i++) links.add(new Link("Student " + i + " PDF", base + "student-" + i + ".pdf"));
         links.add(new Link("Download all PDFs and answer map", base + "practice-pack.zip"));
         String answer = pack.title() + "\n\n" + questions + " questions and " + students
-            + " synthetic handwriting-style answer scripts are ready. The script order is shuffled and the original question numbers are preserved. "
+            + " synthetic handwriting-style answer scripts are ready. The original question numbers are preserved. "
+            + (questions > 1 ? "Answers are shuffled. " : "")
             + "The ZIP includes the teacher key and a JSON answer map.";
         remember(session, prompt, answer);
         return new Reply(answer, "Groq AI", List.copyOf(links));
@@ -334,6 +338,13 @@ public class WorkspaceAssistant {
             if (history.size() > 3) history.removeFirst();
             session.setAttribute(HISTORY, new Conversation(AccessScope.user(), AccessScope.tenant(), List.copyOf(history)));
         }
+    }
+
+    private static int practiceCount(Integer count) {
+        if (count == null) return 5;
+        if (count < 1 || count > 5)
+            throw DocumentApi.invalid("Choose between 1 and 5 questions and student scripts.");
+        return count;
     }
 
     private static int boundedCount(JsonNode value) {

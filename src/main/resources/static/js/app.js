@@ -5,7 +5,7 @@ const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none"
 const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.08-r17';
+const release='2026.12.08-r19';
 const publicDemo=document.querySelector('meta[name=public-demo]')?.content==='true';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
@@ -57,7 +57,7 @@ const writable=()=>state.role==='MARKER'&&editable();
 const canSegment=()=>!publicDemo&&editable()&&(teacher()||writable());
 const roleNav=()=>[
   ['Dashboard','/dashboard','home'],
-  ...(teacher()?[['Exams','/exams','file'],['Rubrics','/rubrics','rubric']]:[]),
+  ...(teacher()?[['Exams','/exams','file'],['Rubrics','/rubrics','rubric'],['PDF Generator','/practice-packs','download']]:[]),
   ['Scripts','/scripts','file'],
   ...(moderator()?[['Moderation','/moderation','shield']]:[]),
   ...(teacher()||moderator()?[['Reports','/reports','chart']]:[]),
@@ -266,7 +266,9 @@ function suggestionPanel(item){
     ${writable()&&result?.status==='ADVISORY'&&item.scoringMode==='CRITERIA'?btn('Use Matched Suggestions','apply-suggestions','rubric',true):''}</section>`;
 }
 function exams(){
-  return shell(`${heading('Exams',publicDemo?'Browse the sample assessment.':'Organize examinations and their assessment criteria.',canManage()?btn('Create Exam','create-exam','plus'):'')}
+  const actions=`<div class="practice-entry">${link('PDF Generator','/practice-packs','download',true)}
+    ${canManage()?btn('Create Exam','create-exam','plus'):''}</div>`;
+  return shell(`${heading('Exams',publicDemo?'Browse the sample assessment.':'Organize examinations and their assessment criteria.',actions)}
     <div class="exam-grid">${state.exams.map(e=>`<article class="panel exam-card">
       <span class="stat-icon lavender">${icon('file')}</span><h2 lang="bn">${esc(e.name)}</h2>
       <p>${esc(e.subject)} · ${e.questions} questions</p><p class="muted">${esc(e.date)}</p>
@@ -276,6 +278,74 @@ function exams(){
         ${canManage()?link('Upload','/upload?exam='+e.id,'upload',true):''}
         ${link('View Scripts','/scripts?exam='+e.id,'file')}
       </div></article>`).join('')}</div>`,'Exams');
+}
+function practicePacks(){
+  const options=(max,selected)=>Array.from({length:max},(_,i)=>i+1)
+    .map(n=>`<option value="${n}" ${n===selected?'selected':''}>${n}</option>`).join('');
+  return shell(`${heading('PDF Generator','Create a Bangla question paper, teacher answer key, and student answer scripts.')}
+    <div class="practice-grid">
+      <section class="panel practice-form-panel" aria-labelledby="practice-settings">
+        <h2 id="practice-settings">Practice pack settings</h2>
+        <form id="practice-pack-form">
+          <label for="practice-topic">Topic or subject</label>
+          <input id="practice-topic" name="topic" maxlength="160" required value="General science"
+            placeholder="e.g. সালোকসংশ্লেষণ ও জলচক্র" dir="auto" aria-describedby="practice-help">
+          <p id="practice-help" class="small muted">Enter a topic in Bangla or English. The PDFs are written in Bangla.</p>
+          <div class="practice-fields">
+            <label>Grade<select name="grade">${options(12,8)}</select></label>
+            <label>Questions<select name="questions">${options(5,5)}</select></label>
+            <label>Student scripts<select name="students">${options(5,5)}</select></label>
+          </div>
+          <button type="submit" class="button">${icon('file')}Generate PDFs</button>
+        </form>
+      </section>
+      <section class="panel practice-output" aria-labelledby="practice-files-title">
+        <div class="practice-output-heading"><span class="stat-icon lavender">${icon('layers')}</span><h2 id="practice-files-title">Generated files</h2></div>
+        <p id="practice-status" role="status" class="muted">Your download links will appear here.</p>
+        <div id="practice-downloads" class="practice-downloads"></div>
+        <p class="small muted">The student PDFs use synthetic handwriting-style text. Answers are shuffled and retain their original question numbers.</p>
+      </section>
+    </div>`,'PDF Generator');
+}
+async function createPracticePack(form){
+  const status=$('#practice-status');
+  status.textContent='Generating PDFs. This may take a moment…';
+  status.classList.remove('practice-error');
+  const brief=form.elements.topic.value.trim();
+  if(!brief){
+    status.textContent='Enter a topic or subject.';
+    status.classList.add('practice-error');
+    form.elements.topic.focus();
+    return;
+  }
+  try{
+    const response=await api('/assistant',{
+      topic:'practice',
+      question:`Generate a Bangla practice pack for grade ${form.elements.grade.value}. Topic: ${brief}`,
+      questionCount:Number(form.elements.questions.value),
+      studentCount:Number(form.elements.students.value)
+    });
+    status.textContent=response.answer;
+    if(!response.links.length){
+      status.classList.add('practice-error');
+      return;
+    }
+    const ready=$('#practice-downloads');
+    ready.replaceChildren();
+    const files=[...response.links].sort((a,b)=>Number(b.href.endsWith('.zip'))-Number(a.href.endsWith('.zip')));
+    for(const file of files){
+      if(!/^\/api\/assistant\/packs\/[0-9a-f-]+\/(?:questions\.pdf|key\.pdf|student-[1-5]\.pdf|practice-pack\.zip)$/.test(file.href))continue;
+      const anchor=document.createElement('a');
+      const archive=file.href.endsWith('.zip');
+      anchor.className='button'+(archive?'':' secondary');
+      anchor.href=file.href;
+      anchor.textContent=archive?'Download all files (ZIP)':file.label;
+      ready.append(anchor);
+    }
+  }catch(error){
+    status.textContent=error.message;
+    status.classList.add('practice-error');
+  }
 }
 function scripts(){return shell(`${heading('Answer Scripts',publicDemo?'Review the practice scripts and follow them through assessment.':'Upload, review and follow each script through assessment.',canManage()?link('Upload Scripts','/upload'+(routeParams.has('exam')?'?exam='+encodeURIComponent(routeParams.get('exam')):''),'upload'):'')}<section class="panel"><div class="filters"><label class="search-label">Search scripts<input id="search" type="search" placeholder="Search by script ID or candidate token"></label><label>Status<select id="status-filter"><option value="">All statuses</option>${['To Review','In Review','Pending Moderation','Approved','Appeal Review'].map(s=>`<option ${routeParams.get('status')===s?'selected':''}>${s}</option>`).join('')}</select></label></div><div id="script-table">${table(filteredScripts())}</div></section>`,'Scripts')}
 function filteredScripts(){
@@ -479,9 +549,9 @@ function render(){
   const path=location.pathname;
   const previousPage=path==='/review'?$('#review-image'):null;
   const previousScroll=previousPage?.closest('.paper-scroll').scrollTop||0;
-  $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/audit':auditPage,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
+  $('#app').innerHTML=({'/login':login,'/rubrics':rubrics,'/review':review,'/exams':exams,'/practice-packs':practicePacks,'/scripts':scripts,'/upload':upload,'/moderation':moderation,'/reports':reports,'/audit':auditPage,'/profile':profile,'/verify':verifyPage}[path]||dashboard)();
   hasRendered=true;
-  document.title=(`${path.slice(1)||'Dashboard'} · Answer Assessment Assistant`);
+  document.title=(`${path==='/practice-packs'?'PDF Generator':path.slice(1)||'Dashboard'} · Answer Assessment Assistant`);
   if(path!=='/review')return;
   const page=$('#review-image');
   if(page){
@@ -834,6 +904,7 @@ document.addEventListener('submit',async event=>{
   const finish=beginOperation(event.submitter||form.querySelector('button:not([type=button])'));
   try{
     switch(form.id){
+      case 'practice-pack-form': await createPracticePack(form);break;
       case 'region-form': await saveRegion(false);break;
       case 'reason-form': {
         const id=form.dataset.script,reason=form.elements.reason.value;

@@ -87,7 +87,7 @@ public class SecurityConfig {
             .requestMatchers("/api/assistant/packs/**").hasRole("TEACHER")
             .requestMatchers("/api/assistant").hasAnyRole("TEACHER", "MARKER", "MODERATOR")
             .requestMatchers("/moderation").hasRole("MODERATOR")
-            .requestMatchers("/exams", "/upload", "/rubrics", "/audit", "/api/audit").hasRole("TEACHER")
+            .requestMatchers("/practice-packs", "/exams", "/upload", "/rubrics", "/audit", "/api/audit").hasRole("TEACHER")
             .anyRequest().authenticated())
             .formLogin(f -> f.loginPage("/login").successHandler(localDemoLogin.successHandler())
                 .authenticationDetailsSource(request -> new PilotMfa.Code(request.getParameter("otp"))).permitAll())

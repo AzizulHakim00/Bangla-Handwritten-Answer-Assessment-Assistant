@@ -36,6 +36,6 @@ public class PageController {
         return "app";
     }
 
-    @GetMapping({"/", "/dashboard", "/exams", "/rubrics", "/scripts", "/upload", "/moderation", "/reports", "/audit", "/profile", "/verify"})
+    @GetMapping({"/", "/dashboard", "/practice-packs", "/exams", "/rubrics", "/scripts", "/upload", "/moderation", "/reports", "/audit", "/profile", "/verify"})
     public String page() { return "app"; }
 }

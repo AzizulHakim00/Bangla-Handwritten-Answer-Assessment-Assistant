@@ -128,4 +128,25 @@ class WorkspaceAssistantTest {
                 java.util.List.of("Bangla_Question_Set.pdf", "Teacher_Answer_Key.pdf", "Student_01.pdf", "ground_truth.json"), names);
         }
     }
+
+    @Test void explicitTeacherGeneratorUsesSelectedCounts() throws Exception {
+        when(groq.assistantEnabled()).thenReturn(true);
+        var mapper = new ObjectMapper();
+        when(groq.structuredText(anyString(), any(), eq(7500), anyMap())).thenReturn(mapper.readTree("""
+            {"title":"জলচক্র","questions":[{"prompt":"বৃষ্টি কীভাবে হয়?","key":"মেঘের জলকণা বড় হলে বৃষ্টি হয়।"}],
+             "students":[["মেঘ থেকে বৃষ্টি নামে।"],["জলকণা ভারী হলে নিচে পড়ে।"]]}
+            """));
+        var teacher = user("teacher@school.local").roles("TEACHER");
+        mvc.perform(post(ENDPOINT).with(teacher).with(csrf()).contentType("application/json").content("""
+            {"topic":"practice","question":"Grade 6 water cycle","questionCount":1,"studentCount":2}
+            """)).andExpect(status().isOk()).andExpect(jsonPath("$.source").value("Groq AI"))
+            .andExpect(jsonPath("$.links.length()").value(5))
+            .andExpect(jsonPath("$.links[3].label").value("Student 2 PDF"));
+        verify(groq).structuredText(anyString(), argThat(context -> context instanceof Map<?, ?> values
+            && Integer.valueOf(1).equals(values.get("questionCount")) && Integer.valueOf(2).equals(values.get("studentCount"))),
+            eq(7500), anyMap());
+        mvc.perform(post(ENDPOINT).with(teacher).with(csrf()).contentType("application/json").content("""
+            {"topic":"practice","questionCount":6,"studentCount":2}
+            """)).andExpect(status().isBadRequest());
+    }
 }

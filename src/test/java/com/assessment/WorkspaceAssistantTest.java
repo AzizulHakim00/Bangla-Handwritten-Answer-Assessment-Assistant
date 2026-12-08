@@ -147,6 +147,6 @@ class WorkspaceAssistantTest {
             eq(7500), anyMap());
         mvc.perform(post(ENDPOINT).with(teacher).with(csrf()).contentType("application/json").content("""
             {"topic":"practice","questionCount":6,"studentCount":2}
-            """)).andExpect(status().isBadRequest());
+            """)).andExpect(status().isUnprocessableEntity());
     }
 }

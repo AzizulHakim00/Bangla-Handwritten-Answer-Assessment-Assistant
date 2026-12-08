@@ -6,13 +6,10 @@ import java.awt.Font;
 import java.awt.FontFormatException;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
-import java.awt.font.LineBreakMeasurer;
-import java.awt.font.TextAttribute;
 import java.awt.font.TextLayout;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.text.AttributedString;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -141,13 +138,25 @@ public final class PracticePdf {
 
         List<TextLayout> wrap(List<String> paragraphs, Font font) {
             var result = new ArrayList<TextLayout>();
+            float width = WIDTH - LEFT - 86;
+            var context = pen.getFontRenderContext();
             for (String paragraph : paragraphs) {
-                var attributed = new AttributedString(paragraph);
-                attributed.addAttribute(TextAttribute.FONT, font);
-                var iterator = attributed.getIterator();
-                var measurer = new LineBreakMeasurer(iterator, pen.getFontRenderContext());
-                while (measurer.getPosition() < iterator.getEndIndex())
-                    result.add(measurer.nextLayout(WIDTH - LEFT - 86));
+                String line = "";
+                TextLayout layout = null;
+                for (String word : paragraph.split(" +")) {
+                    String candidate = line.isEmpty() ? word : line + " " + word;
+                    var next = new TextLayout(candidate, font, context);
+                    if (layout != null && next.getAdvance() > width) {
+                        result.add(layout);
+                        candidate = word;
+                        next = new TextLayout(word, font, context);
+                    }
+                    if (next.getAdvance() > width)
+                        next = new TextLayout(candidate, font.deriveFont(font.getSize2D() * width / next.getAdvance()), context);
+                    line = candidate;
+                    layout = next;
+                }
+                if (layout != null) result.add(layout);
             }
             return result;
         }

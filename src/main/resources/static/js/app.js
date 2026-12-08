@@ -1,14 +1,11 @@
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const paths={home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',file:'M6 3h8l4 4v14H6Z M14 3v5h5 M9 12h6 M9 16h6',layers:'m12 3 10 5-10 5L2 8Z m-10 10 10 5 10-5 M2 13l10 5 10-5',check:'m5 12 4 4L19 6',plus:'M12 5v14 M5 12h14',upload:'M12 16V3 m-5 5 5-5 5 5 M4 15v6h16v-6',arrow:'M5 12h14 m-6-6 6 6-6 6',back:'M19 12H5 m6-6-6 6 6 6',chevron:'m9 5 7 7-7 7',bell:'M5 17h14l-2-4V9a5 5 0 0 0-10 0v4Z M10 21h4',chart:'M4 3v18h17 M8 16v-5 M12 16V7 M16 16v-8 M20 16v-3',rubric:'M8 3h8v4H8Z M6 5H4v16h16V5h-2 M8 12h8 M8 16h5',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-3a8 6 0 0 1 16 0v3',mail:'M3 5h18v14H3Z m0 0 9 8 9-8',lock:'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',save:'M4 3h14l3 3v15H3V3Z M7 3v7h10V3 M7 21v-7h10v7',edit:'m4 16 11-11 4 4L8 20H4Z M13 7l4 4',trash:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',download:'M12 3v13 m-5-5 5 5 5-5 M4 16v5h16v-5',shield:'m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6Z m-4 10 3 3 5-6',zoom:'M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14 m5-2 6 6 M7 10h6',expand:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5',spark:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2',down:'m6 9 6 6 6-6'};
+const paths={home:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',file:'M6 3h8l4 4v14H6Z M14 3v5h5 M9 12h6 M9 16h6',layers:'m12 3 10 5-10 5L2 8Z m-10 10 10 5 10-5 M2 13l10 5 10-5',check:'m5 12 4 4L19 6',plus:'M12 5v14 M5 12h14',upload:'M12 16V3 m-5 5 5-5 5 5 M4 15v6h16v-6',arrow:'M5 12h14 m-6-6 6 6-6 6',back:'M19 12H5 m6-6-6 6 6 6',chevron:'m9 5 7 7-7 7',bell:'M5 17h14l-2-4V9a5 5 0 0 0-10 0v4Z M10 21h4',chart:'M4 3v18h17 M8 16v-5 M12 16V7 M16 16v-8 M20 16v-3',rubric:'M8 3h8v4H8Z M6 5H4v16h16V5h-2 M8 12h8 M8 16h5',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21v-3a8 6 0 0 1 16 0v3',mail:'M3 5h18v14H3Z m0 0 9 8 9-8',lock:'M5 10h14v11H5Z M8 10V6a4 4 0 0 1 8 0v4',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',save:'M4 3h14l3 3v15H3V3Z M7 3v7h10V3 M7 21v-7h10v7',edit:'m4 16 11-11 4 4L8 20H4Z M13 7l4 4',trash:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',download:'M12 3v13 m-5-5 5 5 5-5 M4 16v5h16v-5',shield:'m12 2 9 4v6c0 6-9 10-9 10S3 18 3 12V6Z m-4 10 3 3 5-6',zoom:'M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14 m5-2 6 6 M7 10h6',expand:'M8 3H3v5 M16 3h5v5 M3 16v5h5 M21 16v5h-5'};
 const icon=(n,cls='')=>`<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]||paths.file}"/></svg>`;
-const brand=(href='/dashboard')=>`<a class="studio-brand" href="${href}" aria-label="Lipi assessment home">
-  <span class="brand-mark" lang="bn" aria-hidden="true">ল</span>
-  <span><strong>Lipi</strong><small>Bangla assessment</small></span>
-</a>`;
+const logo=`<svg class="logo" viewBox="0 0 60 52" aria-hidden="true"><path fill="currentColor" d="M1 15 30 4l29 11-29 11Z"/><path d="M9 22v18c9-1 15 2 21 7 6-5 12-8 21-7V22M4 18v15" fill="none" stroke="currentColor" stroke-width="4"/><path d="m17 26 13 5 13-5v9c-5 0-9 2-13 5-4-3-8-5-13-5Z" fill="currentColor"/></svg>`;
 let state={exams:[],scripts:[],criteria:[],version:0};
 const routeParams=new URLSearchParams(location.search);
-const release='2026.12.08-r16';
+const release='2026.12.08-r17';
 const publicDemo=document.querySelector('meta[name=public-demo]')?.content==='true';
 const authenticatorEnabled=document.querySelector('meta[name=authenticator-enabled]')?.content==='true';
 const localDemoEnabled=document.querySelector('meta[name=local-demo-enabled]')?.content==='true';
@@ -66,145 +63,44 @@ const roleNav=()=>[
   ...(teacher()||moderator()?[['Reports','/reports','chart']]:[]),
   ...(publicDemo?[['Dataset','/dataset','layers'],['Switch role','/profile','user']]:[['Verify','/verify','shield']])
 ];
-const statusClass=status=>({'Approved':'green','To Review':'purple','In Review':'blue','Pending Moderation':'orange','Appeal Review':'orange'}[status]||'neutral');
-const badge=status=>`<span class="badge ${statusClass(status)}">${esc(status)}</span>`;
+const badge=s=>`<span class="badge ${s==='Approved'?'green':s==='To Review'?'orange':'purple'}">${esc(s)}</span>`;
 const examName=id=>esc(state.exams.find(e=>e.id===id)?.name||'Unknown exam');
-const roleName=()=>demoRoles.find(([role])=>role===state.role)?.[1]||'Teacher';
+const roleIllustration=()=>['TEACHER','MARKER','MODERATOR'].includes(state.role)?state.role.toLowerCase():'teacher';
 const illustration=(name,extra='')=>`<span class="app-art art-${name} ${extra}" aria-hidden="true"></span>`;
-function shell(content,page){
-  const sampleWorkspace=state.tenant==='_assessment_demo';
-  const activePage=page||(location.pathname==='/profile'?(publicDemo?'Switch role':'Profile'):'Workspace');
-  return `<a class="skip-link" href="#workspace-content">Skip to workspace</a>
-    <header class="workspace-sidebar studio-sidebar">
-      ${brand()}
-      <nav aria-label="Main navigation">${roleNav().map(([name,url,glyph])=>`<a class="${activePage===name?'active':''}" ${activePage===name?'aria-current="page"':''} href="${url}">${icon(glyph)}<span>${name}</span></a>`).join('')}</nav>
-      <div class="studio-sidebar-foot"><span class="workspace-symbol">${icon('layers')}</span><div><strong>${sampleWorkspace?'Demo workspace':'School workspace'}</strong><small>${sampleWorkspace?'Sample assessment data':'Bangla answer assessment'}</small></div></div>
-      <div class="studio-header-bar">
-        <div class="studio-breadcrumb" aria-label="Current section"><span>Workspace</span>${icon('chevron')}<strong>${activePage}</strong></div>
-        <div class="account">
-          <button type="button" class="assistant-launch" aria-haspopup="dialog" aria-controls="workspace-assistant">${icon('spark')}<span>Assistant</span></button>
-          <button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}</button>
-          <a href="/profile" class="studio-account" aria-label="Profile"><span class="studio-avatar" aria-hidden="true">${roleName()[0]}</span><span class="studio-account-name">${roleName()}</span>${icon('down')}</a>
-        </div>
-      </div>
-    </header>
-    <main id="workspace-content" tabindex="-1" class="studio-main${hasRendered?'':' page-enter'}">${content}</main>`;
-}
+function shell(content,page){return `<a class="skip-link" href="#workspace-content">Skip to workspace</a><header class="workspace-sidebar"><div class="topbar"><a class="brand" href="/dashboard">${logo}<span>Answer Assessment Assistant</span></a><div class="account">${state.tenant==='_assessment_demo'?'<span class="demo-workspace-badge">Demo workspace</span>':''}<button type="button" class="assistant-launch" aria-haspopup="dialog" aria-controls="workspace-assistant">${icon('layers')}<span>Assistant</span></button><button class="icon-button notification" data-action="notifications" aria-label="Notifications">${icon('bell')}<i></i></button><a class="avatar" href="/profile" aria-label="Profile">${illustration(roleIllustration())}</a><a href="/profile" class="teacher">${esc(state.role||'Teacher')}</a></div></div><nav aria-label="Main navigation">${roleNav().map(([n,u,i])=>`<a class="${page===n?'active':''}" ${page===n?'aria-current="page"':''} href="${u}">${icon(i)}${n}</a>`).join('')}</nav></header><main id="workspace-content" tabindex="-1"${hasRendered?'':' class="page-enter"'}>${content}</main><footer>Answer Assessment Assistant <span>Build ${release}</span></footer><div class="bottom-nav">${[['Home','/dashboard','home'],['Scripts','/scripts','file'],[moderator()?'Moderation':teacher()?'Exams':publicDemo?'Dataset':'Verify',moderator()?'/moderation':teacher()?'/exams':publicDemo?'/dataset':'/verify',moderator()?'shield':'file'],['Profile','/profile','user']].map(([n,u,i])=>`<a href="${u}" ${location.pathname===u?'aria-current="page"':''}>${icon(i)}${n}</a>`).join('')}</div>`}
 const heading=(title,desc,action='')=>`<div class="page-heading"><div><h1>${title}</h1><p>${desc}</p></div>${action}</div>`;
 function rubricLabel(record){
   const scope=record.rubricScope;
   const versions=[...new Set((record.answers||[]).map(item=>item.rubricVersion).filter(value=>value?.startsWith('RUB-')))];
   const label=scope===0?'Default rubric':scope>0?'Question '+scope+' rubric':'Whole exam';
-  if(publicDemo)return label;
   return label+(versions.length===1?' · '+versions[0].slice(-8):versions.length>1?' · '+versions.length+' versions':' · Legacy');
 }
 function table(rows){
-  return rows.length?`<div class="table-wrap scripts-table"><table><thead><tr><th>Script / candidate</th><th>Exam / rubric</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead><tbody>${rows.map(s=>`<tr>
-    <td data-label="Script"><a class="script-link" href="/review?script=${s.id}" title="${esc(s.id)}"><span class="script-glyph">${icon('file')}</span><span>${esc(s.candidateToken||s.id)}</span></a></td>
+  return rows.length?`<div class="table-wrap scripts-table"><table><thead><tr><th>Script / candidate</th><th>Exam / rubric</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(s=>`<tr>
+    <td data-label="Script"><a class="script-link" href="/review?script=${s.id}" title="${esc(s.id)}">${esc(s.candidateToken||s.id)}</a></td>
     <td data-label="Exam / rubric" lang="bn">${examName(s.exam)}<div class="small muted">${esc(rubricLabel(s))}</div></td>
-    <td data-label="Status">${badge(s.status)}</td>
-    <td data-label="Updated"><time datetime="${esc(s.updated?.slice(0,10)||'')}">${esc(s.updated?.slice(0,10)||'—')}</time></td>
+    <td data-label="Status">${badge(s.status)}<div class="small muted">${esc(s.updated?.slice(0,10)||'')}</div></td>
     <td data-label="Actions"><div class="script-actions">${link('Open','/review?script='+s.id,'',true)}${canManage()?`<button class="button secondary" data-assignment="${s.id}">Assign</button>${canRebind(s)?`<button class="button secondary" data-binding="${s.id}">Change Exam / Rubric</button>`:''}`:''}</div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty-state">${illustration('paper')}<p class="empty">No scripts match this selection.</p></div>`;
 }
-const assessmentStages = [
-  {label:'Prepare', icon:'upload', title:'Collect the answer scripts', description:'Create the exam, publish its rubric, then upload and assign scripts.', sheet:'Answer script', detail:'Original page'},
-  {label:'Assess', icon:'edit', title:'Review handwriting with OCR', description:'Check the extracted Bangla text against the original and record marks using the rubric.', sheet:'OCR review', detail:'Check the highlighted text'},
-  {label:'Approve', icon:'shield', title:'Moderate and approve marks', description:'Review the evidence, approve the final result, then verify the signed marks.', sheet:'Final marks', detail:'Approved after moderation'}
-];
-function spatialHero(actions=[], initial=0){
-  return `<section class="spatial-preview" aria-label="Interactive assessment workflow" data-stage="${initial}">
-    <div class="spatial-viewport" tabindex="0" role="group" aria-label="Rotate the sample answer sheet" aria-describedby="spatial-help">
-      <div class="spatial-grid" aria-hidden="true"></div>
-      <span class="spatial-sample">Sample answer sheet</span>
-      <div class="spatial-world" aria-hidden="true">
-        <div class="spatial-base"></div>
-        <div class="spatial-paper spatial-underlay"></div>
-        <div class="spatial-paper spatial-sheet">
-          <div class="spatial-sheet-header">${icon('file')} <span>বাংলা</span><span>01</span></div>
-          <div class="spatial-handwriting" lang="bn">
-            <strong>সালোকসংশ্লেষণ</strong>
-            <span>উদ্ভিদ সূর্যের আলো ব্যবহার করে।</span>
-            <span>পাতায় খাদ্য তৈরি হয়।</span>
-          </div>
-          <div class="spatial-scan"></div>
-          <div class="spatial-seal">${icon('check')}</div>
-          <div class="spatial-sheet-footer"><span></span><span></span><span></span></div>
-        </div>
-        ${assessmentStages.map((stage,index)=>`<div class="spatial-float"${index===initial?'':' hidden'}>
-          <span>${icon(stage.icon)}</span><div><strong>${stage.sheet}</strong><small>${stage.detail}</small></div>
-        </div>`).join('')}
-      </div>
-      <p class="spatial-help" id="spatial-help"><span class="spatial-pointer-help">Drag to rotate · Use arrow keys to switch stages</span><span class="spatial-touch-help">Drag or swipe to explore</span></p>
-      <button type="button" class="spatial-reset" aria-label="Reset 3D view" title="Reset 3D view">↺</button>
-    </div>
-    <div class="spatial-stages" role="group" aria-label="Assessment stages">
-      ${assessmentStages.map((stage,index)=>`<button type="button" data-spatial-stage="${index}" aria-pressed="${index===initial}" aria-controls="spatial-stage-${index}">${icon(stage.icon)}${stage.label}</button>`).join('')}
-    </div>
-    <div class="spatial-details">
-      <span class="visually-hidden" data-spatial-announcement role="status"></span>
-      ${assessmentStages.map((stage,index)=>`<div class="spatial-detail" id="spatial-stage-${index}"${index===initial?'':' hidden'}>
-        <div><h3>${stage.title}</h3><p>${stage.description}</p></div>
-        ${actions[index]?link(...actions[index]):''}
-      </div>`).join('')}
-    </div>
-  </section>`;
-}
-function previewButton(){
-  return `<button class="button secondary" type="button" data-preview-open aria-haspopup="dialog" aria-controls="workflow-preview">${icon('layers')} Workflow preview</button>`;
-}
-function previewDialog(actions=[], initial=0){
-  return `<dialog class="studio-preview-dialog" id="workflow-preview" aria-labelledby="workflow-preview-title">
-    <div class="studio-dialog-heading"><h2 id="workflow-preview-title">Assessment workflow</h2>
-      <button class="icon-button" type="button" aria-label="Close workflow preview" data-preview-close>×</button>
-    </div>
-    ${spatialHero(actions, initial)}
-  </dialog>`;
+function assessmentScene(extra=''){
+  return `<div class="assessment-scene ${extra}" aria-hidden="true">
+    <div class="scene-orbit"></div><div class="scene-paper"><span></span><span></span><span></span><span></span><span></span><i class="scan-beam"></i></div>
+    ${illustration('robot','scene-assistant')}<span class="scene-seal">${icon('check')}</span>
+  </div>`;
 }
 function dashboard(){
-  const count=status=>state.scripts.filter(script=>script.status===status).length;
-  const approved=count('Approved');
+  const action = publicDemo&&teacher()?link('Browse Dataset','/dataset','layers'):teacher()?link('Create Exam','/exams?create=1','plus'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file');
+  const pending = state.scripts.filter(s=>s.status==='Pending Moderation').length;
   const stats = [
-    ['file',state.scripts.length,'Answer scripts','violet','/scripts'],
-    ['edit',count('To Review'),'To review','lavender','/scripts?status=To+Review'],
-    ['shield',count('Pending Moderation'),'In moderation','amber','/scripts?status=Pending+Moderation'],
-    ['check',approved,'Approved','mint','/scripts?status=Approved']
+    ['layers',state.scripts.length,teacher()?(publicDemo?'Sample scripts':'Uploaded scripts'):'Assigned scripts','blue','/scripts'],
+    ['shield',pending,'Pending moderation','lavender','/scripts?status=Pending+Moderation'],
+    ['check',state.scripts.filter(s=>s.status==='Approved').length,'Approved','mint','/scripts?status=Approved']
   ];
-  const actions = [
-    teacher()?['Set up exams','/exams','file',true]:['Browse scripts','/scripts','file',true],
-    ['Open review queue','/scripts?status=To+Review','edit',true],
-    moderator()?['Open moderation','/moderation','shield',true]:publicDemo?['Switch to Moderator','/profile','shield',true]:['Verify a result','/verify','shield',true]
-  ];
-  const recent = [...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5);
-  const primary = teacher()&&!publicDemo?link('Create Exam','/exams?create=1','plus')
-    :moderator()?link('Moderation Queue','/moderation','shield'):link('Open Scripts','/scripts','file');
-  return shell(`<section class="studio-welcome">
-    <div class="studio-welcome-copy">
-      <h1>Welcome, ${roleName()}</h1>
-      <p>${teacher()?'Manage your exams, rubrics and Bangla answer scripts.':moderator()?'Review marking evidence and approve final results.':'Compare answer sheets with their transcriptions and award marks.'}</p>
-      <div class="studio-welcome-actions">${primary}${previewButton()}</div>
-    </div>
-    <div class="studio-welcome-art" aria-hidden="true">
-      <div class="studio-art-sheet studio-art-under"></div>
-      <div class="studio-art-sheet studio-art-face"><span lang="bn">বাংলা</span><i></i><i></i><i></i></div>
-      <div class="studio-art-check">${icon('check')}</div>
-    </div>
-    </section>
-    <section class="studio-overview" aria-label="Script status overview">
-      ${stats.map(([glyph,n,label,colour,url])=>`<a href="${url}" class="studio-stat ${colour}"><span class="studio-stat-icon">${icon(glyph)}</span><span><strong>${n}</strong><small>${label}</small></span>${icon('chevron','studio-stat-arrow')}</a>`).join('')}
-    </section>
-    <div class="studio-dashboard-grid">
-      <section id="recent-scripts" class="panel recent studio-recent" aria-labelledby="recent-title"><div class="section-heading"><div><h2 id="recent-title">Recent answer scripts</h2><p>${recent.length?'Open a script to view its answer and marking history.':'Uploaded and assigned scripts will appear here.'}</p></div><a class="button secondary" href="/scripts">All scripts ${icon('arrow')}</a></div>${table(recent)}</section>
-      <aside class="studio-dashboard-aside">
-        <section class="panel studio-progress">
-          <div class="studio-progress-heading"><h2>Assessment progress</h2><strong>${state.scripts.length?Math.round(100*approved/state.scripts.length):0}%</strong></div>
-          <progress aria-label="Scripts approved" value="${approved}" max="${state.scripts.length||1}"></progress>
-          <p>${approved} of ${state.scripts.length} scripts approved</p>
-          <a class="studio-text-link" href="#recent-scripts">Recent scripts ${icon('down')}</a>
-        </section>
-        ${publicDemo?`<section class="panel studio-quick-actions"><div class="studio-progress-heading"><h2>Switch demo role</h2>${icon('user')}</div><p>Switch roles to review, submit or approve the sample answers.</p>${demoSwitcher()}</section>`:canManage()?`<section class="panel studio-quick-actions"><h2>Quick actions</h2>${link('Publish Rubric','/rubrics','rubric',true)}${link('Upload Scripts','/upload','upload',true)}</section>`:''}
-      </aside>
-    </div>
-    ${previewDialog(actions,teacher()?0:moderator()?2:1)}`, 'Dashboard');
+  return shell(`${heading('Welcome, '+esc(state.role||'Teacher'),teacher()?(publicDemo?'Explore the sample exam and its marking rubric.':'Prepare exams, publish rubrics and assign answer scripts.'):moderator()?'Review submitted marks and manage appeals.':'Review assigned answers against the original handwriting.',action)}
+    <section class="workspace-welcome"><div><h2>${teacher()?(publicDemo?'Practice assessment':'Prepare your next assessment'):moderator()?'Review submitted assessments':'Your assessment workspace'}</h2><p>${teacher()?(publicDemo?'Review a sample as Marker, then switch to Moderator to approve the marks.':'Create an exam, publish its rubric and upload the answer scripts.'):moderator()?'Check the submitted marks and supporting evidence.':'Compare the transcription and rubric against the original pages.'}</p>${publicDemo?demoSwitcher():teacher()?link('Upload Scripts','/upload','upload'):moderator()?link('Moderation Queue','/moderation','shield'):link('Assigned Scripts','/scripts','file')}</div>${assessmentScene()}</section>
+    <div class="stats">${stats.map(([i,n,t,c,url])=>`<a href="${url}" class="stat ${c}"><span class="stat-icon">${icon(i)}</span><div><strong>${n}</strong><span>${t}</span></div></a>`).join('')}</div>
+    <section class="panel recent"><div class="section-heading"><h2>Recent Answer Scripts</h2><a href="/scripts">View All ${icon('arrow')}</a></div>${table([...state.scripts].sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')).slice(0,5))}</section>
+    ${canManage()?`<div class="form-actions">${link('Publish Rubric','/rubrics','rubric',true)}${link('Upload Scripts','/upload','upload')}</div>`:''}`, 'Dashboard');
 }
 function workflow(){
   const actions=moderator()?link('Moderation Queue','/moderation','shield',true)+link('Export Mark Sheet','/reports','download',true):teacher()?link('Export Mark Sheet','/reports','download',true):'';
@@ -304,12 +200,7 @@ function review(){
     <button class="icon-button" data-action="next-question" aria-label="Next question" ${question>=(parent.answers?.length||1)?'disabled':''}>${icon('chevron')}</button></div>
     ${publicDemo&&writable()?'<p class="notice">This sample includes a reference transcription. Use exact excerpts from it as evidence for each criterion you award marks to.</p>':''}
     ${reviewControls(parent)}
-    <div class="review-jumps" role="group" aria-label="Review sections">
-      <a href="#original-answer">${icon('file')} Original answer</a>
-      <a href="#marking-workspace">${icon('edit')} Transcription &amp; marks</a>
-    </div>
-    <section class="panel workbench"><div class="document" id="original-answer" tabindex="-1">
-      <div class="viewer-heading"><h2>${icon('file')} Original answer</h2></div>
+    <section class="panel workbench"><div class="document">
       <div class="viewer-toolbar">
       <button class="icon-button" data-action="prev-page" aria-label="Previous Page" ${shownPage<=1?'disabled':''}>${icon('back')}</button>
       <label>Page <input id="viewer-page" type="number" min="1" max="${pages}" value="${shownPage}"></label>
@@ -325,7 +216,7 @@ function review(){
         ${writable()?`<button class="button" data-action="assess-script" ${assessing||regionOcr?'disabled':''}>${icon('layers')} Auto OCR &amp; Assess</button>`:''}
       </div>`:''}
       ${assessmentJobPanel(parent)}
-    </div><div class="review-main" id="marking-workspace" tabindex="-1"><div class="transcription">
+    </div><div class="review-main"><div class="transcription">
       <div class="tabs" role="tablist">${['OCR Text','Script OCR','Rubric & Score','History'].map(t=>`<button role="tab" aria-selected="${tab===t}" class="${tab===t?'active':''}" data-tab="${t}">${t}</button>`).join('')}</div>
       ${tab==='OCR Text'?`<div class="section-heading"><h2>Answer Transcription</h2>${icon('edit')}</div>`:''}
       <textarea id="ocr-text" lang="bn" aria-label="Verified transcription" ${tab==='OCR Text'?'':'hidden'} placeholder="Verify against the original handwriting">${esc(s.ocr||'')}</textarea>
@@ -529,11 +420,7 @@ function verifyPage(){
     <div class="form-actions"><button class="button">${icon('shield')} Verify Bundle</button></div>
     <p id="verify-result" role="status"></p></form></section>`,'Verify');
 }
-const demoRoles=[
-  ['TEACHER','Teacher','rubric','Browse exams and rubrics'],
-  ['MARKER','Marker','edit','Score sample answers'],
-  ['MODERATOR','Moderator','shield','Approve submitted marks']
-];
+const demoRoles=[['TEACHER','Teacher'],['MARKER','Marker'],['MODERATOR','Moderator']];
 function demoSwitcher(){
   return `<form id="demo-login-form" class="demo-switcher" action="/login" method="post" aria-label="Switch demo role">
     ${csrfField()}
@@ -559,45 +446,35 @@ function login(){
         <input id="login-otp" name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6">` : ''}
         <button class="button" type="submit">Sign In ${icon('arrow')}</button>
       </form>`;
-  return `<div class="studio-entry">
-    <header class="studio-public-header">${brand('/login')}${publicDemo?link('Dataset','/dataset','layers',true):''}</header>
-    <main class="login-page studio-login">
-      <section class="studio-login-showcase" aria-labelledby="login-intro-title">
-        <h1 id="login-intro-title">Bangla answer assessment</h1>
-        <p>Review answer sheets, apply rubrics and approve marks in one workspace.</p>
-        <div class="studio-login-art">
-          <div class="studio-login-sheet">
-            <div class="studio-sheet-top"><span>${icon('file')} Answer script</span><span>Sample</span></div>
-            <img src="/samples/photosynthesis.png" width="900" height="560" alt="Sample Bangla science answer sheet">
-          </div>
-          <div class="studio-login-annotation"><span>${icon('shield')}</span>Rubric-based marking</div>
-        </div>
-        ${previewButton()}
-      </section>
-    <section class="login-card" id="account-sign-in" tabindex="-1">
+  return `<div class="login-page">
+    <div class="login-brand">
+      ${logo}
+      <h1>Answer Assessment<br>Assistant</h1>
+      <p>Bangla Handwritten Answer<br> Assessment for Schools<br> and Examinations</p>
+      ${assessmentScene('login-scene')}<div class="login-workflow"><span>${icon('file')} Prepare</span><span>${icon('edit')} Assess</span><span>${icon('shield')} Approve</span></div>
+    </div>
+    <section class="login-card">
       <h1>${publicDemo?'Try the assessment demo':'Sign In'}</h1>
       <p>${publicDemo?'Work through a sample assessment as Teacher, Marker, or Moderator. Progress resets when you sign out or your session expires.':'Access your academic assessment account.'}</p>
-      ${publicDemo?'':accountLogin}
+      ${publicDemo?link('Browse the public dataset','/dataset','layers',true):accountLogin}
       ${localDemoEnabled ? `
         <section class="login-demo" aria-labelledby="demo-title">
           <h2 id="demo-title">${publicDemo?'Choose a role':'Try the demo'}</h2>
-          ${publicDemo?'':`<p>${isolatedDemoWorkspace ? 'Choose a role in the shared test workspace.' : 'Choose a role for local testing.'}</p>`}
+          ${publicDemo?'':`<p>${isolatedDemoWorkspace?'Choose a role in the shared test workspace.':'Choose a role for local testing.'}</p>`}
           <form id="demo-login-form" class="login-demo-roles" action="/login" method="post">
             ${csrfField()}
-            ${demoRoles.map(([role,label,glyph,task])=>`
-              <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-detail-${role}">
-                <span class="studio-role-icon">${icon(glyph)}</span><span><strong>Demo ${label}</strong><small id="demo-detail-${role}">${publicDemo?task:role.toLowerCase()+'@'+(isolatedDemoWorkspace?'demo':'school')+'.local'}</small></span>${icon('arrow')}
+            ${demoRoles.map(([role,label])=>`
+              <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-email-${role}">
+                ${illustration(role.toLowerCase(),'role-avatar')}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
               </button>`).join('')}
           </form>
         </section>` : ''}
       ${publicDemo?'':'<button class="text-button" data-action="forgot">Forgot password?</button>'}
-      ${publicDemo?'':`<p class="small muted">Build ${release}</p>`}
+      <p class="small muted">Build ${release}</p>
     </section>
-    </main>
-    ${previewDialog()}
   </div>`;
 }
-function profile(){return shell(`${heading('Your Profile','Manage your assessment workspace.')}<section class="panel narrow"><div class="studio-profile-avatar" aria-hidden="true">${roleName()[0]}</div><h2>${esc(state.user||"School account")}</h2><p class="muted">${esc(state.role||"")} · Academic assessment workspace</p>${publicDemo?demoSwitcher():''}<div class="form-actions">${btn(publicDemo?'Sign Out and Reset':'Sign Out','logout','',true)}</div></section>`,'')}
+function profile(){return shell(`${heading('Your Profile','Manage your assessment workspace.')}<section class="panel narrow"><div class="profile-avatar">${illustration(roleIllustration())}</div><h2>${esc(state.user||"School account")}</h2><p class="muted">${esc(state.role||"")} · Academic assessment workspace</p>${publicDemo?demoSwitcher():''}<div class="form-actions">${btn(publicDemo?'Sign Out and Reset':'Sign Out','logout','',true)}</div></section>`,'')}
 function render(){
   const path=location.pathname;
   const previousPage=path==='/review'?$('#review-image'):null;

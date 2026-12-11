@@ -33,25 +33,46 @@ class DemoApi extends AssessmentApi {
 }
 
 void main() {
-  test('validates server origins and confines cleartext to Android local development', () {
-    expect(
-      validateServer('https://school.example/').origin,
-      'https://school.example',
-    );
-    expect(validateServer(localServer).host, '127.0.0.1');
-    expect(
-      () => validateServer('http://192.168.0.4:8085'),
-      throwsA(isA<ApiError>()),
-    );
-    expect(
-      () => validateServer('https://school.example/path'),
-      throwsA(isA<ApiError>()),
-    );
-    expect(
-      () => validateServer('https://user:pass@school.example'),
-      throwsA(isA<ApiError>()),
-    );
+  test('rejects misleading loopback names and non-origin server URLs', () {
+    for (final server in [
+      'http://localhost.attacker.example',
+      'http://127.0.0.1.attacker.example',
+      'http://10.0.2.2.attacker.example',
+      'https://school.example?token=secret',
+      'https://school.example#fragment',
+      'https://school.example/student',
+      'https://user@school.example',
+    ]) {
+      expect(
+        () => validateServer(server),
+        throwsA(isA<ApiError>()),
+        reason: server,
+      );
+    }
   });
+
+  test(
+    'validates server origins and confines cleartext to Android local development',
+    () {
+      expect(
+        validateServer('https://school.example/').origin,
+        'https://school.example',
+      );
+      expect(validateServer(localServer).host, '127.0.0.1');
+      expect(
+        () => validateServer('http://192.168.0.4:8085'),
+        throwsA(isA<ApiError>()),
+      );
+      expect(
+        () => validateServer('https://school.example/path'),
+        throwsA(isA<ApiError>()),
+      );
+      expect(
+        () => validateServer('https://user:pass@school.example'),
+        throwsA(isA<ApiError>()),
+      );
+    },
+  );
 
   test(
     'scores in hundredths and preserves the evidence order expected by Spring',

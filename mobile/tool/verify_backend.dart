@@ -54,14 +54,10 @@ Future<void> main(List<String> args) async {
   try {
     final teacherLogin = await teacher.signIn(demoRole: 'TEACHER');
     check(teacherLogin['role'] == 'TEACHER', 'Teacher sign-in failed');
-    check(
-      (await marker.signIn(demoRole: 'MARKER'))['role'] == 'MARKER',
-      'Marker sign-in failed',
-    );
-    check(
-      (await moderator.signIn(demoRole: 'MODERATOR'))['role'] == 'MODERATOR',
-      'Moderator sign-in failed',
-    );
+    final markerLogin = await marker.signIn(demoRole: 'MARKER');
+    final moderatorLogin = await moderator.signIn(demoRole: 'MODERATOR');
+    check(markerLogin['role'] == 'MARKER', 'Marker sign-in failed');
+    check(moderatorLogin['role'] == 'MODERATOR', 'Moderator sign-in failed');
     final examFields = {
       'reference': reference,
       'name': 'Mobile workflow test',
@@ -129,8 +125,8 @@ Future<void> main(List<String> args) async {
       [
         MapEntry('version', str((await teacher.workspace())['version'])),
         MapEntry('exam', exam),
-        const MapEntry('marker', 'marker@school.local'),
-        const MapEntry('moderator', 'moderator@school.local'),
+        MapEntry('marker', str(markerLogin['user'])),
+        MapEntry('moderator', str(moderatorLogin['user'])),
         MapEntry('candidateTokens', token),
       ],
       'files',

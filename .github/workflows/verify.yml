@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: node --check src/main/resources/static/js/app.js
       - run: node scripts/frontend-smoke.cjs
-      - run: python3 scripts/test_evaluate.py
+      - run: python3 -m unittest discover -s scripts -p 'test_evaluate*.py' -v
       - name: Install native OCR test dependencies
         run: |
           sudo find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' \) \

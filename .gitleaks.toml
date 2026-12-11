@@ -1,0 +1,11 @@
+title = "Product 33 secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Historical synthetic ZIP filename assertion; not an API credential"
+condition = "AND"
+paths = ['''^src/test/java/com/assessment/WorkspaceAssistantTest\.java$''']
+regexTarget = "match"
+regexes = ['''^Teacher_Answer_Key\.pdf.*Student_01\.pdf.*$''']

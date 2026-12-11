@@ -34,6 +34,28 @@ def identifier(value):
     return isinstance(value, str) and bool(value.strip()) and value == value.strip()
 
 
+def finite_number(value):
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"Duplicate JSON property: {key}")
+        result[key] = value
+    return result
+
+
+def read_json(text):
+    def invalid_constant(value):
+        raise ValueError(f"Non-finite JSON number: {value}")
+    return json.loads(text, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+
+
 def validate_rows(rows):
     """Validate before aggregation, including records outside the held-out split."""
     if not isinstance(rows, list) or not rows:
@@ -73,7 +95,7 @@ def validate_rows(rows):
         if ("review_seconds" in row) != ("manual_seconds" in row):
             raise ValueError(f"{case_id}: supply both assisted and manual review durations")
         for field in ("review_seconds", "manual_seconds"):
-            if field in row and (type(row[field]) not in (int, float) or not math.isfinite(row[field]) or row[field] < 0):
+            if field in row and (not finite_number(row[field]) or row[field] < 0):
                 raise ValueError(f"{case_id}: {field} must be finite, nonnegative seconds")
 
 
@@ -117,7 +139,7 @@ def evaluate(rows):
 
 
 def held_out(path):
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rows = [read_json(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     validate_rows(rows)
     test = [row for row in rows if row["split"] == "test"]
     if not test:
@@ -150,7 +172,7 @@ def check_targets(metrics, targets):
         if metric not in metrics or not isinstance(bounds, dict) or set(bounds) not in ({"min"}, {"max"}):
             raise ValueError(f"Invalid acceptance target for {metric}")
         direction, limit = next(iter(bounds.items()))
-        if type(limit) not in (int, float) or not math.isfinite(limit):
+        if not finite_number(limit):
             raise ValueError(f"Target for {metric} must be a finite number")
         if limit < 0 or (metric in {"scripts", "writers"} and int(limit) != limit):
             raise ValueError(f"Target for {metric} must be nonnegative and counts must be integers")
@@ -179,7 +201,7 @@ def main():
             paired_cases(test, baseline)
             report["baseline"] = evaluate(baseline)
         if args.targets:
-            targets = json.loads(args.targets.read_text(encoding="utf-8"))
+            targets = read_json(args.targets.read_text(encoding="utf-8"))
             report["acceptance"] = check_targets(metrics, targets)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.error(str(error))

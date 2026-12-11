@@ -1,0 +1,6 @@
+Demo and school sign-ins use separate workspaces.
+Teacher created the exam, published a signed rubric and uploaded an assigned script.
+Marker received isolated OCR, verified Bangla text and submitted a fractional mark.
+Responsive screens passed at 320, 360, 440, 768, 1024 and 1440 CSS pixels.
+Three-page PDF routed out-of-order answers to their own drafts and opened page-linked OCR in review.
+Passed webkit desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.

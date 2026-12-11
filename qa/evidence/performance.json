@@ -1,0 +1,45 @@
+{
+  "workload": "one synthetic tenant, teacher session, read-only GET /api/workspace",
+  "reports": [
+    {
+      "concurrency": 1,
+      "requests": 10,
+      "median_ms": 47.74,
+      "p95_ms": 106.63,
+      "p99_ms": 106.63,
+      "elapsed_ms": 500.47
+    },
+    {
+      "concurrency": 5,
+      "requests": 50,
+      "median_ms": 67.88,
+      "p95_ms": 138.86,
+      "p99_ms": 140.98,
+      "elapsed_ms": 854.94
+    },
+    {
+      "concurrency": 10,
+      "requests": 100,
+      "median_ms": 70.34,
+      "p95_ms": 141.77,
+      "p99_ms": 184.59,
+      "elapsed_ms": 888.26
+    },
+    {
+      "concurrency": 25,
+      "requests": 250,
+      "median_ms": 85.66,
+      "p95_ms": 655.76,
+      "p99_ms": 664.74,
+      "elapsed_ms": 1597.57
+    },
+    {
+      "concurrency": 50,
+      "requests": 500,
+      "median_ms": 127.03,
+      "p95_ms": 237.9,
+      "p99_ms": 247,
+      "elapsed_ms": 1592.27
+    }
+  ]
+}

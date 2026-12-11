@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from evaluate import evaluate, held_out, check_targets
+from evaluate import evaluate, held_out, check_targets, read_json
 
 
 def case(**changes):
@@ -105,6 +105,17 @@ class EvaluationValidationTest(unittest.TestCase):
         metrics = evaluate([row])
         self.assertEqual(3, metrics["character_error_rate"])
         self.assertTrue(check_targets(metrics, {"character_error_rate": {"max": 3}})["passed"])
+
+    def test_json_duplicate_properties_and_nonfinite_constants(self):
+        for text in ('{"abstained":true,"abstained":false}', '{"max":NaN}', '{"max":Infinity}'):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                read_json(text)
+
+    def test_numeric_overflow_is_a_validation_error(self):
+        with self.assertRaises(ValueError):
+            evaluate([case(review_seconds=10 ** 1000, manual_seconds=1)])
+        with self.assertRaises(ValueError):
+            check_targets(evaluate([case()]), {"scripts": {"min": 10 ** 1000}})
 
 
 if __name__ == "__main__":

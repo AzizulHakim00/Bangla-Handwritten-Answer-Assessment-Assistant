@@ -1,0 +1,14 @@
+# OCR and AI evaluation
+
+Status: synthetic/local engineering checks PASS with the recorded best-model environment; institutional handwriting accuracy BLOCKED.
+
+- Native engine: Tesseract 5.5.0.20241111; Bengali script model from `tesseract-ocr/tessdata_best`; Noto Sans Bengali regular fixture font. Java 21.0.8, Windows x64.
+- `OCR_NATIVE_TEST=true` executes both native tests. `maven-jdk21-native-mongo.txt` records 82 passing tests and no skips. Public and mobile backend runs likewise enable native tests.
+- The first fast-model/native run produced U+09F0 instead of U+09B0 in the fixture's conjunct. Keep `maven-native-mongo.txt` as FAIL evidence. The exact assertion was unchanged; switching to the best model passed. CI's Linux model/platform is tested separately, not assumed equivalent to Windows.
+- The three-page browser fixture validates answer grouping out of question order, page references and preserved human text. Its deterministic PDF text layer does not measure handwriting recognition accuracy.
+- GroqClientTest executes deterministic provider fault/fallback tests. AiAssessmentTest exercises evidence-linked advice and unsafe/instruction-like source handling. Suggestions do not independently approve marks.
+- Real Groq calls: BLOCKED, no approved credentials/budget supplied; zero live provider requests. Production model availability, real quota behavior and provider privacy acceptance are unverified.
+- Printed/synthetic Bengali, English terms, malformed documents, uncertainty/manual review and raw/verified separation have automated evidence. A representative matrix of glare, rotation, genuine writers, equations, low resolution, crossed-out content and 100-page OCR is NOT TESTED exhaustively.
+- Practice pack schema and PDF logic have mocked Java tests; dedicated browsers load its Teacher page. All 25 question/student combinations now pass deterministic archive/mapping/PDF parsing/rendering tests (PracticePackTest, 28 invocations including invalid-input tests). The 5x5 student PDF was visually inspected. Real generated diversity, full OCR round-trip ground truth and visual inspection of every page remain NOT TESTED.
+
+Evaluator repair requires nonempty unique IDs across all splits, one split per writer, strict labels/Booleans and paired finite nonnegative durations. Missing OCR predictions must be retained as empty strings. `python -m unittest discover -s scripts -p 'test_evaluate*.py' -v` passes 14 methods. No consented real-writer dataset, preapproved thresholds, writer-disjoint CER/WER study or reviewer time study was supplied; no handwriting accuracy claim is made.

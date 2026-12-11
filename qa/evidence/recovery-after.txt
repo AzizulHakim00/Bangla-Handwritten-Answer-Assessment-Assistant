@@ -1,0 +1,1 @@
+PASS restored 2 original hashes, scores, states, and existing signed report with trusted server keys

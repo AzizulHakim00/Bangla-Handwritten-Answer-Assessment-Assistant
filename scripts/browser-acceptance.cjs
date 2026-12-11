@@ -1,5 +1,11 @@
 /* Run against a fresh local stack. Install Playwright and the selected browser first. */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const recordedContexts = [];
+const browserErrors = [];
+const artifactDirectory = process.env.P33_BROWSER_ARTIFACTS || 'target/browser-evidence';
+fs.mkdirSync(artifactDirectory, {recursive: true});
 const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const engine = process.env.P33_BROWSER_ENGINE || 'chromium';
 assert.ok(['chromium', 'webkit'].includes(engine), 'Select chromium or webkit');
@@ -20,9 +26,13 @@ const removeFonts = request => request.abort();
 async function signIn(browser, role, mobile = false, passwordOnly = false) {
   const profile = engine === 'webkit' ? iphone : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const context = await browser.newContext({ ...(mobile ? profile : {}), ignoreHTTPSErrors: testLocalTls });
+  await context.tracing.start({screenshots: true, snapshots: true, sources: true});
+  const recording = {context, role, index: recordedContexts.length, closed: false};
+  recordedContexts.push(recording);
+  context.on('close', () => { recording.closed = true; });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
-  page.on('pageerror', error => console.error('Page error:', error.message));
+  page.on('pageerror', error => { browserErrors.push(error.message); console.error('Page error:', error.message); });
   await page.route('https://fonts.googleapis.com/**', removeFonts);
   await page.route('https://fonts.gstatic.com/**', removeFonts);
   await page.goto(base + '/login');
@@ -388,7 +398,14 @@ async function main() {
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
     console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
+    assert.deepEqual(browserErrors, [], 'Browser JavaScript errors must be investigated');
   } finally {
+    for (const recording of recordedContexts.filter(item => !item.closed)) {
+      const name = `${engine}-${recording.role}-${recording.index}`;
+      for (const [index, page] of recording.context.pages().entries())
+        await page.screenshot({path: path.join(artifactDirectory, `${name}-${index}.png`), fullPage: true, animations: 'disabled'}).catch(error => console.error('Screenshot capture:', error.message));
+      await recording.context.tracing.stop({path: path.join(artifactDirectory, `${name}-trace.zip`)}).catch(error => console.error('Trace capture:', error.message));
+    }
     await browser.close();
   }
 }

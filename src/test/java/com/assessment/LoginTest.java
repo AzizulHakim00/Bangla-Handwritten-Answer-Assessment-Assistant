@@ -19,7 +19,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(PageController.class)
 @Import(SecurityConfig.class)
-@TestPropertySource(properties={"TEACHER_PASSWORD=teacher-test-password","MARKER_PASSWORD=marker-test-password","MODERATOR_PASSWORD=moderator-test-password"})
+@TestPropertySource(properties={"TEACHER_PASSWORD=teacher-test-password","MARKER_PASSWORD=marker-test-password","MODERATOR_PASSWORD=moderator-test-password", "ASSESSMENT_LOCAL_DEMO=false", "ASSESSMENT_DEMO_WORKSPACE=false"})
 class LoginTest {
     @Autowired MockMvc mvc;
     @Test void configuredTeacherCanSignIn() throws Exception {

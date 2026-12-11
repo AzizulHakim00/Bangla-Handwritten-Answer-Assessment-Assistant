@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify public-profile backend contracts
-        run: mvn -B -Dtest=PublicDemoTest,WorkspaceAssistantTest test
+        run: mvn -B -Dtest=PublicDemoTest,WorkspaceAssistantTest,PracticePackTest test
       - name: Install browser
         run: |
           npm install --prefix "$RUNNER_TEMP/browser" --no-save playwright@1.57.0
@@ -49,5 +49,8 @@ jobs:
         if: always()
         with:
           name: public-demo-${{ matrix.engine }}
-          path: target/public-browser/
+          path: |
+            target/public-browser/
+            target/practice-pack-evidence/
+            target/surefire-reports/
           if-no-files-found: error

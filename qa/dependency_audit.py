@@ -1,14 +1,21 @@
 """Query OSV for the Maven coordinates embedded in the built application."""
 from datetime import datetime, timezone
+import argparse
 import io
 import json
 import re
+import time
 from pathlib import Path
 import urllib.request
 import zipfile
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--require-clean', action='store_true', help='Fail when OSV reports any matching advisory')
+    args = parser.parse_args()
+    report_path = Path("qa/evidence/dependency-osv.json")
+    report_path.unlink(missing_ok=True)  # Never leave a stale successful scan after a failed request.
     packages = set()
     archive_path = Path("target/answer-assessment-0.1.0.jar")
     if archive_path.exists():
@@ -36,14 +43,25 @@ def main():
         raise ValueError("Build an application JAR or provide the resolved Maven dependency list")
     request = urllib.request.Request("https://api.osv.dev/v1/querybatch", data=json.dumps({"queries": queries}).encode(),
                                      headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        results = json.load(response)["results"]
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                results = json.load(response)["results"]
+            if len(results) != len(queries):
+                raise ValueError("OSV response omitted queried packages")
+            break
+        except (OSError, ValueError):
+            if attempt == 2:
+                raise
+            time.sleep(2)
     report = {"source": "OSV querybatch", "retrieved_at_utc": datetime.now(timezone.utc).isoformat(), "packages_queried": len(queries), "findings": []}
     for query, result in zip(queries, results):
         if result.get("vulns"):
             report["findings"].append({**query, "advisories": result["vulns"]})
-    Path("qa/evidence/dependency-osv.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
+    if args.require_clean and report['findings']:
+        raise SystemExit("Dependency release gate failed: unresolved OSV advisory matches")
 
 
 if __name__ == "__main__":

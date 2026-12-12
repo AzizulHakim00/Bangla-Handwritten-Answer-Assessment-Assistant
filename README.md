@@ -2,6 +2,10 @@
 
 Academic assessment prototype for Southeast University’s Cryptography and Network Security course. Teachers prepare exams and publish signed rubrics. Assigned markers review the handwriting and submit criterion marks. Assigned moderators independently approve, return or resolve an appeal.
 
+## Free local handwriting review
+
+[Run the offline Windows reader or enable the Orus worker](ocr/README.md). The optional noncommercial CPU model needs no API key. On the same 53 public handwriting images the measured character error rate was 25.24% versus 88.19% in the earlier Tesseract run. Word error remained 82.56%. Check every draft against its source before marking. The default Compose setup retains Tesseract.
+
 ## Optional Groq assessment pilot
 
 Set `ASSESSMENT_AI_ENABLED=true` and `GROQ_API_KEY` in the server's `.env` and recreate the `app` container. Use only anonymized scripts approved for processing with Groq. The default models are `qwen/qwen3.8-27b` for page images and `openai/gpt-oss-20b` for answer grouping and rubric suggestions. Both model IDs can be overridden with the variables shown in `.env.example`. The container keeps its normal local OCR mode when AI is disabled.
@@ -58,7 +62,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.05-r13**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm the build version shown by the updater. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 

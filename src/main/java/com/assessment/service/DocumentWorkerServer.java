@@ -71,7 +71,8 @@ public final class DocumentWorkerServer {
                             System.nanoTime() + TimeUnit.SECONDS.toNanos(45));
                         if (reading.confidence() != null)
                             exchange.getResponseHeaders().set(NativeOcr.CONFIDENCE_HEADER, reading.confidence().toString());
-                        output = reading.text().getBytes(StandardCharsets.UTF_8);
+                        exchange.getResponseHeaders().set(NativeOcr.ENGINE, OcrWorker.MODEL);
+                        output = reading.wire().getBytes(StandardCharsets.UTF_8);
                     }
                 }
                 send(exchange, 200, output);

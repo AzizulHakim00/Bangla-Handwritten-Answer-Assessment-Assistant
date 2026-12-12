@@ -1,0 +1,356 @@
+.FFFF.FFFFFEEFEFEFEFFFFFFFFFFFEEFFFFFE.
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'reference_transcription': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 56, in test_invalid_schemas
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 37, in evaluate
+    reference = normalized(row["reference_transcription"])
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 12, in normalized
+    return unicodedata.normalize("NFC", text)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TypeError: normalize() argument 2 must be str, not None
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'ocr_transcription': None})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 56, in test_invalid_schemas
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 38, in evaluate
+    observed = normalized(row["ocr_transcription"])
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 12, in normalized
+    return unicodedata.normalize("NFC", text)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TypeError: normalize() argument 2 must be str, not None
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'abstained': 'false'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 56, in test_invalid_schemas
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 51, in evaluate
+    counts["abstained"] += row["abstained"]
+TypeError: unsupported operand type(s) for +=: 'int' and 'str'
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'reference_fields': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 56, in test_invalid_schemas
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 44, in evaluate
+    key in extracted and normalized(value) == normalized(extracted[key]) for key, value in fields.items()
+                                                                                           ^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'items'
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'ocr_fields': {'x': 7}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 56, in test_invalid_schemas
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 42, in evaluate
+    extracted = {key: value for key, value in row.get("ocr_fields", {}).items() if value.strip()}
+                                                                                   ^^^^^^^^^^^
+AttributeError: 'int' object has no attribute 'strip'
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (rows=[None])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 59, in test_invalid_schemas
+    evaluate(rows)
+    ~~~~~~~~^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 37, in evaluate
+    reference = normalized(row["reference_transcription"])
+                           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+ERROR: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (rows=['row'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 59, in test_invalid_schemas
+    evaluate(rows)
+    ~~~~~~~~^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 37, in evaluate
+    reference = normalized(row["reference_transcription"])
+                           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+
+======================================================================
+ERROR: test_missing_prediction_is_rejected_but_empty_prediction_is_counted (__main__.EvaluationValidationTest.test_missing_prediction_is_rejected_but_empty_prediction_is_counted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 65, in test_missing_prediction_is_rejected_but_empty_prediction_is_counted
+    evaluate([row])
+    ~~~~~~~~^^^^^^^
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\evaluate.py", line 38, in evaluate
+    observed = normalized(row["ocr_transcription"])
+                          ~~~^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'ocr_transcription'
+
+======================================================================
+FAIL: test_bug_001_duplicate_case_ids (__main__.EvaluationValidationTest.test_bug_001_duplicate_case_ids)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 19, in test_bug_001_duplicate_case_ids
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bug_002_strict_boolean_abstention (__main__.EvaluationValidationTest.test_bug_002_strict_boolean_abstention)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 25, in test_bug_002_strict_boolean_abstention
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bug_003_negative_review_duration (__main__.EvaluationValidationTest.test_bug_003_negative_review_duration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 29, in test_bug_003_negative_review_duration
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_bug_004_missing_case_id (__main__.EvaluationValidationTest.test_bug_004_missing_case_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 35, in test_bug_004_missing_case_id
+    with self.assertRaises(ValueError):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'case_id': ' '})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'case_id': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'writer': ' x'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'split': []})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'split': 'TEST'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'abstained': 0})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'review_corrected': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'reference_fields': {'x': ''}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'reference_evidence': 'x'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'linked_evidence': ['x', 'x']})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'reference_evidence': ['']})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'linked_evidence': [1]})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'review_seconds': nan, 'manual_seconds': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'review_seconds': 1, 'manual_seconds': inf})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'review_seconds': True, 'manual_seconds': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'review_seconds': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (change={'manual_seconds': 1})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 55, in test_invalid_schemas
+    with self.subTest(change=change), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (rows=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 58, in test_invalid_schemas
+    with self.subTest(rows=rows), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_schemas (__main__.EvaluationValidationTest.test_invalid_schemas) (rows={})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 58, in test_invalid_schemas
+    with self.subTest(rows=rows), self.assertRaises(ValueError):
+                                  ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_target_domains (__main__.EvaluationValidationTest.test_invalid_target_domains) (target={'abstention_rate': {'max': 3}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 99, in test_invalid_target_domains
+    with self.subTest(target=target), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_target_domains (__main__.EvaluationValidationTest.test_invalid_target_domains) (target={'abstention_rate': {'min': -1}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 99, in test_invalid_target_domains
+    with self.subTest(target=target), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_target_domains (__main__.EvaluationValidationTest.test_invalid_target_domains) (target={'mean_assisted_review_seconds': {'max': -1}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 99, in test_invalid_target_domains
+    with self.subTest(target=target), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_target_domains (__main__.EvaluationValidationTest.test_invalid_target_domains) (target={'scripts': {'min': 1.5}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 99, in test_invalid_target_domains
+    with self.subTest(target=target), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_invalid_target_domains (__main__.EvaluationValidationTest.test_invalid_target_domains) (target={'scripts': {'max': -1}})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33\scripts\test_evaluate_validation.py", line 99, in test_invalid_target_domains
+    with self.subTest(target=target), self.assertRaises(ValueError):
+                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.044s
+
+FAILED (failures=28, errors=8)

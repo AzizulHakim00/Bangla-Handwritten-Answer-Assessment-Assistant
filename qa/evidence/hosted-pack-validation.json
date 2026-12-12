@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "scope": "Live synthetic 1x1 pack only; no OCR accuracy claim",
+  "zip_entries": [
+    "Bangla_Question_Set.pdf",
+    "Teacher_Answer_Key.pdf",
+    "Student_01.pdf",
+    "ground_truth.json"
+  ],
+  "questions": 1,
+  "students": 1,
+  "mapping_valid": true,
+  "pdf_pages": {
+    "Bangla_Question_Set.pdf": 1,
+    "Teacher_Answer_Key.pdf": 1,
+    "Student_01.pdf": 1
+  },
+  "all_pages_rendered": true,
+  "student_page_visually_inspected": true,
+  "zip_sha256": "fb51b25323155c0500b32ab02f7e76a6f2020deeffcb439d2d54bcfc79d1cd9d"
+}

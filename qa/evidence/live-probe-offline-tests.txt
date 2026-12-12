@@ -1,0 +1,11 @@
+test_boolean_uncertainty_and_bounded_visible_region_required (test_live_provider_probe.ProviderProbeTest.test_boolean_uncertainty_and_bounded_visible_region_required) ... ok
+test_http_error_never_returns_credential_or_provider_error_message (test_live_provider_probe.ProviderProbeTest.test_http_error_never_returns_credential_or_provider_error_message) ... ok
+test_network_exception_is_sanitized (test_live_provider_probe.ProviderProbeTest.test_network_exception_is_sanitized) ... ok
+test_nonfinite_or_boolean_source_coordinate_is_rejected (test_live_provider_probe.ProviderProbeTest.test_nonfinite_or_boolean_source_coordinate_is_rejected) ... ok
+test_nonobject_or_empty_blocks_are_rejected (test_live_provider_probe.ProviderProbeTest.test_nonobject_or_empty_blocks_are_rejected) ... ok
+test_quota_diagnostics_keep_numbers_without_account_or_credential (test_live_provider_probe.ProviderProbeTest.test_quota_diagnostics_keep_numbers_without_account_or_credential) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.003s
+
+OK

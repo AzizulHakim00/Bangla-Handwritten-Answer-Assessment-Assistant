@@ -1,0 +1,45 @@
+# Offline Bangla review
+
+For noncommercial research only. Orus weights and source are fetched from [Mahir Hami Abrar's release](https://huggingface.co/mhabrar/Orus-OCR-V0/tree/61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05). Keep its [license](https://huggingface.co/mhabrar/Orus-OCR-V0/blob/61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05/LICENSE) with all copies. The CPU pipeline uses the FP32 recognizer, language model and Indra line detector. It omits the handwriting classifier and picture filter. Drawings, equations, tables and multiple columns need manual inspection.
+
+## Windows desktop
+
+With Python 3.13 x64 including Tk, from the project root run
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r ocr/requirements.txt
+.venv\Scripts\python ocr/setup_model.py
+.venv\Scripts\python ocr/desktop.py
+```
+
+Initial setup downloads dependencies and checks the model hashes. After setup, reading and editing work offline. Open an image or PDF. Select any detected line to see where it came from. Amber flags mark estimates below 80%, a review aid that can miss mistakes. Read the original including skipped lines. Edit the draft, visit every page and save UTF-8 text. Corrections stay in memory until export. The desktop app never submits marks or synchronizes with the server.
+
+## Spring Boot and Docker
+
+Use the normal local .env setup. From the root run
+
+```powershell
+docker compose -f compose.yaml -f compose.orus.yaml up -d --build
+```
+
+This opt-in configuration runs on x86-64, disables hosted AI and uses a private CPU worker. Open http://localhost:8085/login and sign in as the assigned marker. Use Run Region OCR or Auto OCR & Assess. In the draft or extracted pages select a line to highlight the source. Copy the draft, correct it and save your verified transcription. Always verify before marking. Region boxes map to the original crop after reversing rotation and padding. Review any incomplete reads manually.
+
+Finish pending jobs before switching engines. Run `docker compose -f compose.yaml up -d --build` to revert to Tesseract. No silent switch occurs during a job. Signatures on old approvals retain their original provenance.
+
+## Measured on public handwriting
+
+The [noncommercial dataset](https://huggingface.co/datasets/ashrafulsohan/bengali-handwritten-text/tree/f3dc369ea79c80619d6c8e1a8ad1e00160320e72) contains cropped literary handwriting. Validation on 49 samples gave 29.10% character error for standard detection, 35.18% with CLAHE and 24.46% with replicated borders. Padding applies to wide inputs with width at least 1.4 times height. All 53 test image hashes were checked against the earlier baseline. Reference labels are used only for scoring. Training overlap with upstream models is unknown.
+
+| Held-out test, 46 writers | Character error | Word error | Empty |
+| --- | ---: | ---: | ---: |
+| Existing Tesseract report | 88.19% | 133.89% | 7 |
+| Padded Orus | 25.24% | 82.56% | 0 |
+
+36 of 53 samples had at least one line flagged. This test does not measure exam accuracy or grading quality. The 49-case Groq study is a separate partial run. CER uses NFC-normalized code points, WER uses whitespace tokens. Insertions can raise either above 100%.
+
+To reproduce, download the pinned dataset's data/validation and data/test folders with metadata.jsonl and the original JPGs. Run `python ocr/benchmark.py data/validation auto contrast padded` then `python ocr/benchmark.py data/test padded` in the prepared environment. See qa/evidence/orus-*.json. The timer excludes model loading. Each Java worker request starts its own bounded subprocess.
+
+## Before grading real exams
+
+Use consented anonymized samples, separate writers across splits, and lock the test set. Get independent verbatim labels and criterion marks from two examiners. Measure number and negation errors, evidence precision and recall, marking disagreement, and paired review times. Define acceptance thresholds before scoring. Do not automatically repair students’ factual errors. Keep human review and moderation mandatory.

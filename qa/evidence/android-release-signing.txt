@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Bangla Assessment Android Upload, O=Bangla Assessment Project
+Signer #1 certificate SHA-256 digest: 0ebaecc37ea5b64fa50287e0138aed01e48365855c97e7bfd29020a0d20fffda
+Signer #1 certificate SHA-1 digest: 1f0c7de12f99a1c4fc378ac93d1bc521f7083fff
+Signer #1 certificate MD5 digest: ffd266a7258cbaea1c0e0e542aac4a69
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 4096
+Signer #1 public key SHA-256 digest: bb0a9a685f678c964850f487dbab570adc8756a640a15e0fba00b8e6930e7647
+Signer #1 public key SHA-1 digest: 243111870ce31c1f706324344bbb42c9fba5bb0e
+Signer #1 public key MD5 digest: d441ebe013834cea2eae0abd6ed24076

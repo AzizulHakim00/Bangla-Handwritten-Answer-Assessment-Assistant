@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OcrWorker {
-    public static final String MODEL = "tesseract-bengali-script-psm6-180dpi-v2";
+    public static final String MODEL = NativeOcr.ORUS ? "orus-61c1d7dd-padded-v1" : "tesseract-bengali-script-psm6-180dpi-v2";
     public static final String MANUAL = "Review the original and transcribe or mark it manually.";
     private final WorkspaceService workspaces;
     private final DocumentService documents;
@@ -55,7 +55,7 @@ public class OcrWorker {
                 if (!(answer.get("ocrJob") instanceof Map<?, ?> raw)) continue;
                 var job = (Map<String, Object>) raw;
                 if (!claimable(job)) continue;
-                if (!AccessScope.canRunMarkerJob(accounts, workspace.id, script, job.get("requestedBy"))) {
+                if (!MODEL.equals(job.getOrDefault("modelVersion", "tesseract-bengali-script-psm6-180dpi-v2")) || !AccessScope.canRunMarkerJob(accounts, workspace.id, script, job.get("requestedBy"))) {
                     save.accept(new Change(workspace.version, w -> {
                         var current = matching(w, script.get("id").toString(), ((Number) answer.get("question")).intValue(),
                             job.get("id").toString());
@@ -156,6 +156,7 @@ public class OcrWorker {
                 text.append(raw);
                 var span = new LinkedHashMap<String, Object>(Map.of("start", start, "end", text.length(), "source", region));
                 if (reading.confidence() != null) span.put("ocrConfidence", reading.confidence());
+                if (!reading.lines().isEmpty()) span.put("ocrLines", reading.lines());
                 sourceSpans.add(span);
             } catch (IOException | RuntimeException ex) {
                 failed = true;

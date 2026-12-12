@@ -1,0 +1,580 @@
+{
+  "source_branches": {
+    "main": "385a51ed0558af996c56b92b3512aa824455a170",
+    "public-demo": "59a3171de93a373f3637893a224fe94bcb00ab19",
+    "mobile-app": "f5cf2b81f5eb3f0537175ca53b9ff7753750f4cd"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/security.yml",
+      "sha256": "14d57b407498397325192781162482602aedbab02ea2edac91fea4103ee7fb62",
+      "bytes": 2415
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "sha256": "b1fd31add38e167f94cea0eb39de2d18baa2e81aa7d30f8f3ed0afb1c5a1d519",
+      "bytes": 5984
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "daa99d9fa0174c572aaa7868489a6ba239f288b980a59e5e5f3ca8560540fe07",
+      "bytes": 137
+    },
+    {
+      "path": ".gitleaks.toml",
+      "sha256": "88a70fbafb69c184179886c5bba4efda8a0c3a52fb4d91566f687c8742a9c7e5",
+      "bytes": 710
+    },
+    {
+      "path": "pom.xml",
+      "sha256": "fff6edd67db5bcf1a596d1ce18d62d4d7baf714212035557b4d54114bacdd5da",
+      "bytes": 1505
+    },
+    {
+      "path": "qa/API_TEST_MATRIX.md",
+      "sha256": "6e183750a7c815bc8c75ae3ca641734b468fe90e1c78312f8afeef214d8a8ee1",
+      "bytes": 18702
+    },
+    {
+      "path": "qa/BUG_REGISTER.md",
+      "sha256": "8773ba049037ffeaf724f519a19f554cd16bc6091f7b9a6fd424ab828ff85b73",
+      "bytes": 4722
+    },
+    {
+      "path": "qa/CI_RESULTS.md",
+      "sha256": "775f253c6b6d6c9526e37bd92f9bb49f3ee7e07b03911e6e28965165357acc03",
+      "bytes": 8090
+    },
+    {
+      "path": "qa/DEPLOYMENT_CHECKLIST.md",
+      "sha256": "6ce8f74eed72f1eba0a61eb92c33380558c989f6efdf81b1885357401e638757",
+      "bytes": 5261
+    },
+    {
+      "path": "qa/FEATURE_INVENTORY.md",
+      "sha256": "dcb260af6869beb7436b81e1d8e158fabb459fc2e174d29aec1e7858259794e8",
+      "bytes": 12694
+    },
+    {
+      "path": "qa/FOLLOWUP_CHANGED_FILES.json",
+      "sha256": "8227426f54f9cdcc285e017917ce5611b0b4e8f320f93b2a5b18f382af53f845",
+      "bytes": 9528
+    },
+    {
+      "path": "qa/LiveAiPipelineProbe.java",
+      "sha256": "48b4ead70aca80420ad9a1da82ee38bf8dd399f6b0c273df331000371d59e3a2",
+      "bytes": 5978
+    },
+    {
+      "path": "qa/MOBILE_QA_REPORT.md",
+      "sha256": "9ba098c58e90aae58bd6a88c1312cb5f49ceceeb345fd076b12b4e531c2cd14b",
+      "bytes": 6023
+    },
+    {
+      "path": "qa/OCR_AI_EVALUATION.md",
+      "sha256": "e058ad98ca6d00aabdcc479a05cc6f229829a2ccffa05c7184e847526bb4ee93",
+      "bytes": 4400
+    },
+    {
+      "path": "qa/PERFORMANCE_REPORT.md",
+      "sha256": "7898311e4f5cf1bc05fe635278821a42518bfd04888828602f238c8c2e03bfa2",
+      "bytes": 2794
+    },
+    {
+      "path": "qa/PRODUCTION_FOLLOWUP.md",
+      "sha256": "4183b9bc3ef4ba784031ed7bcea26c587c3e9748b5d33f521c60ffa28908b6f6",
+      "bytes": 5118
+    },
+    {
+      "path": "qa/PrepareVisionInputs.java",
+      "sha256": "46a229e63572bde28ff0eda2f420ea691bb4a8f8468fc2bbb5e8fdbf81f85960",
+      "bytes": 1406
+    },
+    {
+      "path": "qa/QA_AUDIT_REPORT.md",
+      "sha256": "1d6b9de4cd8aebea1a00faa0ae8fb63b630ce18e943737a5dc44f6f12bea9916",
+      "bytes": 8358
+    },
+    {
+      "path": "qa/RELEASE_READINESS.md",
+      "sha256": "912f8dc745b4b84d3efc46bd2bd661de4701b35b1fb7182ce54a2424fa8b2e76",
+      "bytes": 1820
+    },
+    {
+      "path": "qa/ROLE_PERMISSION_MATRIX.md",
+      "sha256": "cefc7f085099501b03ba4838cdbe7bcb570a3916125f3213959ee69ffa8ceace",
+      "bytes": 3668
+    },
+    {
+      "path": "qa/SECURITY_AUDIT.md",
+      "sha256": "9ac6cf59635af2ce73082adf984d28c559cd9f402e2bcab82a28aa8def093838",
+      "bytes": 6572
+    },
+    {
+      "path": "qa/TEST_EXECUTION_REPORT.md",
+      "sha256": "ba4d8d3be2056568d4570ffa473ca43e9b0da33e3014a8a05b4af9dd3d94439f",
+      "bytes": 7844
+    },
+    {
+      "path": "qa/VISION_PROVIDER_VALIDATION.md",
+      "sha256": "24793de02826bb8812b624d13f8910ed45c2913eaba11e11bc555593aabdf320",
+      "bytes": 5166
+    },
+    {
+      "path": "qa/android_ui.py",
+      "sha256": "a99c5d4c24b2b594e57fada81e34c6af189abf4363fa4d76e71f873761ad5601",
+      "bytes": 4508
+    },
+    {
+      "path": "qa/dependency_audit.py",
+      "sha256": "6bbacfabece5228664abcb1b0cc13057353f53bb358ae6078953b16baa37c506",
+      "bytes": 3681
+    },
+    {
+      "path": "qa/evidence/android-native-fixture.txt",
+      "sha256": "d087eb7752a17245a285efff171dbf6704647871792ed63eaf294f714e410d44",
+      "bytes": 121
+    },
+    {
+      "path": "qa/evidence/android-release-signing.json",
+      "sha256": "77475fe9b9e899f73c9fa137c86092c43cc7e4b954b0a8e77d8f2336de41dc59",
+      "bytes": 1076
+    },
+    {
+      "path": "qa/evidence/android-release-signing.txt",
+      "sha256": "d4e3d7449d5e5eaedeff793589529ee751c670e52b4f3155c12e632224482e4c",
+      "bytes": 986
+    },
+    {
+      "path": "qa/evidence/android-ui-actions.txt",
+      "sha256": "c92bb21c15db4350c95fd7485543a69147e64d1a98a8834e9c6780f2b0783a50",
+      "bytes": 9344
+    },
+    {
+      "path": "qa/evidence/android-verified.png",
+      "sha256": "f41d5423d0f4ee550c763000cbe09218d7dd278057a9bdeb364be0a4d78d5cae",
+      "bytes": 95577
+    },
+    {
+      "path": "qa/evidence/baseline-evaluator.txt",
+      "sha256": "930d4ef3c3469bb69018cb51fb2995f258e9bbd4ff7f6c9d21eaab5b61c773be",
+      "bytes": 105
+    },
+    {
+      "path": "qa/evidence/baseline-regressions.txt",
+      "sha256": "e98a10985c79aefafd4d1d90766c006dbd8765a3c7c7048cb672f6849c9174ff",
+      "bytes": 25876
+    },
+    {
+      "path": "qa/evidence/boot4-browser-migration-failure.json",
+      "sha256": "0ca187c9483e233d5b37407cb9934f55d94092f80ff03693788c3052e4901125",
+      "bytes": 436
+    },
+    {
+      "path": "qa/evidence/boot4-main-retest.txt",
+      "sha256": "82a7f483d5b95e8ecfa92ec43dfaf599c4ce7ad99cb9c200fbcb9bef8fb37666",
+      "bytes": 45320
+    },
+    {
+      "path": "qa/evidence/boot4-mobile-verify.txt",
+      "sha256": "6824f9b8c8b6c647e11eec01bf268b1a739231cc6c1940c3969b3ed1810d2335",
+      "bytes": 41609
+    },
+    {
+      "path": "qa/evidence/boot4-public-retest.txt",
+      "sha256": "f8b3a41db8974dab677e958eeac127b70c52c50fb457d2bdb1d3069822818037",
+      "bytes": 49761
+    },
+    {
+      "path": "qa/evidence/ci-public-transient-failure.json",
+      "sha256": "54fdd60d722db200074b8eb047a3369d4260058378c219ed7a4bcc2fa5115156",
+      "bytes": 346
+    },
+    {
+      "path": "qa/evidence/cleanup.json",
+      "sha256": "f8975fcb05e44bd9b69e2f4d531025ea051cc382865b2e56569fbdd507f64aed",
+      "bytes": 446
+    },
+    {
+      "path": "qa/evidence/dependencies.txt",
+      "sha256": "68c1689f0945ad12dde5e507222ba2fc155212c2a20039128dc53737d31bc760",
+      "bytes": 6818
+    },
+    {
+      "path": "qa/evidence/dependency-osv-baseline.json",
+      "sha256": "255cc827dc134e28871b0f3150dbbef5dc19e9386f77baed42b8fa9b92bccb6e",
+      "bytes": 4280
+    },
+    {
+      "path": "qa/evidence/dependency-osv-boot3.json",
+      "sha256": "f33ab09907251c460c0bd6b094555090da8e059b93d8b1684a054b3d9042f7f1",
+      "bytes": 827
+    },
+    {
+      "path": "qa/evidence/dependency-osv-mobile.json",
+      "sha256": "de2fafe88d4a3d8f4c24407ba09ec7a29a294492dc2a9ffcaa2e6679bf85c255",
+      "bytes": 260
+    },
+    {
+      "path": "qa/evidence/dependency-osv-public.json",
+      "sha256": "9737cfbce79e625b9fa0725daf6a99ba49da5c5312472caa5d8a512f7cda4663",
+      "bytes": 260
+    },
+    {
+      "path": "qa/evidence/dependency-osv.json",
+      "sha256": "e5c20f247962b9350cc296740bc7e3ee11c6db8cda0e792481be59b18b2400b7",
+      "bytes": 260
+    },
+    {
+      "path": "qa/evidence/evaluator-retest.txt",
+      "sha256": "c7ff57db6fc088f52e352dfaf5683b3fe64517ea2f7bbc689fa835e1992749ef",
+      "bytes": 2104
+    },
+    {
+      "path": "qa/evidence/followup-cleanup.json",
+      "sha256": "76b8d61e35a8fe132a81da0cfa10f22cf44e42d2e00083006280adbd783439b6",
+      "bytes": 309
+    },
+    {
+      "path": "qa/evidence/followup-gitleaks-triaged.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "qa/evidence/frontend-final.txt",
+      "sha256": "5fe3faf0423f8fb1313b9123a0a79753ea1fe49ca959741b7ec1da210cf1443d",
+      "bytes": 246
+    },
+    {
+      "path": "qa/evidence/gitleaks-triaged.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "qa/evidence/gitleaks-working.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    {
+      "path": "qa/evidence/gitleaks.json",
+      "sha256": "039ee8cf393a515a4707adc02dd016597d80338e363405e7d38e2179cd5b8364",
+      "bytes": 1054
+    },
+    {
+      "path": "qa/evidence/handwriting-public-benchmark.json",
+      "sha256": "32577832b22a3c6a05fd368eb9728ae21c5425c0bdf704e4c4e19697a0c0eb96",
+      "bytes": 11697
+    },
+    {
+      "path": "qa/evidence/hosted-ai.json",
+      "sha256": "7bf04a31ce212d3fa66aa7fd305744119b4f45e9a4949078960b06b71fdcf3f4",
+      "bytes": 1449
+    },
+    {
+      "path": "qa/evidence/hosted-pack-validation.json",
+      "sha256": "f6bcd7eced794fdcaf18948a91cc5e2677db2d3e2569566ac6399168df61b919",
+      "bytes": 550
+    },
+    {
+      "path": "qa/evidence/hosted-readonly.json",
+      "sha256": "19c467aa0c3f1f82639006222abbef3e5b85bba094fe5a343111d6faf592a175",
+      "bytes": 2046
+    },
+    {
+      "path": "qa/evidence/institutional-chromium.txt",
+      "sha256": "e5813bd6b4b54867afb95104c17c6b897e6a00a1ec10537e0ce2d22fe3a674f5",
+      "bytes": 509
+    },
+    {
+      "path": "qa/evidence/institutional-webkit-fresh.txt",
+      "sha256": "a38e9cdd59afeef6b0812b377cd2d60597ae2404016e7b19ce942504e2dfd676",
+      "bytes": 507
+    },
+    {
+      "path": "qa/evidence/iphone-simulator.png",
+      "sha256": "5dee6626fc89814120e0950c52bb0f6c7d760917453a3aff007cb9572213f386",
+      "bytes": 243860
+    },
+    {
+      "path": "qa/evidence/live-ai-pipeline.json",
+      "sha256": "7475400261d70d27773391a690af6d67d30a370a6971bd36e1e095060f8a11ee",
+      "bytes": 707
+    },
+    {
+      "path": "qa/evidence/live-handwriting-benchmark.json",
+      "sha256": "1d3b5210f124b698a56678865deee8dfdc7d0fe72cd7745cbdc398c8d09859a4",
+      "bytes": 29599
+    },
+    {
+      "path": "qa/evidence/live-probe-offline-tests.txt",
+      "sha256": "b5d8523fbb505efe7551f524acff90a1d02634aba0d987cc2eaa9024d4ee84ec",
+      "bytes": 1070
+    },
+    {
+      "path": "qa/evidence/live-provider-smoke.json",
+      "sha256": "608a18f257cfa774e8ca69b3fa56773d6e2f7d4a5469d5d46098ea1c6bffcea9",
+      "bytes": 1334
+    },
+    {
+      "path": "qa/evidence/live-vision-comparison.json",
+      "sha256": "cc3f0b633a77a78ce41aa9186985bf2e088ce9f225f9ed51d578dbf2352c5cc2",
+      "bytes": 2497
+    },
+    {
+      "path": "qa/evidence/maven-native-mongo.txt",
+      "sha256": "428927607c13f938a446a778c52cc076e23ef9ee1c26fe56dcf02486fed313c6",
+      "bytes": 36944
+    },
+    {
+      "path": "qa/evidence/maven-security-final.txt",
+      "sha256": "85d9b4ce8b368b8684462656a5dd0dbd0cf097562b8b68c83d21ddf5fb70e363",
+      "bytes": 47771
+    },
+    {
+      "path": "qa/evidence/mobile-analysis-final.txt",
+      "sha256": "a833ada5710b2557e3145173823b0f632ea67562bd69de63bb4d96484ff1eb85",
+      "bytes": 386
+    },
+    {
+      "path": "qa/evidence/mobile-apk.txt",
+      "sha256": "055e62abeeed8c9a53096024618fd476682195bb30f9e60edc2671a15cd2085b",
+      "bytes": 2381
+    },
+    {
+      "path": "qa/evidence/mobile-main-compatibility-retest.txt",
+      "sha256": "e291b4b9891ea63dd21f2910f1ad6e28d76859abd6ea531a0c38f70ff40289b8",
+      "bytes": 122
+    },
+    {
+      "path": "qa/evidence/mobile-maven-final.txt",
+      "sha256": "572ece3c2c938920ac421d0bdbd622930556c666b187b74c9bbf2f26e9d0020d",
+      "bytes": 35434
+    },
+    {
+      "path": "qa/evidence/mobile-own-compatibility.txt",
+      "sha256": "e291b4b9891ea63dd21f2910f1ad6e28d76859abd6ea531a0c38f70ff40289b8",
+      "bytes": 122
+    },
+    {
+      "path": "qa/evidence/mobile-production-sign-build.txt",
+      "sha256": "e3e67166a94a8255025a6747d147e61f893efbbb104a71d82a8b66e15d57ed80",
+      "bytes": 414
+    },
+    {
+      "path": "qa/evidence/mobile-tests-final.txt",
+      "sha256": "c34281ec04a42c3d86b2f73345c1a92af4e5add74fb5be236bf1a5368e094d99",
+      "bytes": 1325
+    },
+    {
+      "path": "qa/evidence/performance.json",
+      "sha256": "dad350fee8fe0591102edb5d89509cb90933c61ad9f9ea0f9619ee80ee0a1860",
+      "bytes": 957
+    },
+    {
+      "path": "qa/evidence/public-chromium.txt",
+      "sha256": "1082f04bbe37314878cd84c2a2a2b17731f8e9c55f0f2c10c20272777ab3777e",
+      "bytes": 369
+    },
+    {
+      "path": "qa/evidence/public-maven-pack-final.txt",
+      "sha256": "bad8defb210715ef1d425fd674b3661de83781546472e1ab4e2f780204798e63",
+      "bytes": 42274
+    },
+    {
+      "path": "qa/evidence/public-signature.txt",
+      "sha256": "2d400ec6110833233066ce56eb7cca1615639c0b5e7576c781954a1724487371",
+      "bytes": 207
+    },
+    {
+      "path": "qa/evidence/public-webkit.txt",
+      "sha256": "1082f04bbe37314878cd84c2a2a2b17731f8e9c55f0f2c10c20272777ab3777e",
+      "bytes": 369
+    },
+    {
+      "path": "qa/evidence/recovery-after.txt",
+      "sha256": "98b6408aeb616d1dcf41dcc5c392df45d688abd9a01f3cfcc4b514aed07c2f4c",
+      "bytes": 102
+    },
+    {
+      "path": "qa/evidence/recovery-before.txt",
+      "sha256": "00218a0b3b4c21d75e64c1f3784f0d203ea1aca019e28120b01a988d41865536",
+      "bytes": 75
+    },
+    {
+      "path": "qa/evidence/recovery-restore.json",
+      "sha256": "304543443d53b7bb771171880887428f27473c659f4913124f8156beb68f2f6a",
+      "bytes": 438
+    },
+    {
+      "path": "qa/evidence/upgrade-rollback.json",
+      "sha256": "cee6fa7874b542540309a586bbc8ea2f8c187eee48b568e4868635da3378cc97",
+      "bytes": 1300
+    },
+    {
+      "path": "qa/generate_inventory.py",
+      "sha256": "674a2d7493e29af5898740b4f45c78eb3081d4a68ef4df4cc53318947045bdbf",
+      "bytes": 11368
+    },
+    {
+      "path": "qa/handwriting_benchmark.py",
+      "sha256": "7c53315efdb65f4dfb33a9b4127a2df72e802d30eed95920a9153ccaee3dd649",
+      "bytes": 4483
+    },
+    {
+      "path": "qa/hosted_ai.cjs",
+      "sha256": "9946046f8243862fb1c567739335e09066454facaba95a6aa7bf1459b85e09da",
+      "bytes": 2258
+    },
+    {
+      "path": "qa/hosted_readonly.py",
+      "sha256": "f8369fa7a076e8f7a815f699c9b9d2c28de12996b8783752872d26c415c12736",
+      "bytes": 2769
+    },
+    {
+      "path": "qa/live_handwriting_benchmark.py",
+      "sha256": "df2211d625d6b5cfa28ca267aa779d3d1d896a7ba4650ac04facfa92b33e3cd1",
+      "bytes": 7687
+    },
+    {
+      "path": "qa/live_provider_smoke.py",
+      "sha256": "ef02467871645b132ab5c1aeaabb69f701a4fde6d8ad600b3f7e82e43af058e5",
+      "bytes": 6209
+    },
+    {
+      "path": "qa/performance.cjs",
+      "sha256": "8f1ccd785eae40280e4c0b931b4a66426dc7db54ab7ea685d480f2a2f77c0aa8",
+      "bytes": 1901
+    },
+    {
+      "path": "qa/recovery-check.cjs",
+      "sha256": "263a6468e7f4b356e47e99dc76fe1a7d4a4a30307eb93e7cc365ca6b67044ec7",
+      "bytes": 2636
+    },
+    {
+      "path": "qa/recovery_rehearsal.py",
+      "sha256": "af05daf33767f22e6844f728807d1a76e76bd9c90e90ce1223fa62b912168a6f",
+      "bytes": 3534
+    },
+    {
+      "path": "qa/run_live_ai_pipeline.py",
+      "sha256": "5c6960a655428528207b761cced33ff5744f474236fe67036a9e07bcde8e6df5",
+      "bytes": 1012
+    },
+    {
+      "path": "qa/test_live_provider_probe.py",
+      "sha256": "7fd6191d0d9bf0bf4897103e591aa685ef16e4dc135bff8aca374568b9da0dd8",
+      "bytes": 3225
+    },
+    {
+      "path": "qa/upgrade_rollback.py",
+      "sha256": "627117f385afa2a055a94695f61d582be51686a2484b7a70ed4b12fccfaa2736",
+      "bytes": 4953
+    },
+    {
+      "path": "scripts/browser-acceptance.cjs",
+      "sha256": "d4f2fb0fe3dea9d2de4da96b98a6cebe3bcabc1551b120737e16d10d4d5c6d9b",
+      "bytes": 29915
+    },
+    {
+      "path": "scripts/evaluate.py",
+      "sha256": "46926cf34bc65101fbad1474327f83fbcf75b9f69fa0ad5e269705895c64fe80",
+      "bytes": 10334
+    },
+    {
+      "path": "scripts/test_evaluate_validation.py",
+      "sha256": "0320350c6a27566a715249dd6ce509091cce3827b7640e3c474937d889372724",
+      "bytes": 5291
+    },
+    {
+      "path": "src/main/java/com/assessment/config/InstitutionAccounts.java",
+      "sha256": "65dbdb4ca5e174be28cef945c51cf3b792a04acd8925f342100e96fab029cb7a",
+      "bytes": 3679
+    },
+    {
+      "path": "src/main/java/com/assessment/config/PilotMfa.java",
+      "sha256": "dd0dd60168943939307af7524e8e7886e1b67d6a796b9fc9cb4931223f6af1b3",
+      "bytes": 4363
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/AiAssessment.java",
+      "sha256": "853db163dc57b0e33ae1c432ecb57fc91ce74b862b60a6c5a7b3ab4d85ab6d16",
+      "bytes": 17453
+    },
+    {
+      "path": "src/main/java/com/assessment/service/ArtifactSigner.java",
+      "sha256": "9d8b57b757bd35d46f309ddd9eab35b0b8e4424b69746c6ccf80137b60714512",
+      "bytes": 6466
+    },
+    {
+      "path": "src/main/java/com/assessment/service/GroqClient.java",
+      "sha256": "7016b4c6e62191e1fdf4523d06be580e17726be687a094d89234027a137bcda8",
+      "bytes": 6294
+    },
+    {
+      "path": "src/main/java/com/assessment/service/PrivateData.java",
+      "sha256": "24ad444d64257ab61ec664a945b4e1f159deca17180f74809ff9221b4dc9aecf",
+      "bytes": 4947
+    },
+    {
+      "path": "src/main/java/com/assessment/service/WorkspacePrivacy.java",
+      "sha256": "cb478883001bab7ebc336a8b56052c2def3a91fb2f865f1a3e88bd3a98d30544",
+      "bytes": 3144
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "sha256": "3503325ec0f9ce15b74c4d95c7457c5bdab9c0d36131cbfa775196b928bc1cbd",
+      "bytes": 760
+    },
+    {
+      "path": "src/test/java/com/assessment/AssessmentApiTest.java",
+      "sha256": "d423f1ad7368fabfa3e121820f7e03352c734029bb670dc04f766294579e0ccc",
+      "bytes": 11340
+    },
+    {
+      "path": "src/test/java/com/assessment/DocumentToolsTest.java",
+      "sha256": "4eacfcb6f8b018b03866c6fb1a18bcaf9867209309ebc75fc4c4242ccb069ae1",
+      "bytes": 14630
+    },
+    {
+      "path": "src/test/java/com/assessment/IsolatedDemoLoginTest.java",
+      "sha256": "2fabf367069c6320a7a3da0bd83023ae81d01601dfa68a62507006db13a8a5d8",
+      "bytes": 4924
+    },
+    {
+      "path": "src/test/java/com/assessment/LocalDemoLoginTest.java",
+      "sha256": "17f38be3a21951a60c7f6d31d8ac384ed4c16aa9d88d1ee8d16e703da724a1d9",
+      "bytes": 4535
+    },
+    {
+      "path": "src/test/java/com/assessment/LoginTest.java",
+      "sha256": "98cee5c217db9e48712f52e819f9c3ad33e89a95614ffb885b13436b9db666a9",
+      "bytes": 3744
+    },
+    {
+      "path": "src/test/java/com/assessment/PageRoutesTest.java",
+      "sha256": "e0a2400d9ab7e45d11a94c9e0bce6d3ff315894f18229ff923f931e8bcc9d152",
+      "bytes": 1458
+    },
+    {
+      "path": "src/test/java/com/assessment/ProductAcceptanceTest.java",
+      "sha256": "a0defe93d7bcc9503e850475f6d50920cb6597125ecd5a6b3931502c198399e9",
+      "bytes": 16970
+    },
+    {
+      "path": "src/test/java/com/assessment/WorkspaceAssistantTest.java",
+      "sha256": "efc5dee416e2d98ace68c80bbaa1fae309d29f94559e218abd7cfff88c951ccc",
+      "bytes": 5164
+    },
+    {
+      "path": "src/test/java/com/assessment/controller/AiAssessmentTest.java",
+      "sha256": "820ca15e138bef4b0337e997b2ed7a06118a65c864410b49d024cd1001b8ed35",
+      "bytes": 9802
+    },
+    {
+      "path": "src/test/java/com/assessment/service/GroqClientTest.java",
+      "sha256": "44f1760db5cf1c88f8dd19c24505cf12d6b2bc526daadb77e7faf41ef7132bc9",
+      "bytes": 5298
+    }
+  ],
+  "scope": "Committed Git blob bytes; checkout line-ending conversion can differ. Repeated branch tests are invocations, not unique behaviors. Runtime keys, backups, tools and databases excluded."
+}

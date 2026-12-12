@@ -1,0 +1,8 @@
+{
+  "audited_commit": "f44136ddd8d5d4860d3ff157e85fa931fc1f4e86",
+  "status": "FAIL retained baseline",
+  "scope": "Institutional Chromium and WebKit, all three migrated branches",
+  "assertion": "Positive marks need an exact excerpt",
+  "cause": "Boot 4 moved server.error.include-message/include-stacktrace to spring.web.error.*; useful validation body lost",
+  "repair": "Migrate property names; preserve exact browser assertions"
+}

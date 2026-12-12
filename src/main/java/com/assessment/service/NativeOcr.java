@@ -9,7 +9,7 @@ import java.util.*;
 
 final class NativeOcr {
     static final String CONFIDENCE_HEADER = "X-OCR-Confidence";
-    static final boolean ORUS = "orus".equals(System.getenv("ASSESSMENT_LOCAL_OCR"));
+    static final boolean ORUS = usesOrus(System.getenv("ASSESSMENT_LOCAL_OCR"));
     static final String ENGINE = "X-OCR-Engine";
     record Reading(String text, Double confidence, String wire, List<Map<String,Object>> lines) {
         Reading(String text, Double confidence) { this(text, confidence, text, List.of()); }
@@ -41,6 +41,12 @@ final class NativeOcr {
     }
 
     private NativeOcr() {}
+
+    static boolean usesOrus(String configured) {
+        if (configured == null || configured.isBlank() || "tesseract".equals(configured)) return false;
+        if ("orus".equals(configured)) return true;
+        throw new IllegalArgumentException("ASSESSMENT_LOCAL_OCR must be tesseract or orus");
+    }
 
     static Reading read(String command, BufferedImage image, long deadline)
         throws IOException, InterruptedException {

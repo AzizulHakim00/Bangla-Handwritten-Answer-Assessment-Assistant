@@ -1,0 +1,63 @@
+name: Verify offline Bangla OCR
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: assessment-orus-ci
+      ASSESSMENT_WORKER_TOKEN: synthetic-ci-private-worker-token-32-characters
+      TEACHER_PASSWORD: ci-teacher-test-password
+      MARKER_PASSWORD: ci-marker-test-password
+      MODERATOR_PASSWORD: ci-moderator-test-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: ocr/requirements.txt
+      - name: Install the pinned CPU runtime and source font
+        run: |
+          python -m pip install --only-binary=:all: -r ocr/requirements.txt
+          sudo find /etc/apt -maxdepth 2 -type f \( -name '*.list' -o -name '*.sources' \) \
+            -exec sed -i -E 's#https?://(archive|security)\.ubuntu\.com/ubuntu#https://azure.archive.ubuntu.com/ubuntu#g' {} +
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y fonts-noto-core
+          python ocr/setup_model.py
+      - name: Check the resolved OCR Python dependencies for advisories
+        run: |
+          mkdir -p target/local-ocr
+          python -m pip install pip-audit==2.10.1
+          python -m pip_audit -r ocr/requirements.txt -f json -o target/local-ocr/python-audit.json
+      - name: Verify source geometry and incomplete-output guards
+        run: python -m unittest discover -s ocr -p 'test_*.py' -v
+      - name: Run the read-only private worker through the documented Compose overlay
+        run: |
+          cat > "$RUNNER_TEMP/orus-test.yaml" <<YAML
+          services:
+            worker:
+              volumes:
+                - "$PWD/ocr/verify_worker.py:/opt/verify_worker.py:ro"
+                - "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf:/opt/testfont.ttf:ro"
+          YAML
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" up -d --build worker
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" exec -T worker \
+            /opt/venv/bin/python /opt/verify_worker.py --url http://worker:8090 \
+            --font /opt/testfont.ttf --output /tmp/worker-probe.json
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" exec -T worker \
+            cat /tmp/worker-probe.json > target/local-ocr/worker.json
+      - name: Capture worker diagnostics on failure
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.orus.yaml logs --no-color --tail 80 worker
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-ocr-worker
+          path: target/local-ocr/
+          if-no-files-found: warn
+      - name: Remove the disposable worker
+        if: always()
+        run: docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" down --volumes

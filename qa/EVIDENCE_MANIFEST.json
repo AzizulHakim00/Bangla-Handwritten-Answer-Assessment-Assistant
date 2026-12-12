@@ -57,8 +57,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 19104,
-      "sha256": "4c376405c1f7f50ff2d8cffa961f932e3a26e2622724dfb07e11b9d7a1f6e62e"
+      "bytes": 19195,
+      "sha256": "b2b78752b5f0fccd8523af15e9e5d945424b6a73bc3d04ca7d3de0e337db93f6"
     },
     {
       "path": "compose.orus.yaml",
@@ -367,13 +367,13 @@
     },
     {
       "path": "ocr/README.md",
-      "bytes": 6099,
-      "sha256": "1dddddbe47096d97dfd438fa71ab5af85e9c55dd4c98081dd391000ccb405a3b"
+      "bytes": 8043,
+      "sha256": "a0cd8de17a455324360f86a002d4547494aa2cb27212d13a6e3c896d408fd1e1"
     },
     {
       "path": "ocr/benchmark.py",
-      "bytes": 2585,
-      "sha256": "77969f0a302c38d74d48dea5cf4e29e88643615f5d201b7e8f2c5be4db6293cc"
+      "bytes": 2598,
+      "sha256": "02d20ff30dd4540dab7d29e739ab42ef767cb3e5e6757d0bd2cb80e613850eac"
     },
     {
       "path": "ocr/desktop.py",
@@ -387,8 +387,8 @@
     },
     {
       "path": "ocr/recognize.py",
-      "bytes": 5311,
-      "sha256": "57325a2624bb9d721374f39e5b6bcc98a01c7928a04ada0f4ab47539d6fb2778"
+      "bytes": 8328,
+      "sha256": "580af198a90c17f959b7e1fb789452933755c6d5f255e7cd468bf215a554cf4e"
     },
     {
       "path": "ocr/requirements.txt",
@@ -397,18 +397,18 @@
     },
     {
       "path": "ocr/setup_model.py",
-      "sha256": "091b0bd007bb95843dbba1febc0432c3e5ea6b6fddc63977d1345f0ff9b63e8a",
-      "bytes": 1389
+      "bytes": 2611,
+      "sha256": "2caaef920bfbf71cd0190a4ecfdb550e7ec63dd165e53b7175c0ab07d2760e1f"
     },
     {
       "path": "ocr/test_reader.py",
-      "bytes": 3002,
-      "sha256": "a86d75efe42031574f6f0e71a1dbe6b8d90680d4532ab976bb7d8a11bb7e9512"
+      "bytes": 4593,
+      "sha256": "d00500338536bb96f88a26190ea0d984491a9950c5c6dc6cb54b8ee9f1712204"
     },
     {
       "path": "ocr/verify_worker.py",
-      "bytes": 4243,
-      "sha256": "2eef8c676853aede86046ddd758e06099cab19c1236769fd87fbb81393746ba8"
+      "bytes": 4235,
+      "sha256": "f7ee997adf9de29bf1471b88883988b8d32d4a9a6a746f2b89c09ee84818f20d"
     },
     {
       "path": "pom.xml",
@@ -447,8 +447,8 @@
     },
     {
       "path": "qa/LOCAL_OCR_FOLLOWUP.md",
-      "bytes": 6084,
-      "sha256": "695a74d54f9f45f5309b08b7433ad68541e24d4f7ebc9a227a0922276400cdf1"
+      "bytes": 8028,
+      "sha256": "b3ee73bddf1c9ce6b7bd9f8e5c4e43d0499263b2301cb6387947003447a9fdda"
     },
     {
       "path": "qa/LiveAiPipelineProbe.java",
@@ -786,6 +786,16 @@
       "bytes": 364
     },
     {
+      "path": "qa/evidence/orus-vote-test.json",
+      "bytes": 393,
+      "sha256": "c063bd396a659a535631eecaf09f0f8e6b7e74bdc1938c079775b376af9ceff2"
+    },
+    {
+      "path": "qa/evidence/orus-vote-validation.json",
+      "bytes": 398,
+      "sha256": "7b44f2f0008e7bed02f848b099cc6a1fa8a3c4b29fc3b36dcc9bf006477fd737"
+    },
+    {
       "path": "qa/evidence/orus-worker-local.json",
       "sha256": "8caa7f659412930c1691f7edb65937c7f9ebf514bc490b276e279a83f2814d9b",
       "bytes": 545
@@ -1082,8 +1092,8 @@
     },
     {
       "path": "src/main/java/com/assessment/service/OcrWorker.java",
-      "bytes": 9238,
-      "sha256": "7abd260baad28de6cfc1660710ff3238fc167f390975f27072ccfa46587dfe4e"
+      "bytes": 9234,
+      "sha256": "2a65087094d1c46dea683300c90837394e6a686cfb7848eec7710d21ff60c820"
     },
     {
       "path": "src/main/java/com/assessment/service/PrivateData.java",

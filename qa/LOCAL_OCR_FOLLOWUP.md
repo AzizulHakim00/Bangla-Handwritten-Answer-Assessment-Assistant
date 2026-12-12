@@ -2,6 +2,16 @@
 
 Reviewed PR #6 at `05d60a465af67eee524f89758a0e1423804f7925`, preserving its integrated mobile client, spatial workspace and opt-in noncommercial Orus engine. The source `main`, public deployment and mobile branches are unchanged. This follow-up is proposed separately against the feature branch.
 
+## Orus v3 word recognition
+
+**Upgrade desktop installations by rerunning `python ocr/setup_model.py` in the OCR environment.** Rebuild Docker workers and finish queued jobs before switching. Setup checks the SHA-256 of [ashrafulsohan's training metadata](https://huggingface.co/datasets/ashrafulsohan/bengali-handwritten-text/tree/f3dc369ea79c80619d6c8e1a8ad1e00160320e72/data/train) and extracts 2,384 normalized words for offline use under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). No student pages are sent. Model and data remain limited to noncommercial use.
+
+The reader groups nearby line fragments and retries disputed lines at two wider scales. It aligns spaces and votes among observed whole words. Training vocabulary increases the weight of readings supported by multiple views. The word vote preserves the anchor for numbers and four common negations. Earlier recognition can still misread them. A draft can combine words from different readings. Verify each draft against the image and check names, numbers and negation manually.
+
+Settings were selected on 49 validation samples (10.53% character error, 34.22% word error). The same 53 public test images from 46 writers were evaluated repeatedly. V2 had 734 character edits and 39.62% word error. V3 had 636 edits over 5,452 reference characters (11.67%) and 35.21% word error. All returned text and 50 had a review flag. Local time excluding model load increased from 11.06 to 15.97 seconds. The intermediate word vote without vocabulary measured 12.09% character and 37.09% word error. No validation or test labels were supplied to recognition. Upstream training overlap remains unknown. This benchmark does not establish exam accuracy.
+
+After setup use `python ocr/benchmark.py data/test balanced word_vote` to compare. See `qa/evidence/orus-vote-validation.json` and `qa/evidence/orus-vote-test.json`. The following sections document earlier versions.
+
 ## Balanced Orus v2
 
 The desktop reader and opt-in Orus worker now group nearby fragments of a single handwritten line, use a smaller detector input for landscape crops, and compare five vertical margins. They select an observed reading by agreement and confidence, then remove spaces before common punctuation. A line without majority agreement gets a review score capped at 79%. Treat the displayed score as a review aid, not a calibrated probability. Check the original for omissions, especially on tables and multi-column pages. The default application engine remains Tesseract.

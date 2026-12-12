@@ -8,6 +8,7 @@ import recognize
 class ReaderTest(unittest.TestCase):
     def reader(self, boxes, readings):
         reader = object.__new__(recognize.Reader)
+        reader.vocabulary = frozenset()
         reader.det = Mock(return_value=boxes)
         reader.rec = Mock(height=32)
         reader.rec.read_crops.return_value = readings
@@ -39,9 +40,33 @@ class ReaderTest(unittest.TestCase):
     @patch.object(recognize, "estimate_skew", return_value=0)
     def test_disagreement_flags_a_high_confidence_line(self, _):
         reader = self.reader([(0, 0, 100, 50)], [(word, .95) for word in ("abc", "abc", "abd", "abe", "abf")])
-        _, rows = reader.read(np.full((100, 100), 255, dtype=np.uint8))
+        _, rows = reader.read(np.full((100, 100), 255, dtype=np.uint8), "balanced")
         self.assertEqual("abc", rows[0]["text"])
         self.assertLess(rows[0]["confidence"], 80)
+
+    def test_vote_preserves_numeric_anchor_and_flags_disagreement(self):
+        with patch.object(recognize, "consensus", return_value=("৪৩ বাংলা", .98)):
+            text, score = recognize.word_vote([("৪২ বাংলা", .99)]*4 + [("৪৩ বাংলা", .98)])
+        self.assertEqual("৪৩ বাংলা", text)
+        self.assertLess(score, 80)
+
+    def test_vocabulary_cannot_introduce_an_unseen_word_or_replace_negation(self):
+        readings = [("না", .95)]*3 + [("মা", .95)]*2
+        self.assertEqual("না", recognize.word_vote(readings, {"মা", "পানি"})[0])
+        readings = [("শত", .9)]*3 + [("সত", .9)]
+        self.assertEqual("শত", recognize.word_vote(readings, {"সত", "পানি"})[0])
+
+    def test_vote_requires_aligned_word_boundaries(self):
+        with patch.object(recognize, "consensus", return_value=("এক দুই তিন", .95)):
+            text, _ = recognize.word_vote([("এক দুই তিন", .95), ("এক চার তিন", .9), ("এক চার তিন", .9)])
+        self.assertEqual("এক চার তিন", text)
+
+    @patch.object(recognize, "estimate_skew", return_value=0)
+    def test_unanimous_line_skips_wider_crops(self, _):
+        reader = self.reader([(0, 0, 100, 50)], [("বাংলা ।", .9)]*5)
+        _, rows = reader.read(np.full((100, 100), 255, dtype=np.uint8))
+        self.assertEqual("বাংলা।", rows[0]["text"])
+        reader.rec.read_crops.assert_called_once()
 
     def test_invalid_confidence_is_rejected(self):
         for confidence in (float("nan"), float("inf"), -1, 1.1):

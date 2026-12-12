@@ -56,7 +56,7 @@ def verify(endpoint, font, output):
         image.save(encoded, format_name, resolution=120)
         status, headers, body = call("ocr", encoded.getvalue(), mime)
         assert status == 200, (format_name, status)
-        assert headers.get("X-OCR-Engine") == "orus-61c1d7dd-balanced-v2"
+        assert headers.get("X-OCR-Engine") == "orus-61c1d7dd-vote-v3"
         rows = body.decode("utf8").splitlines()
         assert rows and len(rows) <= 250
         found_bengali = False
@@ -70,7 +70,7 @@ def verify(endpoint, font, output):
         assert found_bengali, "Synthetic Bengali content was not recognized"
         cases.append({"format": format_name, "status": status, "lines": len(rows),
                       "bengali_present": found_bengali, "valid_source_bounds": True})
-    report = {"status": "PASS", "engine": "orus-61c1d7dd-balanced-v2", "cases": cases,
+    report = {"status": "PASS", "engine": "orus-61c1d7dd-vote-v3", "cases": cases,
               "unauthorized_rejected": True, "invalid_document_rejected": True,
               "scope": "Synthetic private worker protocol and source bounds, not handwriting accuracy or grading acceptance."}
     output.parent.mkdir(parents=True, exist_ok=True)

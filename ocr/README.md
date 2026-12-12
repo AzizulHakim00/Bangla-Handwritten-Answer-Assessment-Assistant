@@ -27,6 +27,8 @@ This opt-in configuration runs on x86-64, disables hosted AI and uses a private 
 
 Finish pending jobs before switching engines. Run `docker compose -f compose.yaml up -d --build` to revert to Tesseract. No silent switch occurs during a job. Signatures on old approvals retain their original provenance.
 
+An unset/blank `ASSESSMENT_LOCAL_OCR` or explicit `tesseract` selects the default; `orus` selects this optional engine. Other values are rejected to avoid silent engine changes. Run `python -m unittest discover -s ocr -p 'test_*.py' -v` after model setup for crop, source-bound and incomplete-output regression checks. GitHub's **Verify offline Bangla OCR** workflow additionally executes the actual read-only worker through this Compose overlay with synthetic Bengali JPEG/PDF requests. Its artifact records protocol checks, not handwriting or marking acceptance.
+
 ## Measured on public handwriting
 
 The [noncommercial dataset](https://huggingface.co/datasets/ashrafulsohan/bengali-handwritten-text/tree/f3dc369ea79c80619d6c8e1a8ad1e00160320e72) contains cropped literary handwriting. Validation on 49 samples gave 29.10% character error for standard detection, 35.18% with CLAHE and 24.46% with replicated borders. Padding applies to wide inputs with width at least 1.4 times height. All 53 test image hashes were checked against the earlier baseline. Reference labels are used only for scoring. Training overlap with upstream models is unknown.

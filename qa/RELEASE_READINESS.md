@@ -2,6 +2,8 @@
 
 **Verdict: NOT READY for institutional accuracy/distribution acceptance.**
 
+Latest integrated feature review: [LOCAL_OCR_FOLLOWUP.md](LOCAL_OCR_FOLLOWUP.md). The optional Orus engine's 53-case result was independently reproduced at 25.24% CER and 82.56% WER; the 88.19% figure below describes default Tesseract. Actual local JPEG/PDF worker checks pass. The dedicated Orus container workflow supplies separate container evidence; the default browser suite does not exercise that engine. Human correction and institutional acceptance remain required.
+
 See [PRODUCTION_FOLLOWUP.md](PRODUCTION_FOLLOWUP.md) for the latest work. All three Java branch suites pass on Spring Boot 4 / Framework 7.0.11, replacing the three affected Spring package versions. Fresh strict dependency CI scanned 68 coordinates per branch with zero matches. Corrected-code browser CI is tracked on the PRs. Dedicated Android signing and a synthetic upgrade/write/rollback rehearsal now have successful evidence.
 
 The real public handwriting benchmark completed and exposed poor current local OCR: CER 88.19%, WER 133.89% on 53 held-out samples from 46 writers, including seven empty outputs. No institutional accuracy threshold or manual-review workload study was supplied. The system must retain human verification and independent approval; this finding cannot be labeled an accuracy pass.

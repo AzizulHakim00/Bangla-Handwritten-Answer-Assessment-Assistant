@@ -2,6 +2,8 @@
 
 This follow-up supersedes the earlier dependency, handwriting, signing and upgrade/rollback limitations where new evidence is listed. It does not grant institutional acceptance or represent a deployment.
 
+For the subsequent integrated mobile/spatial/Orus feature branch and its independently reproduced handwriting result, see [LOCAL_OCR_FOLLOWUP.md](LOCAL_OCR_FOLLOWUP.md). Earlier Tesseract and Groq figures remain specific to those engines.
+
 Gate | New work and evidence | Current conclusion
 --- | --- | ---
 Three conditional Spring advisories | Migrated all three QA branches to Spring Boot 4.0.10 / Framework 7.0.11, Jackson 3.1.8 and Tomcat 11.0.27; adapted request defaults, security-factor assertions, JSON APIs and Mongo configuration | PASS: fresh strict CI scans on all three branches queried 68 runtime coordinates each with zero advisory matches; snapshots are retained

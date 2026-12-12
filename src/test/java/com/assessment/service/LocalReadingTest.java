@@ -5,6 +5,13 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LocalReadingTest {
+    @Test void engineSelectionNeverSilentlyAcceptsAnUnknownEngine() {
+        assertFalse(NativeOcr.usesOrus(null));
+        assertFalse(NativeOcr.usesOrus(""));
+        assertFalse(NativeOcr.usesOrus("tesseract"));
+        assertTrue(NativeOcr.usesOrus("orus"));
+        assertThrows(IllegalArgumentException.class, () -> NativeOcr.usesOrus("oruss"));
+    }
     @Test void preservesLinesAndBounds() throws IOException {
         var result = NativeOcr.decodeLines("93\t0\t0\t1\t0.4\tবাংলা\n65\t0\t0.5\t1\t1\tABC\n");
         assertEquals("বাংলা\nABC", result.text());

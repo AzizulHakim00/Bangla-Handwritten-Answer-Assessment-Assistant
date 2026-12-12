@@ -1,5 +1,6 @@
 """Local CPU reading of a cropped answer or a single-column page."""
 import sys
+import math
 from pathlib import Path
 import cv2
 from setup_model import MODEL
@@ -18,7 +19,9 @@ class Reader:
         self.det = Detector(str(MODEL / "det.onnx"), threads=2, pic=None)
 
     def read(self, gray, mode="padded"):
-        if gray is None or gray.size > 20000000 or min(gray.shape) < 8:
+        if mode not in {"padded", "auto", "contrast", "crop"}:
+            raise ValueError("Unsupported reading mode")
+        if gray is None or gray.ndim != 2 or gray.size > 20000000 or min(gray.shape) < 8:
             raise ValueError("Unsupported image dimensions")
         original_h, original_w = gray.shape
         pad = 0
@@ -35,7 +38,7 @@ class Reader:
             else:
                 angle = 0
         h, w = gray.shape
-        boxes = [] if mode == "crop" else list(self.det(gray))
+        boxes = [(0, 0, w, h)] if mode == "crop" else list(self.det(gray))
         if not boxes and w >= 3*h:
             boxes = [(0, 0, w, h)]
         if len(boxes) > 250:
@@ -43,7 +46,12 @@ class Reader:
         boxes.sort(key=lambda b: (b[1]+b[3], b[0]))
         crops = [crop_line(gray, b[:4], height=self.rec.height, window=3) for b in boxes]
         rows = []
-        for b, (text, confidence) in zip(boxes, self.rec.read_crops(crops) if crops else []):
+        readings = self.rec.read_crops(crops) if crops else []
+        if len(readings) != len(boxes):
+            raise ValueError("Incomplete line recognition")
+        for b, (text, confidence) in zip(boxes, readings):
+            if not isinstance(text, str) or not math.isfinite(confidence) or not 0 <= confidence <= 1:
+                raise ValueError("Invalid line recognition")
             if text.strip():
                 x0, y0, x1, y1 = unrotate_box(b, angle, (w, h))
                 bound = lambda n: min(1.0, max(0.0, n))

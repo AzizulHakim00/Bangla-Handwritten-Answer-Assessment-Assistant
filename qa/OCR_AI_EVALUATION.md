@@ -1,5 +1,7 @@
 # OCR and AI evaluation
 
+Latest optional offline engine: [LOCAL_OCR_FOLLOWUP.md](LOCAL_OCR_FOLLOWUP.md) records independent reproduction of PR #6's 53-case Orus benchmark (25.24% CER / 82.56% WER), source geometry/error guards and actual synthetic JPEG/PDF worker execution. The older Tesseract and Groq findings below remain engine-specific historical evidence.
+
 Follow-up: [PRODUCTION_FOLLOWUP.md](PRODUCTION_FOLLOWUP.md) records the newer framework migration, actual handwriting findings, Android signing and upgrade/rollback evidence. The earlier run details below are historical.
 
 Status: synthetic/local engineering checks PASS with the recorded best-model environment; institutional handwriting accuracy BLOCKED.

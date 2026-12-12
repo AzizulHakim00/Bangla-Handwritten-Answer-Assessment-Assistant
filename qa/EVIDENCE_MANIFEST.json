@@ -6,6 +6,26 @@
   },
   "files": [
     {
+      "path": ".env.example",
+      "sha256": "05c2e33cab473f9ebf34d9a200a2828f9b2571e37a2c3f2d152163aa13954c51",
+      "bytes": 945
+    },
+    {
+      "path": ".github/workflows/ios.yml",
+      "sha256": "a29ec25b0d17cbc7fed7b15efc3001fc4cb36aad2fc1c9eb21136426d5ca85e4",
+      "bytes": 2119
+    },
+    {
+      "path": ".github/workflows/local-ocr.yml",
+      "sha256": "75042fd3546a6b2c99c8a2c7ead9dffa719963f00b1afce7c607e12e5b555f00",
+      "bytes": 2584
+    },
+    {
+      "path": ".github/workflows/mobile.yml",
+      "sha256": "047cea04b672360a96049b65d2b7b19dc4ecd95011f72fbc0cc1399a9932cf86",
+      "bytes": 6360
+    },
+    {
       "path": ".github/workflows/security.yml",
       "sha256": "14d57b407498397325192781162482602aedbab02ea2edac91fea4103ee7fb62",
       "bytes": 2415
@@ -17,13 +37,378 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "daa99d9fa0174c572aaa7868489a6ba239f288b980a59e5e5f3ca8560540fe07",
-      "bytes": 137
+      "sha256": "0284d218c9c0247c7584522d764bf6c1811715318ca3e1a49df63c23f126b8cb",
+      "bytes": 148
     },
     {
       "path": ".gitleaks.toml",
       "sha256": "88a70fbafb69c184179886c5bba4efda8a0c3a52fb4d91566f687c8742a9c7e5",
       "bytes": 710
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "1df0482346d7c62d1897a2672c8648cbc98f7ed192ed89b2b53b0fa4fd49206a",
+      "bytes": 964
+    },
+    {
+      "path": "Dockerfile.orus",
+      "sha256": "9958cfcc66d7aa96d41901150863e150cfcde4d1a1719c3a4aa23e3219bbee2b",
+      "bytes": 858
+    },
+    {
+      "path": "README.md",
+      "sha256": "701c276b9583fc23d097129b2bde8cdf1e03210af897759df2478e5945cc8da7",
+      "bytes": 19043
+    },
+    {
+      "path": "compose.orus.yaml",
+      "sha256": "86998575d7d4b375d641e7e37731372238929a9690312107b37892b1039d2d1a",
+      "bytes": 277
+    },
+    {
+      "path": "compose.yaml",
+      "sha256": "d1551db03dd77cfa9071a347fd7355e62e046f050dac69ac5be5b7fa9f5bdcca",
+      "bytes": 3403
+    },
+    {
+      "path": "deploy/Caddyfile",
+      "sha256": "1e31c781e8b3c9d2d570498081a8e23b1dc4089e4cb1328141ce5a4d0153873d",
+      "bytes": 103
+    },
+    {
+      "path": "docs/institutional-pilot.md",
+      "sha256": "f94136ca94276f2044d1dc78a4fcd338c8a5cfe4c00345117dcbabd4a977958a",
+      "bytes": 4256
+    },
+    {
+      "path": "docs/srs-acceptance.md",
+      "sha256": "f04755bf392336b1fbf2090fb4d94de6a8f768fa03442a2bd3bedb76dd6e356b",
+      "bytes": 6444
+    },
+    {
+      "path": "mobile/.gitattributes",
+      "sha256": "65b1023623fb87849b0d7e7a39141bd9d2662d98dcd55fefc9e8bf1683d2d934",
+      "bytes": 20
+    },
+    {
+      "path": "mobile/.gitignore",
+      "sha256": "97acd30301bfa53a8b73855995063f452394c9cd5ebb42610a8b1e761b49de5c",
+      "bytes": 267
+    },
+    {
+      "path": "mobile/README.md",
+      "sha256": "27039cdbc9922cfb95bbda4a2999e36feb39b2cd15f97c8a3155894f31caf52f",
+      "bytes": 5585
+    },
+    {
+      "path": "mobile/RELEASE_SIGNING.md",
+      "sha256": "ab2b0a7b0c052adcbebacf4e654eda7e002194c2084c785e1e8eede51dc93714",
+      "bytes": 1758
+    },
+    {
+      "path": "mobile/analysis_options.yaml",
+      "sha256": "539dbfb6f9836840ef4b6a2358fd038198da19b00b982d0063580bdacc1ff3bf",
+      "bytes": 116
+    },
+    {
+      "path": "mobile/android/app/build.gradle.kts",
+      "sha256": "7833cd2005dff5a9df51dbf93285dfcec13f7b39c43c665d36b0f76d410f756a",
+      "bytes": 3004
+    },
+    {
+      "path": "mobile/android/app/src/main/AndroidManifest.xml",
+      "sha256": "47aa6fbf051befd3e454c541a757483d474be602c16c8b0978f6e3f8371cabc3",
+      "bytes": 2775
+    },
+    {
+      "path": "mobile/android/app/src/main/kotlin/com/azizulhakim/bangla_assessment/MainActivity.kt",
+      "sha256": "5bc9309beb75aaf480a9b9379b9ad2c3f82af1f398eb6a91c3e782a8b56589c1",
+      "bytes": 10421
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable-v21/launch_background.xml",
+      "sha256": "7ca6d5cec2169c5a98661a119db23a6f3399c8fef2256ff04f3a642831282478",
+      "bytes": 438
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable/assessment_icon.xml",
+      "sha256": "45929a78f34cbf9dcbec8253a7c7b44ff65a1fe5a292b996fee20b46a74daa8d",
+      "bytes": 682
+    },
+    {
+      "path": "mobile/android/app/src/main/res/drawable/launch_background.xml",
+      "sha256": "94433756fe10005ddd6fc55cc5c0b1e9f3c10b66a08ceac795ece6713d34e28a",
+      "bytes": 434
+    },
+    {
+      "path": "mobile/android/app/src/main/res/values-night/styles.xml",
+      "sha256": "8c5bad5152f217e837519f9c15211d19f39bd45f5f67faf6dd81cb4b299e518f",
+      "bytes": 995
+    },
+    {
+      "path": "mobile/android/app/src/main/res/values/styles.xml",
+      "sha256": "937d7c82f539c72eb94fd3a3773f29b3d3fef1997213c92cb632298cedf4bda9",
+      "bytes": 996
+    },
+    {
+      "path": "mobile/android/app/src/main/res/xml/camera_paths.xml",
+      "sha256": "4d657e61bf1732bd4a81f3e4812d37fdcaaf97c8954a30139bfbdd005a2fbd4e",
+      "bytes": 181
+    },
+    {
+      "path": "mobile/android/app/src/main/res/xml/network_security_config.xml",
+      "sha256": "e43a7b6d5d89ce3b833c4b0d34047d7a67956ec2659b5f62b9fff1937e0c5628",
+      "bytes": 402
+    },
+    {
+      "path": "mobile/android/build.gradle.kts",
+      "sha256": "6a26dba2cb8dfba1e74f540b0d17a89d96c1301d3c3bfda14348bed257fddcba",
+      "bytes": 537
+    },
+    {
+      "path": "mobile/android/gradle.properties",
+      "sha256": "0f82b18017fba6bb5ce3aa4b2d1a00c9382fc8aae7b1d9326e44b18abd66d80b",
+      "bytes": 300
+    },
+    {
+      "path": "mobile/android/gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "16caeaf66d57a0d1d2087fef6a97efa62de8da69afa5b908f40db35afc4342da",
+      "bytes": 53636
+    },
+    {
+      "path": "mobile/android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "b6af85f4d33860b32baaa0b95368061157e4374b190b81cb658f8757b2db88df",
+      "bytes": 202
+    },
+    {
+      "path": "mobile/android/gradlew",
+      "sha256": "ec56c02543666d92d9ac5ae7fcc48f88ce4de0deb8b7f9b39928ca46f68c1b2b",
+      "bytes": 4971
+    },
+    {
+      "path": "mobile/android/gradlew.bat",
+      "sha256": "f4f428c5626b3d90cef3bd4e7fd3ad3ea5760442db8c09d586b5bfe031dbe5e3",
+      "bytes": 2314
+    },
+    {
+      "path": "mobile/android/settings.gradle.kts",
+      "sha256": "fd28aa10f4f4f4d8adb544e83b8c7c80b27fb4425044f951f6a5434d01d0b8bb",
+      "bytes": 771
+    },
+    {
+      "path": "mobile/assets/assessment-illustrations.webp",
+      "sha256": "b7dbbf2d5045e2583cab99f1afa566ee151bb1eab4daea44cd30712108c274d3",
+      "bytes": 227024
+    },
+    {
+      "path": "mobile/ios/.gitignore",
+      "sha256": "37380775aeb2499662b7aca80f4ac4c95ae827c3ba2bfa179aa3e9af4812c623",
+      "bytes": 569
+    },
+    {
+      "path": "mobile/ios/Flutter/AppFrameworkInfo.plist",
+      "sha256": "da12038f9b2688a8a26160fea2609fa8fcb11421448c109f09c0f573efe7698d",
+      "bytes": 720
+    },
+    {
+      "path": "mobile/ios/Flutter/Debug.xcconfig",
+      "sha256": "a82d7765b37116ee4821d2cd1d65942febf8032353757ffb0826eabde785b4a6",
+      "bytes": 30
+    },
+    {
+      "path": "mobile/ios/Flutter/Release.xcconfig",
+      "sha256": "a82d7765b37116ee4821d2cd1d65942febf8032353757ffb0826eabde785b4a6",
+      "bytes": 30
+    },
+    {
+      "path": "mobile/ios/Runner.xcodeproj/project.pbxproj",
+      "sha256": "8be217f2ea01d95aa1dc1f50bbf3b8fb8b71cd601bda1bf7edb8b655917ba950",
+      "bytes": 24303
+    },
+    {
+      "path": "mobile/ios/Runner.xcodeproj/project.xcworkspace/contents.xcworkspacedata",
+      "sha256": "7f3b00b5c3fdb45242d7b87e1e5c4e25d1fa8129a16c94295ecc4e8ea2235c5f",
+      "bytes": 135
+    },
+    {
+      "path": "mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542",
+      "bytes": 238
+    },
+    {
+      "path": "mobile/ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+      "sha256": "11b247bc6796892d67c9a821d18604db4dd6a880981b34f38460b9866e6b247f",
+      "bytes": 226
+    },
+    {
+      "path": "mobile/ios/Runner.xcodeproj/xcshareddata/xcschemes/Runner.xcscheme",
+      "sha256": "2dd28b879e66081e28a3324cf2bee7ab2f70be9a3e50e08926b7366dadff7d6e",
+      "bytes": 3833
+    },
+    {
+      "path": "mobile/ios/Runner.xcworkspace/contents.xcworkspacedata",
+      "sha256": "46c3c9702ff7c5584e11c954d943cfb6e07fb26e3fbd072ddbc0f388aa352de1",
+      "bytes": 152
+    },
+    {
+      "path": "mobile/ios/Runner.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist",
+      "sha256": "dfa0f9bb85b95ccba9c6811adadf8cb407fb5d52088e89db83ebc308ec448542",
+      "bytes": 238
+    },
+    {
+      "path": "mobile/ios/Runner.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings",
+      "sha256": "11b247bc6796892d67c9a821d18604db4dd6a880981b34f38460b9866e6b247f",
+      "bytes": 226
+    },
+    {
+      "path": "mobile/ios/Runner/AppDelegate.swift",
+      "sha256": "fbbd92ba501e17bea3d8dbe67e165e3c7bad9b93b2a2e1f0aed8f5f9f645bfed",
+      "bytes": 8896
+    },
+    {
+      "path": "mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "sha256": "58bb9bc0483543b3081f1299b222cfafa4098c51e5475cd0bc4e6dbfa1e05cc1",
+      "bytes": 6269
+    },
+    {
+      "path": "mobile/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "852920cb36e95beb53771138a4b8195a16fcce1cc31250632f246081cc638f9a",
+      "bytes": 203
+    },
+    {
+      "path": "mobile/ios/Runner/Base.lproj/LaunchScreen.storyboard",
+      "sha256": "0c38d1f5ccc23118db0e67bedf1a9de3e62a3ef820797984895a8d2d918c532f",
+      "bytes": 1696
+    },
+    {
+      "path": "mobile/ios/Runner/Base.lproj/Main.storyboard",
+      "sha256": "fd367b6c43006d61b730f674970dd48b9f662c8f2264e52ffc1558102a2c9f2d",
+      "bytes": 1605
+    },
+    {
+      "path": "mobile/ios/Runner/Info.plist",
+      "sha256": "039ac84fe074610e4de3d31b4165be22030108bf8818a96dabf0f00363a861dd",
+      "bytes": 2552
+    },
+    {
+      "path": "mobile/ios/Runner/Runner-Bridging-Header.h",
+      "sha256": "1a8d11d01d1cc92c650c9c9ed35299240052d4683a15a719a2315ef44185e074",
+      "bytes": 38
+    },
+    {
+      "path": "mobile/ios/Runner/SceneDelegate.swift",
+      "sha256": "add68b905971dedfcc0d0b5b7118030de5925ba8c081ad9815463699e3a444ad",
+      "bytes": 76
+    },
+    {
+      "path": "mobile/ios/RunnerTests/RunnerTests.swift",
+      "sha256": "20ccd1344c37c289e1ab6ab48f271134f7ba0cd8df0ae1f53add895323d72384",
+      "bytes": 289
+    },
+    {
+      "path": "mobile/lib/api.dart",
+      "sha256": "0f95e96fe06cb068a5d7f93cbd10f7fab75278aa2adaf44e100df7bc9dc77b55",
+      "bytes": 10785
+    },
+    {
+      "path": "mobile/lib/common.dart",
+      "sha256": "0c0f1e53acc185be27855aff1ab9b67065bd84b7a3f8dc32d10c5519f184e79e",
+      "bytes": 9148
+    },
+    {
+      "path": "mobile/lib/domain.dart",
+      "sha256": "7fc26faba3ac1df17fe841249b0df7350f25a826682c3f30110483c32b2be924",
+      "bytes": 2266
+    },
+    {
+      "path": "mobile/lib/main.dart",
+      "sha256": "de06f21fe39916ac9d056ddfec8f7a15bc653318420fdee835f61e9870fb9dc5",
+      "bytes": 16639
+    },
+    {
+      "path": "mobile/lib/records.dart",
+      "sha256": "c92a12a76f96899f5a13f305b9a585d78ae7cfa21aafd59d4b622d8512f31d9d",
+      "bytes": 19094
+    },
+    {
+      "path": "mobile/lib/review.dart",
+      "sha256": "23fd7dfefd578a1015808b2c558dbdd57e511e0a9eeb6b729599739f5ef1770e",
+      "bytes": 40942
+    },
+    {
+      "path": "mobile/lib/setup.dart",
+      "sha256": "589e16b8766f10591573d452452d334d8a064548f46d433f02570313f82f76e9",
+      "bytes": 25907
+    },
+    {
+      "path": "mobile/lib/workspace.dart",
+      "sha256": "95785e0a4365e4375eb8dc479876110a26432bd1fcaca36bbdf6165047bc8b3e",
+      "bytes": 3863
+    },
+    {
+      "path": "mobile/pubspec.lock",
+      "sha256": "c0edbd3b000f3d5d8e2f014f6405a06ec82e37a21abdbc957c4aa8785cee0fc9",
+      "bytes": 6067
+    },
+    {
+      "path": "mobile/pubspec.yaml",
+      "sha256": "b732b6b7530d8054ed827760cbce6c5edf6039032c66dd36f4133496620ffc60",
+      "bytes": 387
+    },
+    {
+      "path": "mobile/test/assessment_test.dart",
+      "sha256": "2dbb2fd71c2da9cfd936f7f4e227f4a4313a8ea1f55f0ffe8769cfc5237ab5d1",
+      "bytes": 5816
+    },
+    {
+      "path": "mobile/tool/verify_backend.dart",
+      "sha256": "f7a9c597a6c4485d47bc021c960b69e1cf6a99bb700dbf550130445479afadef",
+      "bytes": 11232
+    },
+    {
+      "path": "ocr/README.md",
+      "sha256": "403b253c7ed7f47a4ce228152135192ef6ae35375e6b594b74e95bbb5c7f4a53",
+      "bytes": 4610
+    },
+    {
+      "path": "ocr/benchmark.py",
+      "sha256": "ef82021dbb8c25bb33a52ac2f9d3ec43e83ebb34e75ce0d7ab4adeb8bb5daf32",
+      "bytes": 2573
+    },
+    {
+      "path": "ocr/desktop.py",
+      "sha256": "107ab42b6a8f5a2cb6e16d61093d1e16226eda1406fcbdf6c4c44cf4914b19b1",
+      "bytes": 8690
+    },
+    {
+      "path": "ocr/model.sha256",
+      "sha256": "28188957cf3e8ea80d0a5b20cf8faa8a5d6383e94f9592f482d1451360eeecc7",
+      "bytes": 469
+    },
+    {
+      "path": "ocr/recognize.py",
+      "sha256": "3b8ba9e897229666b135e735ddaf993a8922283ccb7b3b6e1387ef27a807c2b7",
+      "bytes": 3184
+    },
+    {
+      "path": "ocr/requirements.txt",
+      "sha256": "121a3dcf20e0454010e2c390516b9d8e455f9b33644b055ded8ee7d8e3ffd491",
+      "bytes": 134
+    },
+    {
+      "path": "ocr/setup_model.py",
+      "sha256": "091b0bd007bb95843dbba1febc0432c3e5ea6b6fddc63977d1345f0ff9b63e8a",
+      "bytes": 1389
+    },
+    {
+      "path": "ocr/test_reader.py",
+      "sha256": "929a494a058b14ba9f45ba389472281857dc29b7387f8f0af298117396dcc2d8",
+      "bytes": 2359
+    },
+    {
+      "path": "ocr/verify_worker.py",
+      "sha256": "7b9613ef075d2ebaf9a0857a841710e90f2ce32be7dadb795b7a3dc9533e741b",
+      "bytes": 4111
     },
     {
       "path": "pom.xml",
@@ -52,13 +437,18 @@
     },
     {
       "path": "qa/FEATURE_INVENTORY.md",
-      "sha256": "dcb260af6869beb7436b81e1d8e158fabb459fc2e174d29aec1e7858259794e8",
-      "bytes": 12694
+      "sha256": "026085dedf1881e78ee39defd6656c7e641f20acfcd988d3917a1338a5d8ee16",
+      "bytes": 13315
     },
     {
       "path": "qa/FOLLOWUP_CHANGED_FILES.json",
       "sha256": "8227426f54f9cdcc285e017917ce5611b0b4e8f320f93b2a5b18f382af53f845",
       "bytes": 9528
+    },
+    {
+      "path": "qa/LOCAL_OCR_FOLLOWUP.md",
+      "sha256": "5382d18bb539f901e00c512a89cbe32d286717f8574f701b8613aabec57e99e7",
+      "bytes": 4137
     },
     {
       "path": "qa/LiveAiPipelineProbe.java",
@@ -72,8 +462,8 @@
     },
     {
       "path": "qa/OCR_AI_EVALUATION.md",
-      "sha256": "e058ad98ca6d00aabdcc479a05cc6f229829a2ccffa05c7184e847526bb4ee93",
-      "bytes": 4400
+      "sha256": "bd11d6d5833af1a310eb44441337002a397533881f86e8bb7b735db7e70c8875",
+      "bytes": 4741
     },
     {
       "path": "qa/PERFORMANCE_REPORT.md",
@@ -82,8 +472,8 @@
     },
     {
       "path": "qa/PRODUCTION_FOLLOWUP.md",
-      "sha256": "4183b9bc3ef4ba784031ed7bcea26c587c3e9748b5d33f521c60ffa28908b6f6",
-      "bytes": 5118
+      "sha256": "e31788b0bd5e3385ecc5addd125b7374fb9cc823e1e7f745ca1e8f0de694fe03",
+      "bytes": 5358
     },
     {
       "path": "qa/PrepareVisionInputs.java",
@@ -97,8 +487,8 @@
     },
     {
       "path": "qa/RELEASE_READINESS.md",
-      "sha256": "912f8dc745b4b84d3efc46bd2bd661de4701b35b1fb7182ce54a2424fa8b2e76",
-      "bytes": 1820
+      "sha256": "8a3392bdc9fa3214f31edcde23a51038c7fe0ed0933f37298fa1947496df06af",
+      "bytes": 2295
     },
     {
       "path": "qa/ROLE_PERMISSION_MATRIX.md",
@@ -366,6 +756,31 @@
       "bytes": 1325
     },
     {
+      "path": "qa/evidence/orus-python-audit.json",
+      "sha256": "f06e547ed4ef4515d03b94f5f14800d199e8d075b81c1542ab299baeffc22b34",
+      "bytes": 2064
+    },
+    {
+      "path": "qa/evidence/orus-reproduction.json",
+      "sha256": "661e0a90bca287f0d08ff9b822377475d32f7cd871cfde3c608a76a2f8e6d614",
+      "bytes": 385
+    },
+    {
+      "path": "qa/evidence/orus-test.json",
+      "sha256": "a95b50535aa7f3c198568c504e2fedd4f6bee3d6839878129197816899fdadbc",
+      "bytes": 355
+    },
+    {
+      "path": "qa/evidence/orus-validation.json",
+      "sha256": "82e92e4d2ee207c86aeac35e1466ea1beb0e10f29cf48969b957ed8729c79ae5",
+      "bytes": 364
+    },
+    {
+      "path": "qa/evidence/orus-worker-local.json",
+      "sha256": "8caa7f659412930c1691f7edb65937c7f9ebf514bc490b276e279a83f2814d9b",
+      "bytes": 545
+    },
+    {
       "path": "qa/evidence/performance.json",
       "sha256": "dad350fee8fe0591102edb5d89509cb90933c61ad9f9ea0f9619ee80ee0a1860",
       "bytes": 957
@@ -412,8 +827,8 @@
     },
     {
       "path": "qa/generate_inventory.py",
-      "sha256": "674a2d7493e29af5898740b4f45c78eb3081d4a68ef4df4cc53318947045bdbf",
-      "bytes": 11368
+      "sha256": "009d3d1d42533633a71afa065724ed4f290c8843c209443458a6a3759ea6bde6",
+      "bytes": 11780
     },
     {
       "path": "qa/handwriting_benchmark.py",
@@ -472,18 +887,53 @@
     },
     {
       "path": "scripts/browser-acceptance.cjs",
-      "sha256": "d4f2fb0fe3dea9d2de4da96b98a6cebe3bcabc1551b120737e16d10d4d5c6d9b",
-      "bytes": 29915
+      "sha256": "dd8e684420dd93d62066e529fbf013d97ed3c18c833ff6f8576d5e5626289db4",
+      "bytes": 31556
     },
     {
       "path": "scripts/evaluate.py",
-      "sha256": "46926cf34bc65101fbad1474327f83fbcf75b9f69fa0ad5e269705895c64fe80",
-      "bytes": 10334
+      "sha256": "14d856e7024c6096906d919d6cc265622ae4c1621ba42c0b89e7aad6b06caa30",
+      "bytes": 11097
+    },
+    {
+      "path": "scripts/frontend-smoke.cjs",
+      "sha256": "f38e059034e03c47f3799cc655c7ae84ea0a4d7d94efc0c39f64d6be58792ee6",
+      "bytes": 3393
+    },
+    {
+      "path": "scripts/reset-local-passwords.ps1",
+      "sha256": "a5be3cfafbb4fdd443369b0aaf3c15aec8faeea17e9e41e726a1a4b55ef4950a",
+      "bytes": 1892
+    },
+    {
+      "path": "scripts/signing-admin.py",
+      "sha256": "5a6c1f8ce5bd3a4fe34c2de6174d4a3f4daca027e8ecb08aaf1f88ab3d2c5d9d",
+      "bytes": 2046
+    },
+    {
+      "path": "scripts/test_evaluate.py",
+      "sha256": "784fc3c63d670fccbca5e132ee0a648457931a02913f58d776cae64efcf6ebac",
+      "bytes": 2530
     },
     {
       "path": "scripts/test_evaluate_validation.py",
-      "sha256": "0320350c6a27566a715249dd6ce509091cce3827b7640e3c474937d889372724",
-      "bytes": 5291
+      "sha256": "69064851f36ded86630cc695eeca27ca2e67b597a1cddea118c0ef13b8de4757",
+      "bytes": 6128
+    },
+    {
+      "path": "scripts/update-local.ps1",
+      "sha256": "8b54081ad28ab524385d526bb0e58fe40c01dfce2a4058c0242fe0a00101542a",
+      "bytes": 6968
+    },
+    {
+      "path": "scripts/verify-report.py",
+      "sha256": "f196734778aff4beace5eb388a2ee84ab499e10bd6dfec0754a73259af5b5f38",
+      "bytes": 2645
+    },
+    {
+      "path": "src/main/java/com/assessment/AssessmentApplication.java",
+      "sha256": "7ad7d6416973a65036d707ccb714a81113bbc723bc5ecd8eb5dcf74033bce22d",
+      "bytes": 813
     },
     {
       "path": "src/main/java/com/assessment/config/InstitutionAccounts.java",
@@ -491,9 +941,34 @@
       "bytes": 3679
     },
     {
+      "path": "src/main/java/com/assessment/config/LocalDemoLogin.java",
+      "sha256": "fa37d3ed3532fe876cbcdadc41e30dc11da27ba86f862eea4dc3f3d850b6ab61",
+      "bytes": 5780
+    },
+    {
+      "path": "src/main/java/com/assessment/config/LoginThrottle.java",
+      "sha256": "7de6a98b23220bf6eea8a3c3aa2443b520fc71d99d47f4e50a4d33aeca65f545",
+      "bytes": 1784
+    },
+    {
+      "path": "src/main/java/com/assessment/config/MongoNumbers.java",
+      "sha256": "3dd9b4c0c9a6fa68e128bcc4be9c3246bc3ba4a3b60f7085e8295233b1e95acb",
+      "bytes": 533
+    },
+    {
       "path": "src/main/java/com/assessment/config/PilotMfa.java",
       "sha256": "dd0dd60168943939307af7524e8e7886e1b67d6a796b9fc9cb4931223f6af1b3",
       "bytes": 4363
+    },
+    {
+      "path": "src/main/java/com/assessment/config/SecurityConfig.java",
+      "sha256": "877bb678e78c065b58ffaf49d47a71dcc4cd9236df51609993d1e0c462c5261c",
+      "bytes": 5605
+    },
+    {
+      "path": "src/main/java/com/assessment/config/WorkspaceResponses.java",
+      "sha256": "e2e02aa33a7d1f962dd56ff3bd91b2955feec21f396eecdaf2506f163db19f6b",
+      "bytes": 1158
     },
     {
       "path": "src/main/java/com/assessment/controller/AiAssessment.java",
@@ -501,9 +976,84 @@
       "bytes": 17453
     },
     {
+      "path": "src/main/java/com/assessment/controller/AssessmentApi.java",
+      "sha256": "587c3827b5440c9803915e7c03f73ba6cfac3f2fdcde138b978ebc21f24de438",
+      "bytes": 42003
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/AssessmentJobWorker.java",
+      "sha256": "d618178d5f6e6210196cc90dc5fb8df6025e36d940e859b6bca4482066b372b6",
+      "bytes": 16338
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/AssessmentJobs.java",
+      "sha256": "50ce64db6ee0c71a2673af3f7208dee1f3d56ce835cba8c93404b185264b5fa5",
+      "bytes": 7280
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/DocumentApi.java",
+      "sha256": "29ab197bf206233c914eb6c6a9c182539a2625887c0196ade8945595a9dae036",
+      "bytes": 15768
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/PageController.java",
+      "sha256": "b54e6d15366d35326aa3120dabb890914d85888a9b63ca0e0041212bc62b7d89",
+      "bytes": 1179
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/PrivateObjectErrors.java",
+      "sha256": "8acc67aa4f237980d276cc12c8c1347205ca4e03240e3c1608bdd9422b487079",
+      "bytes": 846
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/ProductApi.java",
+      "sha256": "49bfda03e8272a7a5ce300760276183e7281fbf36a940d2453c6eb7dc66c35f9",
+      "bytes": 6418
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/ScriptTranscription.java",
+      "sha256": "1b53de82abb61d3bce2adabb20a4b1ed22c63b9b434e610b3b71f864dc49d88a",
+      "bytes": 5345
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/Suggestions.java",
+      "sha256": "8fff506692b1a6f5916d87114412ed3bcec77d299eeaf844bd03a3200289e640",
+      "bytes": 5733
+    },
+    {
+      "path": "src/main/java/com/assessment/controller/WorkspaceAssistant.java",
+      "sha256": "de2ff0df56f16145755a059144b7a6e3703bbea1ec764e6e6f7ac284d4ea1875",
+      "bytes": 10910
+    },
+    {
+      "path": "src/main/java/com/assessment/model/Workspace.java",
+      "sha256": "ddb7d4d62cc4b221e722737fa003369ef8dc3393bb2965595b6f6d6d4c87a14b",
+      "bytes": 1189
+    },
+    {
+      "path": "src/main/java/com/assessment/service/AccessScope.java",
+      "sha256": "d601a22406fe9b21d8d4cb7e4b2a2a1d1e17ac44f9018846ab8d554070689760",
+      "bytes": 3632
+    },
+    {
       "path": "src/main/java/com/assessment/service/ArtifactSigner.java",
       "sha256": "9d8b57b757bd35d46f309ddd9eab35b0b8e4424b69746c6ccf80137b60714512",
       "bytes": 6466
+    },
+    {
+      "path": "src/main/java/com/assessment/service/AssessmentProvenance.java",
+      "sha256": "d078f72236742d00e3f8d7396f06c85dba977ee057108bf1bf2ae69638456876",
+      "bytes": 1674
+    },
+    {
+      "path": "src/main/java/com/assessment/service/DocumentService.java",
+      "sha256": "c834e0c25b5aa89d8595f8c74a1e814f963480673c5d9dceb6a280300d28cf95",
+      "bytes": 9342
+    },
+    {
+      "path": "src/main/java/com/assessment/service/DocumentWorkerServer.java",
+      "sha256": "8daea15797bec847e14bbda915060e0e30dd115463df7cf3fb0bf4f437727492",
+      "bytes": 4706
     },
     {
       "path": "src/main/java/com/assessment/service/GroqClient.java",
@@ -511,9 +1061,34 @@
       "bytes": 6294
     },
     {
+      "path": "src/main/java/com/assessment/service/Marks.java",
+      "sha256": "ee3a6c377041a158bc70f6fbc45d062218fd0393570a69fb85497b6e25a1c12c",
+      "bytes": 1153
+    },
+    {
+      "path": "src/main/java/com/assessment/service/NativeOcr.java",
+      "sha256": "11e2214454400f348d06912b3f12df4b500baa0171fa5cb339c1015e3bc66ecf",
+      "bytes": 6081
+    },
+    {
+      "path": "src/main/java/com/assessment/service/OcrWorker.java",
+      "sha256": "a88db227f3f60da56cc31e65a7651ffb2284629e59f6678216c8855b2ee2fbdf",
+      "bytes": 9236
+    },
+    {
       "path": "src/main/java/com/assessment/service/PrivateData.java",
-      "sha256": "24ad444d64257ab61ec664a945b4e1f159deca17180f74809ff9221b4dc9aecf",
-      "bytes": 4947
+      "sha256": "5486a3a8b7470bd33699acdc9018d17aeb6d5241581f68bddc3d0032e6142dd5",
+      "bytes": 5230
+    },
+    {
+      "path": "src/main/java/com/assessment/service/ReportService.java",
+      "sha256": "1255cdc1d67966e0e8d207dbed0637cbab4cd3aa27287cb8d12ad15751f5253a",
+      "bytes": 8644
+    },
+    {
+      "path": "src/main/java/com/assessment/service/WorkerClient.java",
+      "sha256": "ec63f1d85a8898e7e06f9bb261979ea396d872d4a56af036a3e56bc8f99e711a",
+      "bytes": 3795
     },
     {
       "path": "src/main/java/com/assessment/service/WorkspacePrivacy.java",
@@ -521,9 +1096,69 @@
       "bytes": 3144
     },
     {
+      "path": "src/main/java/com/assessment/service/WorkspaceRepository.java",
+      "sha256": "d967282e257c8e09747ddcf1335db89c8c96ab4fcfe17faa7b706ed20c7fc9f7",
+      "bytes": 7873
+    },
+    {
+      "path": "src/main/java/com/assessment/service/WorkspaceService.java",
+      "sha256": "093283c8e938fc2b308cc42a56174f5556ec661bf18b159ffc381fbf01f0d10c",
+      "bytes": 4693
+    },
+    {
       "path": "src/main/resources/application.properties",
       "sha256": "3503325ec0f9ce15b74c4d95c7457c5bdab9c0d36131cbfa775196b928bc1cbd",
       "bytes": 760
+    },
+    {
+      "path": "src/main/resources/static/css/app.css",
+      "sha256": "c503613f94a1840a8ef16e8ff657783936f31926c8c7cf45b84ea2b7c6e63683",
+      "bytes": 28030
+    },
+    {
+      "path": "src/main/resources/static/css/assistant.css",
+      "sha256": "b50a885ebf2f774c1335f83009457c67a8b9ea10480d2d8ced38f8ceb299edd7",
+      "bytes": 2998
+    },
+    {
+      "path": "src/main/resources/static/css/experience.css",
+      "sha256": "42134b76eeccea6ba1c237f59d38bbb80c722f72ab41cf8a52c669b18a736fc9",
+      "bytes": 8520
+    },
+    {
+      "path": "src/main/resources/static/css/spatial.css",
+      "sha256": "ded0a137cecd5a88afef77462d0e603aac6ffaac244aac63aedb915da99a541d",
+      "bytes": 14915
+    },
+    {
+      "path": "src/main/resources/static/css/workspace.css",
+      "sha256": "c39ec4bac2c8415359466dcb6a478507f15240af6dab031cb8c71387a176d43a",
+      "bytes": 13442
+    },
+    {
+      "path": "src/main/resources/static/images/assessment-illustrations.webp",
+      "sha256": "b7dbbf2d5045e2583cab99f1afa566ee151bb1eab4daea44cd30712108c274d3",
+      "bytes": 227024
+    },
+    {
+      "path": "src/main/resources/static/js/app.js",
+      "sha256": "e3158716bebd4b4df126ddc5161dd0cb7711472dc84d378f772303fdf24a1aed",
+      "bytes": 80051
+    },
+    {
+      "path": "src/main/resources/static/js/assistant.js",
+      "sha256": "c7ed237e54f011606306505e74b605307228e07bc3d811cee4a51a92f259f7bc",
+      "bytes": 3148
+    },
+    {
+      "path": "src/main/resources/static/js/ui.js",
+      "sha256": "f76461503f3a0e205a1ad74923ef30edad229f570db3f9e64c6abdc0cfad8ed8",
+      "bytes": 5974
+    },
+    {
+      "path": "src/main/resources/templates/app.html",
+      "sha256": "2facb22a099da4f29a3390bf48093b6ef59b04ce27f3acc51a79f1d1ba5c3f00",
+      "bytes": 2597
     },
     {
       "path": "src/test/java/com/assessment/AssessmentApiTest.java",
@@ -566,15 +1201,51 @@
       "bytes": 5164
     },
     {
+      "path": "src/test/java/com/assessment/WorkspaceServiceTest.java",
+      "sha256": "4da5cf3bd97115d30af5c398aeae37edf2a0fc923873c2fedb087ee761f6d287",
+      "bytes": 1425
+    },
+    {
+      "path": "src/test/java/com/assessment/config/PilotMfaTest.java",
+      "sha256": "22fd94a9a4248da7df1e77287b835c77e0baacb3e2452576a80bbef17502fcef",
+      "bytes": 570
+    },
+    {
       "path": "src/test/java/com/assessment/controller/AiAssessmentTest.java",
       "sha256": "820ca15e138bef4b0337e997b2ed7a06118a65c864410b49d024cd1001b8ed35",
       "bytes": 9802
     },
     {
+      "path": "src/test/java/com/assessment/controller/ScriptTranscriptionTest.java",
+      "sha256": "8ead3d380b47ef553bb50409659941bd857b97c9de9c89c336c63fd3fe76ab4e",
+      "bytes": 4131
+    },
+    {
+      "path": "src/test/java/com/assessment/service/ArtifactSignerTest.java",
+      "sha256": "f5a4aceed3d6c0411d11aa8f8da7e2d1e068d875781a430a7d2bcded1583e59a",
+      "bytes": 1635
+    },
+    {
       "path": "src/test/java/com/assessment/service/GroqClientTest.java",
       "sha256": "44f1760db5cf1c88f8dd19c24505cf12d6b2bc526daadb77e7faf41ef7132bc9",
       "bytes": 5298
+    },
+    {
+      "path": "src/test/java/com/assessment/service/LocalReadingTest.java",
+      "sha256": "aa6a71aea6c0cfe0359a4a87b4626ea672c8c09e064d2bb40c8397f303fc8a0d",
+      "bytes": 1581
+    },
+    {
+      "path": "src/test/java/com/assessment/service/PrivateDataTest.java",
+      "sha256": "e40756b54193022dc0b312ac9998259c4c81195b006dfc10f6c9046961adeaa6",
+      "bytes": 1408
+    },
+    {
+      "path": "src/test/java/com/assessment/service/WorkerClientContractTest.java",
+      "sha256": "880a06f1d80b05c0c8e09c25358465e19f8095423991606053b188c750f323f8",
+      "bytes": 2070
     }
   ],
-  "scope": "Committed Git blob bytes; checkout line-ending conversion can differ. Repeated branch tests are invocations, not unique behaviors. Runtime keys, backups, tools and databases excluded."
+  "scope": "All tracked repository files except this self-referential manifest, hashed from staged Git blob bytes. Checkout line endings may differ. Runtime keys, model assets, tools, raw samples and databases are excluded.",
+  "reviewed_feature_head": "05d60a465af67eee524f89758a0e1423804f7925"
 }

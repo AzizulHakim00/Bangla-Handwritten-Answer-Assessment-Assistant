@@ -37,8 +37,8 @@
     },
     {
       "path": "qa/BUG_REGISTER.md",
-      "sha256": "e6ef1c4bbc4611f94567c7d9a51b08e6a15ce0c7452178fefca9f6e8f5fcf1f4",
-      "bytes": 4408
+      "sha256": "8773ba049037ffeaf724f519a19f554cd16bc6091f7b9a6fd424ab828ff85b73",
+      "bytes": 4722
     },
     {
       "path": "qa/CI_RESULTS.md",
@@ -62,8 +62,8 @@
     },
     {
       "path": "qa/LiveAiPipelineProbe.java",
-      "sha256": "2256acc2b33d6e55757307c7a2d145ce61c31dba4a0fb103b07b0750541c234f",
-      "bytes": 5129
+      "sha256": "48b4ead70aca80420ad9a1da82ee38bf8dd399f6b0c273df331000371d59e3a2",
+      "bytes": 5978
     },
     {
       "path": "qa/MOBILE_QA_REPORT.md",
@@ -72,8 +72,8 @@
     },
     {
       "path": "qa/OCR_AI_EVALUATION.md",
-      "sha256": "3e4c3a0858d03704af7c0d5496390dae16ff83ac1c3a2200539f656c83cb1b92",
-      "bytes": 3843
+      "sha256": "e058ad98ca6d00aabdcc479a05cc6f229829a2ccffa05c7184e847526bb4ee93",
+      "bytes": 4400
     },
     {
       "path": "qa/PERFORMANCE_REPORT.md",
@@ -82,8 +82,8 @@
     },
     {
       "path": "qa/PRODUCTION_FOLLOWUP.md",
-      "sha256": "282c2f5cd060f9de3a8095e9dff85d7869d2815bc1917c07816a0af4600f070a",
-      "bytes": 4513
+      "sha256": "4183b9bc3ef4ba784031ed7bcea26c587c3e9748b5d33f521c60ffa28908b6f6",
+      "bytes": 5118
     },
     {
       "path": "qa/PrepareVisionInputs.java",
@@ -97,8 +97,8 @@
     },
     {
       "path": "qa/RELEASE_READINESS.md",
-      "sha256": "341c861a78b2b23ec7e3c650fc560b3a0a1c9cb3a626cc5c58d7e585593cfffb",
-      "bytes": 1279
+      "sha256": "912f8dc745b4b84d3efc46bd2bd661de4701b35b1fb7182ce54a2424fa8b2e76",
+      "bytes": 1820
     },
     {
       "path": "qa/ROLE_PERMISSION_MATRIX.md",
@@ -112,13 +112,13 @@
     },
     {
       "path": "qa/TEST_EXECUTION_REPORT.md",
-      "sha256": "a065b5aa568b8735841ddc57116efa7d82c725cf948566499eaec72523987ce3",
-      "bytes": 7375
+      "sha256": "ba4d8d3be2056568d4570ffa473ca43e9b0da33e3014a8a05b4af9dd3d94439f",
+      "bytes": 7844
     },
     {
       "path": "qa/VISION_PROVIDER_VALIDATION.md",
-      "sha256": "03d8ddc969d8bd2bad0179fdf8805487ff766e194cb7bfb42c3ffbf286a2af5b",
-      "bytes": 2726
+      "sha256": "24793de02826bb8812b624d13f8910ed45c2913eaba11e11bc555593aabdf320",
+      "bytes": 5166
     },
     {
       "path": "qa/android_ui.py",
@@ -296,14 +296,29 @@
       "bytes": 243860
     },
     {
+      "path": "qa/evidence/live-ai-pipeline.json",
+      "sha256": "7475400261d70d27773391a690af6d67d30a370a6971bd36e1e095060f8a11ee",
+      "bytes": 707
+    },
+    {
+      "path": "qa/evidence/live-handwriting-benchmark.json",
+      "sha256": "1d3b5210f124b698a56678865deee8dfdc7d0fe72cd7745cbdc398c8d09859a4",
+      "bytes": 29599
+    },
+    {
       "path": "qa/evidence/live-probe-offline-tests.txt",
-      "sha256": "da3f84a68fcbf2002903eebfedcd4ddfaa57de55cc5002db1aa307f2ea5dfb71",
+      "sha256": "b5d8523fbb505efe7551f524acff90a1d02634aba0d987cc2eaa9024d4ee84ec",
       "bytes": 1070
     },
     {
       "path": "qa/evidence/live-provider-smoke.json",
       "sha256": "608a18f257cfa774e8ca69b3fa56773d6e2f7d4a5469d5d46098ea1c6bffcea9",
       "bytes": 1334
+    },
+    {
+      "path": "qa/evidence/live-vision-comparison.json",
+      "sha256": "cc3f0b633a77a78ce41aa9186985bf2e088ce9f225f9ed51d578dbf2352c5cc2",
+      "bytes": 2497
     },
     {
       "path": "qa/evidence/maven-native-mongo.txt",
@@ -442,8 +457,8 @@
     },
     {
       "path": "qa/run_live_ai_pipeline.py",
-      "sha256": "449e899f23b165686cb022fef4cf31d551093a35ed9d18d158524107122fae95",
-      "bytes": 995
+      "sha256": "5c6960a655428528207b761cced33ff5744f474236fe67036a9e07bcde8e6df5",
+      "bytes": 1012
     },
     {
       "path": "qa/test_live_provider_probe.py",

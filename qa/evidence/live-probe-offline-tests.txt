@@ -6,6 +6,6 @@ test_nonobject_or_empty_blocks_are_rejected (test_live_provider_probe.ProviderPr
 test_quota_diagnostics_keep_numbers_without_account_or_credential (test_live_provider_probe.ProviderProbeTest.test_quota_diagnostics_keep_numbers_without_account_or_credential) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.004s
+Ran 6 tests in 0.003s
 
 OK

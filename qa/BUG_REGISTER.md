@@ -23,3 +23,5 @@ MIG-001 | P2 migration regression | Boot 4 ignored old server.error properties, 
 OCR-REAL-001 | P1 for institutional handwriting automation | 53 held-out public handwriting cases / 46 writers: CER 88.19%, WER 133.89%, seven empty predictions | Actual licensed noncommercial benchmark, pinned data/model/image hashes; no threshold tuning or unvalidated model substitution | FAIL accuracy limitation remains; human verification required
 
 The three earlier Spring package matches are removed in the migrated runtime; fresh strict CI reports zero matches across 68 coordinates per branch. This does not resolve the independent handwriting accuracy finding or certify physical-device/Apple/institutional acceptance.
+
+Live vision comparison narrows OCR-REAL-001: 49 paired processed cases yielded native CER 88.21% and vision CER 62.42%, including three invalid/rejected model outputs. Four cases remain blocked by daily quota. This is measured improvement, with a remaining accuracy limitation; no automatic release acceptance.

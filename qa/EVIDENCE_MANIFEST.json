@@ -297,8 +297,8 @@
     },
     {
       "path": "qa/evidence/live-probe-offline-tests.txt",
-      "sha256": "a71481c96369b83adb4babb824898d7e59c1b5e9c21c16efe48054504b40c3df",
-      "bytes": 886
+      "sha256": "da3f84a68fcbf2002903eebfedcd4ddfaa57de55cc5002db1aa307f2ea5dfb71",
+      "bytes": 1070
     },
     {
       "path": "qa/evidence/live-provider-smoke.json",
@@ -417,13 +417,13 @@
     },
     {
       "path": "qa/live_handwriting_benchmark.py",
-      "sha256": "e6fa6a858b983e09c49dc8566f2a382501ed810884a56fdbedfada2941d5c52b",
-      "bytes": 6787
+      "sha256": "df2211d625d6b5cfa28ca267aa779d3d1d896a7ba4650ac04facfa92b33e3cd1",
+      "bytes": 7687
     },
     {
       "path": "qa/live_provider_smoke.py",
-      "sha256": "201cb7176b97a327466fe271031fa6e95f36ef0ef62209f6f0c130f7ee432fd4",
-      "bytes": 5648
+      "sha256": "ef02467871645b132ab5c1aeaabb69f701a4fde6d8ad600b3f7e82e43af058e5",
+      "bytes": 6209
     },
     {
       "path": "qa/performance.cjs",
@@ -447,8 +447,8 @@
     },
     {
       "path": "qa/test_live_provider_probe.py",
-      "sha256": "fbc9055bddb640690c76c9f11c4406623c12bdc339c8b0058f8c90922f058138",
-      "bytes": 2357
+      "sha256": "7fd6191d0d9bf0bf4897103e591aa685ef16e4dc135bff8aca374568b9da0dd8",
+      "bytes": 3225
     },
     {
       "path": "qa/upgrade_rollback.py",

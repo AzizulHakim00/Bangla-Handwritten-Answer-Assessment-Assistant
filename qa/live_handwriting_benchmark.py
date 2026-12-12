@@ -12,6 +12,7 @@ def duration(value):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--resume',action='store_true',help='Continue only cases not executed in the saved bounded run')
+    parser.add_argument('--retry-quota-cases',action='store_true',help='On resume, retry only transport quota failures; never retry based on accuracy')
     args=parser.parse_args()
     key=os.environ.get('GROQ_API_KEY') or getpass.getpass('Provider key (hidden): ')
     if not key.startswith('gsk_'):raise SystemExit('No credential supplied')
@@ -25,7 +26,7 @@ def main():
     if args.resume:
         saved=json.loads((ROOT/'qa/evidence/live-handwriting-benchmark.json').read_text())
         assert saved['revision']==baseline['revision'] and saved['model']==MODEL
-        previous_details={x['case_id']:x for x in saved['cases'] if x['status']!='NOT_EXECUTED'}
+        previous_details={x['case_id']:x for x in saved['cases'] if x['status']!='NOT_EXECUTED' and not(args.retry_quota_cases and x.get('http_status')==429)}
         previous={x['case_id']:x for x in (json.loads(line)for line in (ROOT/'qa/runtime/live-vision-candidate.jsonl').read_text(encoding='utf-8').splitlines()) if x['case_id']in previous_details}
         usage=dict(saved['usage']);requests=saved['requests'];previous_elapsed=saved['elapsed_seconds']
     for row in originals:
@@ -36,18 +37,25 @@ def main():
             print('Reused completed case:',case_id,flush=True)
             continue
         prediction='';uncertain=True;detail={'case_id':case_id,'status':'NOT_EXECUTED'}
-        if requests>=60 or time.monotonic()-start>1200:stop_reason=stop_reason or 'Bounded request/time budget reached'
+        if requests>=100 or time.monotonic()-start>1800:stop_reason=stop_reason or 'Bounded request/time budget reached'
         if not stop_reason:
             image=(ROOT/'qa/runtime/vision-images'/name).read_bytes()
             payload={'model':MODEL,'temperature':0,'max_completion_tokens':1500,'response_format':{'type':'json_object'},'messages':[{'role':'system','content':INSTRUCTIONS},{'role':'user','content':[{'type':'text','text':INSTRUCTIONS+' Read only the visible handwriting. Return one JSON object.'},{'type':'image_url','image_url':{'url':'data:image/jpeg;base64,'+base64.b64encode(image).decode()}}]}]}
             for attempt in range(2):
                 if next_wait:
                     print('Respecting provider token reset:',round(next_wait,1),'seconds',flush=True)
-                    time.sleep(min(60,next_wait));next_wait=0
+                    while next_wait>0:
+                        pause=min(30,next_wait);time.sleep(pause);next_wait-=pause
                 detail,result=call(key,payload);requests+=1
                 limits=detail.pop('_limits',{});retry=detail.pop('_retry_after','')
-                if detail.get('http_status')==429 and attempt==0 and requests<60:
-                    next_wait=max(5,min(60,duration(retry)or 30));continue
+                if detail.get('http_status')==429 and detail.get('quota',{}).get('kind')=='daily_tokens':
+                    stop_reason='Provider daily token quota reached';break
+                if detail.get('http_status')==429 and detail.get('quota',{}).get('requested',0)>detail.get('quota',{}).get('limit',10**9):
+                    stop_reason='A single request exceeds the provider token-rate allowance';break
+                if detail.get('http_status')==429 and attempt==0 and requests<100:
+                    quota=detail.get('quota',{})
+                    refill=60*max(0,quota.get('used',0)+quota.get('requested',0)-quota.get('limit',0))/max(1,quota.get('limit',1))
+                    next_wait=max(65,min(90,max(duration(retry),refill)+2));continue
                 break
             detail['case_id']=case_id;detail['image_sha256']=hashlib.sha256(image).hexdigest()
             if result is not None and valid_blocks(result):
@@ -56,7 +64,7 @@ def main():
             elif result is not None:detail.update(status='FAIL',schema_valid=False)
             for name in usage:usage[name]+=detail.get('usage',{}).get(name,0)
             if detail.get('http_status')in(401,403,404):stop_reason='Provider credential/model access rejected'
-            if detail.get('http_status')==429:stop_reason='Quota still unavailable after bounded retry'
+            if detail.get('http_status')==429:stop_reason=stop_reason or 'Quota still unavailable after bounded retry'
             if (usage['prompt_tokens']*.8+usage['completion_tokens']*4)/1_000_000>.75:stop_reason='Conservative estimated token-cost budget reached'
             try:
                 if int(limits.get('remaining_tokens')or 100000)<4000:next_wait=min(60,max(1,duration(limits.get('reset_tokens'))))

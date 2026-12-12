@@ -19,6 +19,16 @@ class ProviderProbeTest(unittest.TestCase):
         self.assertIsNone(result);self.assertNotIn(marker,json.dumps(report))
         self.assertEqual('URLError',report['error_type'])
 
+    def test_quota_diagnostics_keep_numbers_without_account_or_credential(self):
+        marker='private-credential-placeholder'
+        message='organization org-private-identifier on tokens per minute (TPM): Limit 6000, Used 5300, Requested 2100. '+marker
+        error=urllib.error.HTTPError('https://api.groq.com/openai/v1/chat/completions',429,'Quota',{'retry-after':'12'},io.BytesIO(json.dumps({'error':{'code':'rate_limit_exceeded','message':message}}).encode()))
+        with patch('live_provider_smoke.urllib.request.urlopen',side_effect=error):
+            report,result=call(marker,{'messages':[]})
+        self.assertIsNone(result)
+        self.assertEqual({'kind':'minute_tokens','limit':6000,'used':5300,'requested':2100},report['quota'])
+        self.assertNotIn(marker,json.dumps(report));self.assertNotIn('org-private-identifier',json.dumps(report))
+
     def test_nonfinite_or_boolean_source_coordinate_is_rejected(self):
         for value in [float('nan'),float('inf'),-float('inf'),True]:
             with self.subTest(value=value):

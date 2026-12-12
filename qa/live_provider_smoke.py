@@ -1,5 +1,5 @@
 """Bounded synthetic Groq smoke test. Credential stays in memory, never in evidence."""
-import base64,getpass,json,math,os,time,urllib.error,urllib.request
+import base64,getpass,json,math,os,re,time,urllib.error,urllib.request
 from datetime import datetime,timezone
 from pathlib import Path
 
@@ -20,9 +20,17 @@ def call(key,payload):
             headers=response.headers
             data=json.load(response)
     except urllib.error.HTTPError as error:
-        try:code=json.loads(error.read()).get('error',{}).get('code')
+        quota={}
+        try:
+            body=json.loads(error.read()).get('error',{});code=body.get('code')
+            if error.code==429:
+                message=body.get('message','');lower=message.lower()
+                quota['kind']='daily_tokens' if 'tokens per day'in lower or '(tpd)'in lower else 'minute_tokens'if 'tokens per minute'in lower or '(tpm)'in lower else 'requests_or_other'
+                for label in ('Limit','Used','Requested'):
+                    match=re.search(r'\b'+label+r'\s*:?\s*([\d,]+)',message)
+                    if match:quota[label.lower()]=int(match[1].replace(',',''))
         except (ValueError,OSError):code=None
-        return {'status':'FAIL','http_status':error.code,'provider_code':code,'seconds':round(time.monotonic()-start,3),'_retry_after':error.headers.get('retry-after','')},None
+        return {'status':'FAIL','http_status':error.code,'provider_code':code,'seconds':round(time.monotonic()-start,3),'quota':quota,'_retry_after':error.headers.get('retry-after','')},None
     except OSError as error:
         return {'status':'FAIL','error_type':type(error).__name__,'seconds':round(time.monotonic()-start,3)},None
     try:

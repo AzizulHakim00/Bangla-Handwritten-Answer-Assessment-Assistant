@@ -14,3 +14,12 @@ DEP-001 | P1 dependency hardening | Baseline OSV matches in transitive dependenc
 Additional evaluator hardening: reject malformed row objects, writer/split identifiers, text labels, evidence IDs, non-Boolean correction flags, missing predictions, duplicate JSON properties, nonstandard nonfinite JSON constants, numeric overflow and invalid target domains. Empty OCR strings remain valid missing predictions and contribute errors. CER can exceed one because of insertions; true probability rates cannot have thresholds outside [0,1]. Fourteen evaluator test methods pass; subcases are not inflated into a test-method count.
 
 Baseline regression run: 10 new test methods, 28 failing subcases and 8 errors (`baseline-regressions.txt`). This is not 36 distinct product defects. There were four preconfirmed evaluator root causes plus related missing schema checks. No P0 application defect was demonstrated. Release approval remains withheld for unexecuted gates and unresolved advisory assessment.
+
+## Production follow-up findings
+
+ID | Severity | Actual behavior | Repair / evidence | Current result
+--- | --- | --- | --- | ---
+MIG-001 | P2 migration regression | Boot 4 ignored old server.error properties, hiding positive-mark validation feedback in the browser | Migrate to spring.web.error.*, preserve the exact browser assertion; corrected main Chromium/WebKit CI passed | FIXED
+OCR-REAL-001 | P1 for institutional handwriting automation | 53 held-out public handwriting cases / 46 writers: CER 88.19%, WER 133.89%, seven empty predictions | Actual licensed noncommercial benchmark, pinned data/model/image hashes; no threshold tuning or unvalidated model substitution | FAIL accuracy limitation remains; human verification required
+
+The three earlier Spring package matches are removed in the migrated runtime; fresh strict CI reports zero matches across 68 coordinates per branch. This does not resolve the independent handwriting accuracy finding or certify physical-device/Apple/institutional acceptance.

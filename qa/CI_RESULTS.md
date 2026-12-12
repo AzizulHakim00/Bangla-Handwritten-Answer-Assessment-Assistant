@@ -31,3 +31,15 @@ The iOS retry on the preceding mobile revision passed hardware build, simulator 
 ## Spring Boot 4 follow-up
 
 Main `f44136d`, public `69e2114`, mobile `4a36e85`: Java/native/MongoDB verification passed; public dedicated Chromium/WebKit, mobile Android/live API and iOS build/startup passed. Strict dependency jobs on all three queried 68 coordinates with zero matches. Initial institutional browser jobs failed the positive-mark validation-message assertion because Boot 4 moved error properties; all branches now use spring.web.error.* and retain the assertion. Main secret CI initially matched three public-key fingerprints; an exact-file/exact-values rule passed local full-history retest. Latest corrected heads and checks are visible on PRs #3–#5; earlier failures remain in Actions history.
+
+## Corrected follow-up code and exact CI links
+
+These runs identify the migrated executable code; consult their conclusions directly. A later report-only commit does not change these runtime sources, and its own normal CI remains visible on PR #3.
+
+Branch / revision | Application and institutional browser check | Additional checks
+--- | --- | ---
+Main `eae19b14a695e338a8fc59df75bb1740a5cccd31` | [Java + Chromium/WebKit](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940143782) | [Strict dependencies and full-history secret scan](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940143835)
+Public `3d706c75681a94e0eaae91e1b8a47f420132d0e3` | [Java + institutional browsers](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940280190) | [Dedicated public browsers](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940280218), [strict security checks](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940280183)
+Mobile `532362ce8a378d169bb61c905b108d7d202ddaf1` | [Java + institutional browsers](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940289533) | [Android/live API](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940289259), [iOS build/simulator](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940289309), [strict security checks](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48940289335)
+
+The exact public-fingerprint rule is on all three branches because full-history scans include other branch histories. It accepts only the three already-public digest values in the exact Android verification report; it does not skip that file or private-key rules.

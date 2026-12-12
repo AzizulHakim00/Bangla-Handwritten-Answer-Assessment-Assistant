@@ -37,13 +37,13 @@
     },
     {
       "path": "qa/BUG_REGISTER.md",
-      "sha256": "dca49ba8449104e1bc895c268589e2e8f340acd33f28b37dd3128c73c3324684",
-      "bytes": 3381
+      "sha256": "e6ef1c4bbc4611f94567c7d9a51b08e6a15ce0c7452178fefca9f6e8f5fcf1f4",
+      "bytes": 4408
     },
     {
       "path": "qa/CI_RESULTS.md",
-      "sha256": "1614224d0baaf9f8ce23d4959119ecf0cb8b74f375054bbee7a0b1a58c7a5f83",
-      "bytes": 6099
+      "sha256": "775f253c6b6d6c9526e37bd92f9bb49f3ee7e07b03911e6e28965165357acc03",
+      "bytes": 8090
     },
     {
       "path": "qa/DEPLOYMENT_CHECKLIST.md",
@@ -54,6 +54,11 @@
       "path": "qa/FEATURE_INVENTORY.md",
       "sha256": "ec2b3e54350b494e8a53be6ecc92d481bf3875a97932f25e280ca76b2b4020fe",
       "bytes": 12958
+    },
+    {
+      "path": "qa/FOLLOWUP_CHANGED_FILES.json",
+      "sha256": "8227426f54f9cdcc285e017917ce5611b0b4e8f320f93b2a5b18f382af53f845",
+      "bytes": 9528
     },
     {
       "path": "qa/MOBILE_QA_REPORT.md",
@@ -97,8 +102,8 @@
     },
     {
       "path": "qa/TEST_EXECUTION_REPORT.md",
-      "sha256": "a4d2b23a901eeb9d8625490a6dab412fcb915e083c880c9e1c875b75cbf22fa2",
-      "bytes": 6907
+      "sha256": "a065b5aa568b8735841ddc57116efa7d82c725cf948566499eaec72523987ce3",
+      "bytes": 7375
     },
     {
       "path": "qa/android_ui.py",
@@ -209,6 +214,11 @@
       "path": "qa/evidence/evaluator-retest.txt",
       "sha256": "c7ff57db6fc088f52e352dfaf5683b3fe64517ea2f7bbc689fa835e1992749ef",
       "bytes": 2104
+    },
+    {
+      "path": "qa/evidence/followup-cleanup.json",
+      "sha256": "76b8d61e35a8fe132a81da0cfa10f22cf44e42d2e00083006280adbd783439b6",
+      "bytes": 309
     },
     {
       "path": "qa/evidence/followup-gitleaks-triaged.json",

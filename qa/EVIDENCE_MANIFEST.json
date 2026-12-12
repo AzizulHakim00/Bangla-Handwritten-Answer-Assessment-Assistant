@@ -42,13 +42,13 @@
     },
     {
       "path": "qa/CI_RESULTS.md",
-      "sha256": "3bbd442dc512e175effa50590740bb3ca6857f5450021e00cb85d1ffe1c0ca74",
-      "bytes": 5410
+      "sha256": "13082c843667a976ac3242e87dba1bd933c180e7b4547d429d5fd88cc0e85b57",
+      "bytes": 5381
     },
     {
       "path": "qa/DEPLOYMENT_CHECKLIST.md",
-      "sha256": "d900e423dc7181a2c12b9d5be029eae01cbf4b45a5af667b7f0d29787e15571c",
-      "bytes": 4501
+      "sha256": "dcfee0da8019cf728ef55f3256805b3351665f81500aba2c42749690bb5e1b38",
+      "bytes": 4472
     },
     {
       "path": "qa/FEATURE_INVENTORY.md",
@@ -57,8 +57,8 @@
     },
     {
       "path": "qa/MOBILE_QA_REPORT.md",
-      "sha256": "905561737fbb475c39f857fb820becdf289e24566061b1741d9d91a7e1450a5f",
-      "bytes": 5102
+      "sha256": "c7b16de915d6b2387fa0bb0333bdb0bc48bbbedd7be4757407fc20e7176e3292",
+      "bytes": 5062
     },
     {
       "path": "qa/OCR_AI_EVALUATION.md",
@@ -77,8 +77,8 @@
     },
     {
       "path": "qa/RELEASE_READINESS.md",
-      "sha256": "3a1235306454325e9c9b2a87930d01e1acadd3ccba1eead3193b7ff92f2501bf",
-      "bytes": 2998
+      "sha256": "a03b724fe466c5812cb17279d1cd81f0c3ee0d599d904caae3085c3d73250898",
+      "bytes": 2978
     },
     {
       "path": "qa/ROLE_PERMISSION_MATRIX.md",
@@ -92,13 +92,13 @@
     },
     {
       "path": "qa/TEST_EXECUTION_REPORT.md",
-      "sha256": "6723dcc6ddb5e88f481ac1e144172003fc65e9d56ed37522802d5da1cc7f0fc0",
-      "bytes": 6737
+      "sha256": "b8db00dcf9a844c4eb2cc5c52be3c5b0352603e0f51bfe4aa9abe1b6029caed3",
+      "bytes": 6677
     },
     {
       "path": "qa/android_ui.py",
-      "sha256": "4028b874a890ae0bf49a1b1bd7a90c84069a6fe8c9c1297bd5c9cc0ae7dafbfd",
-      "bytes": 4620
+      "sha256": "a99c5d4c24b2b594e57fada81e34c6af189abf4363fa4d76e71f873761ad5601",
+      "bytes": 4508
     },
     {
       "path": "qa/dependency_audit.py",
@@ -107,13 +107,13 @@
     },
     {
       "path": "qa/evidence/android-native-fixture.txt",
-      "sha256": "e291b4b9891ea63dd21f2910f1ad6e28d76859abd6ea531a0c38f70ff40289b8",
-      "bytes": 122
+      "sha256": "d087eb7752a17245a285efff171dbf6704647871792ed63eaf294f714e410d44",
+      "bytes": 121
     },
     {
       "path": "qa/evidence/android-ui-actions.txt",
-      "sha256": "d5494089b020bb78ae9c8fef45a02874e421c9f1252ab90ad40ef2a336d0568c",
-      "bytes": 9492
+      "sha256": "c92bb21c15db4350c95fd7485543a69147e64d1a98a8834e9c6780f2b0783a50",
+      "bytes": 9344
     },
     {
       "path": "qa/evidence/android-verified.png",
@@ -132,13 +132,13 @@
     },
     {
       "path": "qa/evidence/ci-public-transient-failure.json",
-      "sha256": "4020ce7dc75f6e29de4cf29f87bf2297d94b9d15585f243584aeef0160469135",
-      "bytes": 353
+      "sha256": "54fdd60d722db200074b8eb047a3369d4260058378c219ed7a4bcc2fa5115156",
+      "bytes": 346
     },
     {
       "path": "qa/evidence/cleanup.json",
-      "sha256": "6123e05a77e6e864d8de1ce35e62f44c3001f8fa1b2bc940eb8a804c4e35eece",
-      "bytes": 467
+      "sha256": "f8975fcb05e44bd9b69e2f4d531025ea051cc382865b2e56569fbdd507f64aed",
+      "bytes": 446
     },
     {
       "path": "qa/evidence/dependencies.txt",
@@ -187,13 +187,13 @@
     },
     {
       "path": "qa/evidence/hosted-pack-validation.json",
-      "sha256": "4a6c89113431c9b44ce5507b207f66a521291ccc8d60d44291ab6671622d9665",
-      "bytes": 571
+      "sha256": "f6bcd7eced794fdcaf18948a91cc5e2677db2d3e2569566ac6399168df61b919",
+      "bytes": 550
     },
     {
       "path": "qa/evidence/hosted-readonly.json",
-      "sha256": "652d1f30d9a483f1392731a1b93f6e3a697b0285405a9f43748cb370ce230722",
-      "bytes": 2105
+      "sha256": "19c467aa0c3f1f82639006222abbef3e5b85bba094fe5a343111d6faf592a175",
+      "bytes": 2046
     },
     {
       "path": "qa/evidence/institutional-chromium.txt",
@@ -341,5 +341,5 @@
       "bytes": 3749
     }
   ],
-  "scope": "Final source/evidence bytes. Repeated branch tests are invocations, not unique behaviors. Runtime keys, backups, tools and databases excluded."
+  "scope": "Committed Git blob bytes; checkout line-ending conversion can differ. Repeated branch tests are invocations, not unique behaviors. Runtime keys, backups, tools and databases excluded."
 }

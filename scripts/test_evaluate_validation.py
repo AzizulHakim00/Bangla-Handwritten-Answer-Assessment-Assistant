@@ -15,6 +15,24 @@ def case(**changes):
 
 
 class EvaluationValidationTest(unittest.TestCase):
+    def test_exact_boundary(self):
+        row = case()
+        row.update(reference_transcription="abc", ocr_transcription="ab")
+        self.assertFalse(check_targets(evaluate([row]), {"character_error_rate": {"max": 0.3333}})["passed"])
+
+    def test_incomplete_timing(self):
+        other = case()
+        other["case_id"] = "second"
+        m = evaluate([case(review_seconds=1, manual_seconds=10), other])
+        self.assertEqual(m["timing_coverage"], 0.5)
+        self.assertFalse(check_targets(m, {"mean_assisted_review_seconds": {"max": 1}})["passed"])
+
+    def test_extra_links(self):
+        m = evaluate([case(reference_evidence=["A"], linked_evidence=["A", "B", "C"])])
+        self.assertEqual(m["evidence_precision"], 1/3)
+        self.assertEqual(m["evidence_recall"], 1)
+        self.assertEqual(m["evidence_f1"], 0.5)
+
     def test_bug_001_duplicate_case_ids(self):
         with self.assertRaises(ValueError):
             evaluate([case(), case()])

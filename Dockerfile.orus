@@ -1,0 +1,19 @@
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /app
+COPY pom.xml .
+COPY src src
+RUN mvn -B package -DskipTests
+
+FROM eclipse-temurin:21-jre-jammy AS jre
+
+FROM python:3.13-slim-bookworm AS local-worker
+RUN apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 libfontconfig1 libgomp1 libstdc++6 && rm -rf /var/lib/apt/lists/*
+COPY --from=jre /opt/java/openjdk /opt/java/openjdk
+WORKDIR /opt/ocr
+COPY ocr/requirements.txt .
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir --only-binary=:all: -r requirements.txt
+COPY ocr/setup_model.py ocr/model.sha256 ocr/recognize.py ./
+RUN /opt/venv/bin/python setup_model.py && /opt/venv/bin/python -c 'from recognize import Reader; Reader()'
+COPY --from=build /app/target/*.jar /opt/app.jar
+USER 10001:10001
+ENTRYPOINT ["/opt/java/openjdk/bin/java","-jar","/opt/app.jar"]

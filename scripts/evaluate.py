@@ -23,11 +23,11 @@ def edit_distance(reference, observed):
 
 
 def divide(numerator, denominator):
-    return round(numerator / denominator, 4) if denominator else None
+    return numerator / denominator if denominator else None
 
 
 def mean(values):
-    return round(statistics.mean(values), 3) if values else None
+    return statistics.mean(values) if values else None
 
 
 def identifier(value):
@@ -117,7 +117,7 @@ def evaluate(rows):
                       missing_fields=len(set(fields) - set(extracted)))
         required = set(row.get("reference_evidence", []))
         linked = set(row.get("linked_evidence", []))
-        counts.update(required=len(required), linked=len(required & linked))
+        counts.update(predicted=len(linked), required=len(required), linked=len(required & linked))
         counts["abstained"] += row["abstained"]
         if "review_corrected" in row:
             counts["reviewed"] += 1
@@ -132,6 +132,11 @@ def evaluate(rows):
         "critical_field_precision": divide(counts["correct_fields"], counts["extracted_fields"]),
         "missed_critical_content_rate": divide(counts["missing_fields"], counts["fields"]),
         "source_linked_evidence_coverage": divide(counts["linked"], counts["required"]),
+        "evidence_precision": divide(counts["linked"], counts["predicted"]),
+        "evidence_recall": divide(counts["linked"], counts["required"]),
+        "evidence_f1": divide(2 * counts["linked"], counts["predicted"] + counts["required"]),
+        "timing_coverage": divide(len(times), len(rows)),
+        "correction_coverage": divide(counts["reviewed"], len(rows)),
         "abstention_rate": divide(counts["abstained"], len(rows)),
         "reviewer_correction_rate": divide(counts["corrected"], counts["reviewed"]),
         "mean_assisted_review_seconds": mean(times), "mean_manual_review_seconds": mean(manual_times)
@@ -182,7 +187,13 @@ def check_targets(metrics, targets):
             raise ValueError(f"Target for {metric} must be between zero and one")
         actual = metrics[metric]
         passed = actual is not None and (actual >= limit if direction == "min" else actual <= limit)
-        checks.append({"metric": metric, "actual": actual, direction: limit, "passed": passed})
+        check = {"metric": metric, "actual": actual, direction: limit, "passed": passed}
+        coverage = {"mean_assisted_review_seconds": "timing_coverage",
+                    "mean_manual_review_seconds": "timing_coverage",
+                    "reviewer_correction_rate": "correction_coverage"}.get(metric)
+        if coverage and metrics.get(coverage) != 1:
+            check.update(passed=False, reason=f"Requires complete {coverage}")
+        checks.append(check)
     return {"passed": all(check["passed"] for check in checks), "checks": checks}
 
 

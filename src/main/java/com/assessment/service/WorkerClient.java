@@ -30,6 +30,7 @@ final class WorkerClient {
 
     NativeOcr.Reading recognize(byte[] bytes, String mime, int page, Map<String, Object> region, long seconds) throws IOException {
         var response = send("ocr", bytes, mime, page, region, seconds);
+        if (NativeOcr.ORUS) return NativeOcr.decodeLines(new String(response.body(), StandardCharsets.UTF_8));
         return new NativeOcr.Reading(new String(response.body(), StandardCharsets.UTF_8), response.confidence());
     }
 
@@ -48,6 +49,9 @@ final class WorkerClient {
                 if (response.statusCode() == 422 || response.statusCode() == 413)
                     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Document or page could not be processed");
                 if (response.statusCode() != 200) throw new IOException("Document worker is unavailable");
+                if ("ocr".equals(operation) && !OcrWorker.MODEL.equals(
+                        response.headers().firstValue(NativeOcr.ENGINE).orElse("tesseract-bengali-script-psm6-180dpi-v2")))
+                    throw new IOException("Worker OCR model mismatch");
                 int limit = switch (operation) {
                     case "page" -> 65 * 1024 * 1024;
                     case "ocr" -> 120_000;

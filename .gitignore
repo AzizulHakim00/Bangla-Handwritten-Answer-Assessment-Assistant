@@ -12,3 +12,6 @@ qa/tools/
 qa/runtime/
 qa/evidence/*.xml
 qa/evidence/*.dump*
+
+/ocr/model/
+/.venv/

@@ -92,7 +92,12 @@ final class PrivateData {
             try { Files.setPosixFilePermissions(temporary, PosixFilePermissions.fromString("rw-------")); }
             catch (UnsupportedOperationException ignored) {}
             Files.write(temporary, data);
-            try { Files.createLink(path, temporary); }
+            try {
+                // A same-directory Windows move without REPLACE_EXISTING uses a
+                // non-replacing rename, including on volumes that deny hard links.
+                if (java.io.File.separatorChar == '\\') Files.move(temporary, path);
+                else Files.createLink(path, temporary);
+            }
             catch (FileAlreadyExistsException ignored) { /* A concurrent initializer installed the key. */ }
         } finally {
             Files.deleteIfExists(temporary);

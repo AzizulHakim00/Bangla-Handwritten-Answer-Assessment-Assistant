@@ -1,0 +1,1 @@
+{"dataset": "ashrafulsohan/bengali-handwritten-text", "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72", "split": "validation", "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05", "mode": "padded", "cases": 49, "writers": 46, "edits": 1150, "characters": 4701, "cer": 0.2446288023824718, "wer": 0.8142493638676844, "empty": 0, "flagged": 36, "seconds": 3.78}

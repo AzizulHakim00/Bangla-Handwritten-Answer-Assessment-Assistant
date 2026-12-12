@@ -1,0 +1,405 @@
+{
+  "dataset": "ashrafulsohan/bengali-handwritten-text",
+  "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+  "source": "https://huggingface.co/datasets/ashrafulsohan/bengali-handwritten-text",
+  "license": "CC-BY-NC-4.0; noncommercial research evaluation only",
+  "scope": "Entire published held-out test split; no training or tuning on its labels. Not school-answer grading or institutional acceptance.",
+  "writer_disjoint_splits": true,
+  "split_counts": {
+    "train": 375,
+    "validation": 49,
+    "test": 53
+  },
+  "model_sha256": "16572fe14fec083b480a844fb1679ee581e1d8517b5d8c36d0bba2e09d720d6a",
+  "engine": "tesseract v5.5.0.20241111",
+  "settings": "Bengali --oem 1 --psm 6, same blacklist as NativeOcr; 45s/case; two workers",
+  "elapsed_seconds": 54.576,
+  "metrics": {
+    "scripts": 53,
+    "writers": 46,
+    "character_error_rate": 0.8819,
+    "critical_field_exact_match_and_recall": null,
+    "critical_field_precision": null,
+    "missed_critical_content_rate": null,
+    "source_linked_evidence_coverage": null,
+    "abstention_rate": 0.1321,
+    "reviewer_correction_rate": null,
+    "mean_assisted_review_seconds": null,
+    "mean_manual_review_seconds": null,
+    "word_error_rate": 1.3389
+  },
+  "cases": [
+    {
+      "case_id": "HF-6",
+      "image_sha256": "00077f73325270f0186cf19878f18a2fa20165ce3b051deff23ba6b03be61dc2",
+      "seconds": 0.908,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-8",
+      "image_sha256": "04c67479d2142e14074932dc4b508d0a568529f2bd8d208ff96365fc30770566",
+      "seconds": 1.821,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-9",
+      "image_sha256": "df550f748d79987b8b2bf9120b920643f9a6ba3685cab184107c8cd980a3a12c",
+      "seconds": 1.124,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-17",
+      "image_sha256": "916b8697a9b71118425633ac59bdfd66494749dd9c49ec061e3d14f4d5fa6350",
+      "seconds": 0.961,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-21",
+      "image_sha256": "4f47f99bf4cbe2ffb1bc903f148dde250f3825e5271b15e74dbc52de60fe1fd8",
+      "seconds": 2.154,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-22",
+      "image_sha256": "2a592373715738f96d92d79e58219bb130bf6a876a8d6cbf2b41cd6189f64bc3",
+      "seconds": 1.269,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-28",
+      "image_sha256": "7fd02603f8255154aec9b3b98fd558fab5a98d718c69fae795c5627245e22781",
+      "seconds": 0.486,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-45",
+      "image_sha256": "aac975943f0ddfae0a0be1da778447808af7d29879d9cfe0bf2dcce9d9c9a4ab",
+      "seconds": 1.493,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-78",
+      "image_sha256": "e219fbe72ecacc46d98cb01a3e65f7f756ca0316fc628fd12f53ebfa9f04593c",
+      "seconds": 1.794,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-93",
+      "image_sha256": "b3b7cb1777173a3bfecab705dc21349dd8a6c5550b399a44c147c6897bf9c52c",
+      "seconds": 2.131,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-100",
+      "image_sha256": "14000d20291bd469f29c77ccaa2fb8df4cd70c3dc3b85557e0a147ac0f63a29d",
+      "seconds": 1.013,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-108",
+      "image_sha256": "e748310605dffebbff03770b79b9a828b22ef5e761663d7b2cdc217309d406b4",
+      "seconds": 1.507,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-122",
+      "image_sha256": "1ccb6722933c9ef541ace1b590867346a44b13f441bdb76c0de7344fa823cdaf",
+      "seconds": 1.914,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-134",
+      "image_sha256": "c04710ac8e91c3f1ab1e8ed6dfe62212030f1a1176ac95c46d10e4ed3cc8844b",
+      "seconds": 0.544,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-139",
+      "image_sha256": "2e7ade5cb8074ab5c8a228291066bdeff6ebf1d79bc8228cf6eb560adef7cd9e",
+      "seconds": 0.542,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-140",
+      "image_sha256": "ffbf9ddc16974cc1c29fad998b636169804d9d5736f3096125f079a4b907f0b8",
+      "seconds": 1.826,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-142",
+      "image_sha256": "b8ec554174ab6a855703db75ddf4b4c51bde2839bdd7d8f676384d82192cebe7",
+      "seconds": 1.076,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-145",
+      "image_sha256": "2820d149bcfa5e1be1933d89943faba20a550281dee6ae9d19803d05d49105e9",
+      "seconds": 0.892,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-152",
+      "image_sha256": "c2f0b1d729541cd5982aea1c9f4ed1b3c10560073fdb304eec9f1f0879b49edf",
+      "seconds": 0.37,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-154",
+      "image_sha256": "991e858264370e87a0fcf81421c4db877c283929de76ed508c0d542641451e6b",
+      "seconds": 0.197,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-178",
+      "image_sha256": "75fa064eb3f4507ea76dd2e45a6a41eaf5fcf593dbba8b72deb0206c9259ef34",
+      "seconds": 0.452,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-181",
+      "image_sha256": "30bb79b42f9da1997f85f1af0b62edbcc994a309c9a95ebd6733857a4925f383",
+      "seconds": 0.388,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-189",
+      "image_sha256": "ea090d91634148f3e0722955d5743c28b23a90c894af25ebf49370dffc22360c",
+      "seconds": 0.507,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-195",
+      "image_sha256": "dce072ece248b946d107a9717eb7414488e17056f77baa3b9904a6f5bf2ba2a0",
+      "seconds": 0.542,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-211",
+      "image_sha256": "2f9ad73634985a8a5aefe51f6bfe162bfaca078a436bc16d7015c67c485e773d",
+      "seconds": 0.259,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-212",
+      "image_sha256": "a45d794afb1f15abac66e1c9c28337261dabf600eb4863dc39f3a46939388027",
+      "seconds": 0.431,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-214",
+      "image_sha256": "595239acbaf984ea71d0c2200906923ae508603f3a48593be24af6353fb979dd",
+      "seconds": 0.962,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-217",
+      "image_sha256": "28d64e1f0f95527dfc57230ef2370d8cbc5cef767956f05faa7f6579fb392e98",
+      "seconds": 1.556,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-224",
+      "image_sha256": "a4d6745f98fa478dbe706f5ee510831e6202bc10ef2266ae7822326b31e467aa",
+      "seconds": 0.324,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-230",
+      "image_sha256": "0582e6959aaa07681790abf4b15ed9b27f4a89136c4c94ee7d4280d367c97f19",
+      "seconds": 0.632,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-247",
+      "image_sha256": "3072cca0cd68e2a08f30f045231862244f459d25912d558851322481e3ecd982",
+      "seconds": 0.629,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-258",
+      "image_sha256": "c452c73739adae75333589e6e111e1245178c433b0594e057e22e96c99938647",
+      "seconds": 0.621,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-276",
+      "image_sha256": "0d737a527dd09fd93eec5c1e7c9068ef2f08457d3afd85d6c53b9959095768b2",
+      "seconds": 0.652,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-281",
+      "image_sha256": "6f6bbdd08cb55d1d8037aa95511be2bf4adc93bfc40b8cce4a3a143c9d263991",
+      "seconds": 0.844,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-308",
+      "image_sha256": "d8a7de03e3ed00142e35382e87e6b8cdc4bb9267da3b052769313e8a34760fbd",
+      "seconds": 0.194,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-319",
+      "image_sha256": "68832d9acb975da50d6340411325bf953ad007174967c01c15c00c4ab82e510f",
+      "seconds": 0.544,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-335",
+      "image_sha256": "8ccb195829330103b603ac4537c76188e2c4ac8e2f4c3daaa5f1681337874618",
+      "seconds": 0.276,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-336",
+      "image_sha256": "769a157fd36cd0e3c56e710ac924ee45364c6669fa755be27422f923b5e4e1f6",
+      "seconds": 0.205,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-343",
+      "image_sha256": "31bb26a8cfae44d3c8e83341af6aeefa1be76d52bd83ea107c74328cb557604e",
+      "seconds": 1.012,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-346",
+      "image_sha256": "30c6189a6fe98db8a6d3c44290d4e7bf8e830da43327f27c8700b75f8532d1cc",
+      "seconds": 0.655,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-348",
+      "image_sha256": "c04c70ec5687b2c30fb8e767cbe7eb4d33f5064754bebdf79f78d24381d4bec6",
+      "seconds": 0.505,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-351",
+      "image_sha256": "80fcb2049913f805cbc4cd9a7fd9022602c55c625a7564dbac013470f0e337d5",
+      "seconds": 0.23,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-355",
+      "image_sha256": "9525b02e7ba8d251a1049c904563074754c81271fe9b7067222fcd57c44d5c91",
+      "seconds": 0.553,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-358",
+      "image_sha256": "3268babe494b3707689ec1478acd6af7a17541732cc829dd93d222e7693b2799",
+      "seconds": 0.212,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-359",
+      "image_sha256": "27df3f14d89cc69701a750808e418609cd73ed34a4785d6042570be8d65e14de",
+      "seconds": 0.178,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-381",
+      "image_sha256": "849f87ea3358d7eaadd450532ad82dc03e0fdcf4dfa17af56a4bbc430a697ea3",
+      "seconds": 0.444,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-388",
+      "image_sha256": "b85bde21d7d20f4a007d3a9c4a6b6b6f15d39bb32d9fe59521dafc8166a9be77",
+      "seconds": 2.449,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-391",
+      "image_sha256": "cf452c6c3c548b390dba019ea16c47330abbb9c8de475dd6f07981204f2cccc1",
+      "seconds": 0.691,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-396",
+      "image_sha256": "da4845bf4a2b762ed8e1b9d1e25d45b3a24f668fa8c918df7de4b2992f76497a",
+      "seconds": 0.764,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-411",
+      "image_sha256": "2556a066038b0633b68d453b9d944c31083eeae2a654ad6a8ba32ddbf1dc2ac7",
+      "seconds": 0.185,
+      "error": null,
+      "empty": true
+    },
+    {
+      "case_id": "HF-420",
+      "image_sha256": "609bf3ac84731e4d8df19116fc7bdfc2a31ea75c98658a382cd58f923712329d",
+      "seconds": 0.332,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-426",
+      "image_sha256": "87f09ae936146b169f1e2680fe354c0e004eeb323974290ef34080ff63c4a099",
+      "seconds": 0.591,
+      "error": null,
+      "empty": false
+    },
+    {
+      "case_id": "HF-430",
+      "image_sha256": "0ae4c71b4bec8081f32de5c1e4719a32b2a2650d35ccd08dcf1a18a61e1971be",
+      "seconds": 0.52,
+      "error": null,
+      "empty": false
+    }
+  ],
+  "institutional_thresholds": "Not supplied; no post-hoc passing threshold invented"
+}

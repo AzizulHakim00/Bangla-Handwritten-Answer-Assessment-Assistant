@@ -1,0 +1,19 @@
+test_paired_cli_checks_targets_and_rejects_mismatched_cases (test_evaluate.PilotEvaluationTest.test_paired_cli_checks_targets_and_rejects_mismatched_cases) ... ok
+test_writer_cannot_appear_in_both_training_and_test (test_evaluate.PilotEvaluationTest.test_writer_cannot_appear_in_both_training_and_test) ... ok
+test_all_splits_checked_before_selecting_test (test_evaluate_validation.EvaluationValidationTest.test_all_splits_checked_before_selecting_test) ... ok
+test_bug_001_duplicate_case_ids (test_evaluate_validation.EvaluationValidationTest.test_bug_001_duplicate_case_ids) ... ok
+test_bug_002_strict_boolean_abstention (test_evaluate_validation.EvaluationValidationTest.test_bug_002_strict_boolean_abstention) ... ok
+test_bug_003_negative_review_duration (test_evaluate_validation.EvaluationValidationTest.test_bug_003_negative_review_duration) ... ok
+test_bug_004_missing_case_id (test_evaluate_validation.EvaluationValidationTest.test_bug_004_missing_case_id) ... ok
+test_character_error_rate_can_exceed_one (test_evaluate_validation.EvaluationValidationTest.test_character_error_rate_can_exceed_one) ... ok
+test_invalid_schemas (test_evaluate_validation.EvaluationValidationTest.test_invalid_schemas) ... ok
+test_invalid_target_domains (test_evaluate_validation.EvaluationValidationTest.test_invalid_target_domains) ... ok
+test_json_duplicate_properties_and_nonfinite_constants (test_evaluate_validation.EvaluationValidationTest.test_json_duplicate_properties_and_nonfinite_constants) ... ok
+test_missing_prediction_is_rejected_but_empty_prediction_is_counted (test_evaluate_validation.EvaluationValidationTest.test_missing_prediction_is_rejected_but_empty_prediction_is_counted) ... ok
+test_numeric_overflow_is_a_validation_error (test_evaluate_validation.EvaluationValidationTest.test_numeric_overflow_is_a_validation_error) ... ok
+test_valid_optional_data_and_zero_duration (test_evaluate_validation.EvaluationValidationTest.test_valid_optional_data_and_zero_duration) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.376s
+
+OK

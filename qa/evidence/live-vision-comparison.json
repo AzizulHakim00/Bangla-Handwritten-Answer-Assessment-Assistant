@@ -1,0 +1,59 @@
+{
+  "status": "PARTIAL_DAILY_VISION_QUOTA",
+  "intended_cases": 53,
+  "paired_completed_cases": 49,
+  "paired_writers": 42,
+  "valid_transcription_cases": 46,
+  "invalid_or_rejected_outputs_counted_as_empty": 3,
+  "quota_blocked_or_unexecuted": [
+    "HF-411",
+    "HF-420",
+    "HF-426",
+    "HF-430"
+  ],
+  "tesseract_paired": {
+    "scripts": 49,
+    "writers": 42,
+    "character_error_rate": 0.8821,
+    "critical_field_exact_match_and_recall": null,
+    "critical_field_precision": null,
+    "missed_critical_content_rate": null,
+    "source_linked_evidence_coverage": null,
+    "abstention_rate": 0.1224,
+    "reviewer_correction_rate": null,
+    "mean_assisted_review_seconds": null,
+    "mean_manual_review_seconds": null,
+    "word_error_rate": 1.3465
+  },
+  "vision_paired": {
+    "scripts": 49,
+    "writers": 42,
+    "character_error_rate": 0.6242,
+    "critical_field_exact_match_and_recall": null,
+    "critical_field_precision": null,
+    "missed_critical_content_rate": null,
+    "source_linked_evidence_coverage": null,
+    "abstention_rate": 0.5306,
+    "reviewer_correction_rate": null,
+    "mean_assisted_review_seconds": null,
+    "mean_manual_review_seconds": null,
+    "word_error_rate": 0.9337
+  },
+  "character_error_reduction_percentage_points": 25.79,
+  "relative_character_error_reduction_percent": 29.24,
+  "vision_model": "qwen/qwen3.8-27b",
+  "daily_vision_token_limit": 200000,
+  "reported_benchmark_token_usage": {
+    "prompt_tokens": 86016,
+    "completion_tokens": 11704
+  },
+  "estimated_benchmark_token_cost_usd": 0.115629,
+  "scope": "Same 49 original cases, includes three invalid/rejected vision outputs; four quota-blocked cases excluded from the paired comparison and disclosed. This is incomplete coverage of the intended 53-case study.",
+  "limitations": [
+    "Two configured pipelines, not an isolated model effect: native OCR uses original images; vision uses existing 1600px bicubic/JPEG preparation.",
+    "Vision completion cap is 1500 rather than the application default 3500; app uncertainty-crop retries are not included in this one-pass study.",
+    "Vision uncertainty flags include nonempty uncertain text, while native abstention only flags empty outputs; abstention rates are not directly comparable.",
+    "Qwen is a provider preview model. No institutional threshold, answer-marking accuracy or privacy approval is claimed.",
+    "Cost is an estimate from reported token usage, not an invoice; some failed responses omit usage."
+  ]
+}

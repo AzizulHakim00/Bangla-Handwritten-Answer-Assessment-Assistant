@@ -1,0 +1,301 @@
+Picked up JAVA_TOOL_OPTIONS: "-Dsun.java2d.fontpath=C:/Users/omor azizul/.codex/visualizations/2026/12/11/01a2658a-fbf7-72f2-86af-c070c91b60df/product33/qa/tools/fonts"
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ------------------< com.assessment:answer-assessment >------------------
+[INFO] Building answer-assessment 0.1.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ answer-assessment ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 9 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ answer-assessment ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ answer-assessment ---
+[INFO] skip non existing resourceDirectory C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ answer-assessment ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 15 source files with javac [debug parameters release 21] to target\test-classes
+[INFO] /C:/Users/omor azizul/.codex/visualizations/2026/12/11/01a2658a-fbf7-72f2-86af-c070c91b60df/product33-readiness/src/test/java/com/assessment/DocumentToolsTest.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/omor azizul/.codex/visualizations/2026/12/11/01a2658a-fbf7-72f2-86af-c070c91b60df/product33-readiness/src/test/java/com/assessment/DocumentToolsTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ answer-assessment ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+Picked up JAVA_TOOL_OPTIONS: "-Dsun.java2d.fontpath=C:/Users/omor azizul/.codex/visualizations/2026/12/11/01a2658a-fbf7-72f2-86af-c070c91b60df/product33/qa/tools/fonts"
+[INFO] Running com.assessment.AssessmentApiTest
+07:48:24.284 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.assessment.AssessmentApiTest]: AssessmentApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+07:48:24.448 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.AssessmentApiTest
+07:48:24.451 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.assessment.AssessmentApiTest]: AssessmentApiTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+07:48:24.467 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.AssessmentApiTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:24.962+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AssessmentApiTest         : Starting AssessmentApiTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:24.963+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AssessmentApiTest         : No active profile set, falling back to 1 default profile: "default"
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (C:\Users\omor azizul\.m2\repository\net\bytebuddy\byte-buddy-agent\1.17.8\byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+2026-12-12T07:48:28.003+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:28.005+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:28.798+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:28.799+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:28.803+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-12T07:48:28.910+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AssessmentApiTest         : Started AssessmentApiTest in 4.359 seconds (process running for 5.86)
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.317 s -- in com.assessment.AssessmentApiTest
+[INFO] Running com.assessment.AuthenticatorLoginTest
+2026-12-12T07:48:30.315+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.AuthenticatorLoginTest]: AuthenticatorLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:30.342+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.AuthenticatorLoginTest
+2026-12-12T07:48:30.344+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.AuthenticatorLoginTest]: AuthenticatorLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:30.367+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.AuthenticatorLoginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:30.451+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AuthenticatorLoginTest    : Starting AuthenticatorLoginTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:30.451+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AuthenticatorLoginTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:31.254+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:31.254+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:31.342+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:31.343+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:31.344+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-12T07:48:31.363+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.AuthenticatorLoginTest    : Started AuthenticatorLoginTest in 0.975 seconds (process running for 8.313)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.652 s -- in com.assessment.AuthenticatorLoginTest
+[INFO] Running com.assessment.config.PilotMfaTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.assessment.config.PilotMfaTest
+[INFO] Running com.assessment.controller.AiAssessmentTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.460 s -- in com.assessment.controller.AiAssessmentTest
+[INFO] Running com.assessment.controller.ScriptTranscriptionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.assessment.controller.ScriptTranscriptionTest
+[INFO] Running com.assessment.DocumentToolsTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.189 s -- in com.assessment.DocumentToolsTest
+[INFO] Running com.assessment.DualTransportDemoLoginTest
+2026-12-12T07:48:33.683+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.DualTransportDemoLoginTest]: DualTransportDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:33.699+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.DualTransportDemoLoginTest
+2026-12-12T07:48:33.700+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.DualTransportDemoLoginTest]: DualTransportDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:33.709+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.DualTransportDemoLoginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:33.742+06:00  INFO 5128 --- [answer-assessment] [           main] c.assessment.DualTransportDemoLoginTest  : Starting DualTransportDemoLoginTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:33.742+06:00  INFO 5128 --- [answer-assessment] [           main] c.assessment.DualTransportDemoLoginTest  : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:34.700+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:34.700+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:34.770+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:34.770+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:34.772+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-12T07:48:34.792+06:00  INFO 5128 --- [answer-assessment] [           main] c.assessment.DualTransportDemoLoginTest  : Started DualTransportDemoLoginTest in 1.077 seconds (process running for 11.742)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.913 s -- in com.assessment.DualTransportDemoLoginTest
+[INFO] Running com.assessment.IsolatedDemoLoginTest
+2026-12-12T07:48:35.576+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.IsolatedDemoLoginTest]: IsolatedDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:35.588+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.IsolatedDemoLoginTest
+2026-12-12T07:48:35.591+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.IsolatedDemoLoginTest]: IsolatedDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:35.599+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.IsolatedDemoLoginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:35.634+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.IsolatedDemoLoginTest     : Starting IsolatedDemoLoginTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:35.634+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.IsolatedDemoLoginTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:36.466+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:36.466+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:36.511+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:36.511+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:36.512+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-12T07:48:36.524+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.IsolatedDemoLoginTest     : Started IsolatedDemoLoginTest in 0.92 seconds (process running for 13.473)
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.372 s -- in com.assessment.IsolatedDemoLoginTest
+[INFO] Running com.assessment.LocalDemoLoginTest
+2026-12-12T07:48:36.949+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.LocalDemoLoginTest]: LocalDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:36.957+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.LocalDemoLoginTest
+2026-12-12T07:48:36.958+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.LocalDemoLoginTest]: LocalDemoLoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:36.963+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.LocalDemoLoginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:36.989+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LocalDemoLoginTest        : Starting LocalDemoLoginTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:36.989+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LocalDemoLoginTest        : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:37.478+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:37.479+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:37.513+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:37.514+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:37.515+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-12T07:48:37.524+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LocalDemoLoginTest        : Started LocalDemoLoginTest in 0.555 seconds (process running for 14.474)
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.231 s -- in com.assessment.LocalDemoLoginTest
+[INFO] Running com.assessment.LoginTest
+2026-12-12T07:48:38.181+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.LoginTest]: LoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:38.186+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.LoginTest
+2026-12-12T07:48:38.188+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.LoginTest]: LoginTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:38.192+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.LoginTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:38.212+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LoginTest                 : Starting LoginTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:38.212+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LoginTest                 : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:38.663+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:38.663+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:38.698+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:38.698+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:38.698+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-12T07:48:38.709+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.LoginTest                 : Started LoginTest in 0.513 seconds (process running for 15.659)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.914 s -- in com.assessment.LoginTest
+[INFO] Running com.assessment.PageRoutesTest
+2026-12-12T07:48:39.097+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.PageRoutesTest]: PageRoutesTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:39.106+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.PageRoutesTest
+2026-12-12T07:48:39.107+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.PageRoutesTest]: PageRoutesTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:39.113+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.PageRoutesTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:39.136+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.PageRoutesTest            : Starting PageRoutesTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:39.136+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.PageRoutesTest            : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:39.664+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:39.664+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:39.708+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:39.708+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:39.709+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-12T07:48:39.720+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.PageRoutesTest            : Started PageRoutesTest in 0.603 seconds (process running for 16.67)
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.954 s -- in com.assessment.PageRoutesTest
+[INFO] Running com.assessment.ProductAcceptanceTest
+2026-12-12T07:48:40.053+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.ProductAcceptanceTest]: ProductAcceptanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:40.059+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.ProductAcceptanceTest
+2026-12-12T07:48:40.078+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.ProductAcceptanceTest]: ProductAcceptanceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:40.082+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.ProductAcceptanceTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:40.121+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.ProductAcceptanceTest     : Starting ProductAcceptanceTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:40.121+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.ProductAcceptanceTest     : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:40.469+06:00  INFO 5128 --- [answer-assessment] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-12-12T07:48:40.499+06:00  INFO 5128 --- [answer-assessment] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 21 ms. Found 0 MongoDB repository interfaces.
+2026-12-12T07:48:41.036+06:00  INFO 5128 --- [answer-assessment] [           main] org.mongodb.driver.cluster               : Adding discovered server localhost:27133 to client view of cluster
+2026-12-12T07:48:41.158+06:00  INFO 5128 --- [answer-assessment] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|spring-boot|sync", "version": "5.6.5"}, "os": {"type": "Windows", "name": "Windows 11", "architecture": "amd64", "version": "10.0"}, "platform": "Java/Microsoft/21.0.8+9-LTS"} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@74fd6fed, com.mongodb.Jep395RecordCodecProvider@129529e3, com.mongodb.KotlinCodecProvider@cf92193, EnumCodecProvider{}]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[localhost:27133], srvServiceName=mongodb, mode=MULTIPLE, requiredClusterType=REPLICA_SET, requiredReplicaSetName='p33', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='30000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverMonitoringMode=AUTO, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=UNSPECIFIED, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null, timeoutMS=null}
+2026-12-12T07:48:41.197+06:00  INFO 5128 --- [answer-assessment] [localhost:27133] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=localhost:27133, type=REPLICA_SET_PRIMARY, cryptd=false, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=25, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=54835600, minRoundTripTimeNanos=0, setName='p33', canonicalAddress=localhost:27133, hosts=[localhost:27133], passives=[], arbiters=[], primary='localhost:27133', tagSet=TagSet{[]}, electionId=7fffffff0000000000000003, setVersion=1, topologyVersion=TopologyVersion{processId=6b1ca741e66680676b1efa8f, counter=6}, lastWriteDate=Sat Dec 12 07:48:39 BDT 2026, lastUpdateTimeNanos=84873423226100}
+2026-12-12T07:48:41.202+06:00  INFO 5128 --- [answer-assessment] [localhost:27133] org.mongodb.driver.cluster               : Discovered replica set primary localhost:27133 with max election id 7fffffff0000000000000003 and max set version 1
+2026-12-12T07:48:41.777+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:41.777+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:41.877+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:41.877+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:41.879+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 2 ms
+2026-12-12T07:48:41.955+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.ProductAcceptanceTest     : Started ProductAcceptanceTest in 1.864 seconds (process running for 18.905)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.005 s -- in com.assessment.ProductAcceptanceTest
+[INFO] Running com.assessment.service.ArtifactSignerTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.assessment.service.ArtifactSignerTest
+[INFO] Running com.assessment.service.GroqClientTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.223 s -- in com.assessment.service.GroqClientTest
+[INFO] Running com.assessment.service.PrivateDataTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.011 s -- in com.assessment.service.PrivateDataTest
+[INFO] Running com.assessment.WorkspaceAssistantTest
+2026-12-12T07:48:47.319+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.WorkspaceAssistantTest]: WorkspaceAssistantTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:47.327+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.WorkspaceAssistantTest
+2026-12-12T07:48:47.328+06:00  INFO 5128 --- [answer-assessment] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.assessment.WorkspaceAssistantTest]: WorkspaceAssistantTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-12T07:48:47.335+06:00  INFO 5128 --- [answer-assessment] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.assessment.AssessmentApplication for test class com.assessment.WorkspaceAssistantTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v4.0.10)
+
+2026-12-12T07:48:47.367+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.WorkspaceAssistantTest    : Starting WorkspaceAssistantTest using Java 21.0.8 with PID 5128 (started by omor azizul in C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness)
+2026-12-12T07:48:47.368+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.WorkspaceAssistantTest    : No active profile set, falling back to 1 default profile: "default"
+2026-12-12T07:48:47.779+06:00  INFO 5128 --- [answer-assessment] [           main] eAuthenticationProviderManagerConfigurer : Global AuthenticationManager configured with AuthenticationProvider bean with name institutionalLogin
+2026-12-12T07:48:47.780+06:00  WARN 5128 --- [answer-assessment] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-12-12T07:48:47.812+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-12T07:48:47.813+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-12T07:48:47.813+06:00  INFO 5128 --- [answer-assessment] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-12T07:48:47.823+06:00  INFO 5128 --- [answer-assessment] [           main] com.assessment.WorkspaceAssistantTest    : Started WorkspaceAssistantTest in 0.484 seconds (process running for 24.773)
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.576 s -- in com.assessment.WorkspaceAssistantTest
+[INFO] Running com.assessment.WorkspaceServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.269 s -- in com.assessment.WorkspaceServiceTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 82, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ answer-assessment ---
+[INFO] Building jar: C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness\target\answer-assessment-0.1.0.jar
+[INFO] 
+[INFO] --- spring-boot:4.0.10:repackage (repackage) @ answer-assessment ---
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.pom (3.0 kB at 10 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.pom
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.pom (2.2 kB at 102 kB/s)
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.jar
+[INFO] Downloading from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.jar
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-buildpack-platform/4.0.10/spring-boot-buildpack-platform-4.0.10.jar (333 kB at 3.8 MB/s)
+[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-loader-tools/4.0.10/spring-boot-loader-tools-4.0.10.jar (345 kB at 3.2 MB/s)
+[INFO] Replacing main artifact C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness\target\answer-assessment-0.1.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\omor azizul\.codex\visualizations\2026\12\11\01a2658a-fbf7-72f2-86af-c070c91b60df\product33-readiness\target\answer-assessment-0.1.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.173 s
+[INFO] Finished at: 2026-12-12T07:48:50+06:00
+[INFO] ------------------------------------------------------------------------

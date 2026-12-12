@@ -1,0 +1,41 @@
+{
+  "scope": "Fresh synthetic restore copy only; no hosted/institutional records or deployment changes",
+  "source_collections": {
+    "rubric_versions": 6,
+    "workspaces": 2,
+    "assessment_jobs": 2,
+    "scripts": 2,
+    "exams": 4,
+    "audit_events": 27
+  },
+  "checks": [
+    {
+      "name": "baseline-existing-artifacts",
+      "status": "PASS",
+      "detail": "PASS restored 2 original hashes, scores, states, and existing signed report with trusted server keys"
+    },
+    {
+      "name": "upgrade-existing-artifacts",
+      "status": "PASS",
+      "detail": "PASS restored 2 original hashes, scores, states, and existing signed report with trusted server keys"
+    },
+    {
+      "name": "candidate-new-review-approval-appeal-export",
+      "status": "PASS"
+    },
+    {
+      "name": "candidate-postwrite-capture",
+      "status": "PASS",
+      "detail": "PASS captured 3 decrypted original hashes and signed report before backup"
+    },
+    {
+      "name": "rollback-candidate-data-and-signatures",
+      "status": "PASS",
+      "detail": "PASS restored 3 original hashes, scores, states, and existing signed report with trusted server keys"
+    }
+  ],
+  "baseline_startup_seconds": 8.108,
+  "upgrade_startup_seconds": 7.488,
+  "rollback_startup_seconds": 12.755,
+  "status": "PASS"
+}

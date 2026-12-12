@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "scope": "Direct Flutter release-mode ARM64 build with dedicated owner-local upload identity; not Play publication or institutional distribution acceptance",
+  "private_material": "Ignored mobile/android/keystore, owner/SYSTEM-only ACL; passwords never printed or committed",
+  "algorithm": "RSA 4096 / PKCS12",
+  "certificate_sha256": "0ebaecc37ea5b64fa50287e0138aed01e48365855c97e7bfd29020a0d20fffda",
+  "apk_sha256": "6c497d9a6eebb7103da4db12e9ce1c0e45e760a5c7eeab3f98e9153753782e78",
+  "apk_bytes": 18099960,
+  "apk": "C:\\Users\\omor azizul\\.codex\\visualizations\\2026\\12\\11\\01a2658a-fbf7-72f2-86af-c070c91b60df\\product33-mobile-readiness\\mobile\\dist\\Bangla-Assessment-Android-release.apk",
+  "key_location": "C:\\Users\\omor azizul\\.codex\\visualizations\\2026\\12\\11\\01a2658a-fbf7-72f2-86af-c070c91b60df\\product33-mobile-readiness\\mobile\\android\\keystore\\upload.p12",
+  "apple_signing": "Unavailable: user reports no Apple team/signing identity",
+  "missing_key_release_fails": true,
+  "explicit_qa_debug_opt_in_passes": true
+}

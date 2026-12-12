@@ -6,7 +6,7 @@ import com.assessment.service.Marks;
 import com.assessment.service.OcrWorker;
 import com.assessment.service.ReportService;
 import org.springframework.web.server.ResponseStatusException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;

@@ -1,9 +1,9 @@
 package com.assessment.service;
 
 import com.assessment.model.Workspace;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.*;
@@ -14,7 +14,8 @@ import org.springframework.stereotype.Component;
 public class WorkspacePrivacy {
     private static final List<String> PROTECTED = List.of("ocr", "remarks", "answers", "history", "approvedSnapshot",
         "approvedRevisions", "submittedRevisions", "appeals", "automationPages");
-    private final ObjectMapper json = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+    private final ObjectMapper json = tools.jackson.databind.json.JsonMapper.builder()
+        .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
     private final DocumentService documents;
 
     public WorkspacePrivacy(DocumentService documents) { this.documents = documents; }

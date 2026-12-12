@@ -40,3 +40,7 @@ The native export picker saved a signed ZIP; the native verifier reimported it a
 `evidence/android-ui-actions.txt` retains successful actions and driver mistakes: cold-start polling, keyboard/back semantics, a scroll gesture typing into an unsaved field, and an offscreen assertion. Corrected actions passed; these are not reported as application regressions. Leaving the unsaved edit discarded it; previously saved draft marks reloaded correctly. Test backend/database/emulator were stopped after evidence capture; see `evidence/cleanup.json`.
 
 ![Android trusted bundle verification](evidence/android-verified.png)
+
+## Dedicated Android release signing
+
+A new owner-local RSA-4096 PKCS12 upload identity signed a direct Flutter ARM64 release build. Certificate and APK verification passed. Missing-key release configuration fails; disposable debug signing requires explicit P33_QA_DEBUG_SIGNING=true. Public certificate/hash evidence: evidence/android-release-signing.json and .txt. Private keystore/passwords are ignored and owner/SYSTEM protected, never uploaded. The signed APK is retained locally at the path in that evidence. Key custody/distribution acceptance and Apple signing remain separate; the user reports no physical device or Apple identity. This supersedes the earlier debug-signed artifact limitation for the new local artifact.

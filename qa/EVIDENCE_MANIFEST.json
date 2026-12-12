@@ -22,8 +22,8 @@
     },
     {
       "path": ".gitleaks.toml",
-      "sha256": "3622e0bbc708944aef3ff7e1bc9f0ff5b37b43b36be216dc0eeee53064bd7d21",
-      "bytes": 343
+      "sha256": "88a70fbafb69c184179886c5bba4efda8a0c3a52fb4d91566f687c8742a9c7e5",
+      "bytes": 710
     },
     {
       "path": "pom.xml",
@@ -42,28 +42,28 @@
     },
     {
       "path": "qa/CI_RESULTS.md",
-      "sha256": "13082c843667a976ac3242e87dba1bd933c180e7b4547d429d5fd88cc0e85b57",
-      "bytes": 5381
+      "sha256": "1614224d0baaf9f8ce23d4959119ecf0cb8b74f375054bbee7a0b1a58c7a5f83",
+      "bytes": 6099
     },
     {
       "path": "qa/DEPLOYMENT_CHECKLIST.md",
-      "sha256": "fe5e7b09ff3e3c1d185d48cd7d6d6b64a4579a14c67dad582b8b12586bfba043",
-      "bytes": 4702
+      "sha256": "6ce8f74eed72f1eba0a61eb92c33380558c989f6efdf81b1885357401e638757",
+      "bytes": 5261
     },
     {
       "path": "qa/FEATURE_INVENTORY.md",
-      "sha256": "62a2b0e8ed035af015b510018cc7c10e2b269ca3dfe34e1c0e554de0b6580718",
-      "bytes": 11959
+      "sha256": "ec2b3e54350b494e8a53be6ecc92d481bf3875a97932f25e280ca76b2b4020fe",
+      "bytes": 12958
     },
     {
       "path": "qa/MOBILE_QA_REPORT.md",
-      "sha256": "28f681cf3b824c071731e5fc0b7e16102ffdc04369f7e6580b903ce2bde384bd",
-      "bytes": 5292
+      "sha256": "9ba098c58e90aae58bd6a88c1312cb5f49ceceeb345fd076b12b4e531c2cd14b",
+      "bytes": 6023
     },
     {
       "path": "qa/OCR_AI_EVALUATION.md",
-      "sha256": "5d793663ed9f9d66f10685a5c28f331e07d12c78924b3657bca472495759d2cf",
-      "bytes": 3091
+      "sha256": "3e4c3a0858d03704af7c0d5496390dae16ff83ac1c3a2200539f656c83cb1b92",
+      "bytes": 3843
     },
     {
       "path": "qa/PERFORMANCE_REPORT.md",
@@ -72,18 +72,18 @@
     },
     {
       "path": "qa/PRODUCTION_FOLLOWUP.md",
-      "sha256": "956c535d2701ce8944ce6f90358628c0aad359632a2b8c8ebbd4b93a116ad685",
-      "bytes": 3857
+      "sha256": "65e598185a3511dcf718cd17715d11a302f5bde7edf0a18ed0ffa169af11e9a6",
+      "bytes": 4461
     },
     {
       "path": "qa/QA_AUDIT_REPORT.md",
-      "sha256": "2b8fe68264f0ab0de459c09fbd33d5c1393e03dcb9961736b81c359e52e4d473",
-      "bytes": 7930
+      "sha256": "1d6b9de4cd8aebea1a00faa0ae8fb63b630ce18e943737a5dc44f6f12bea9916",
+      "bytes": 8358
     },
     {
       "path": "qa/RELEASE_READINESS.md",
-      "sha256": "f60c2822d491641125df4d3f0d63e67810ceff756ce98745bee2630697550a77",
-      "bytes": 1211
+      "sha256": "341c861a78b2b23ec7e3c650fc560b3a0a1c9cb3a626cc5c58d7e585593cfffb",
+      "bytes": 1279
     },
     {
       "path": "qa/ROLE_PERMISSION_MATRIX.md",
@@ -92,8 +92,8 @@
     },
     {
       "path": "qa/SECURITY_AUDIT.md",
-      "sha256": "87acad3800be512b2c115fe41f54be806f0aeeca8256b73cd58f64422a0b5a17",
-      "bytes": 5603
+      "sha256": "9ac6cf59635af2ce73082adf984d28c559cd9f402e2bcab82a28aa8def093838",
+      "bytes": 6572
     },
     {
       "path": "qa/TEST_EXECUTION_REPORT.md",
@@ -146,6 +146,11 @@
       "bytes": 25876
     },
     {
+      "path": "qa/evidence/boot4-browser-migration-failure.json",
+      "sha256": "0ca187c9483e233d5b37407cb9934f55d94092f80ff03693788c3052e4901125",
+      "bytes": 436
+    },
+    {
       "path": "qa/evidence/boot4-main-retest.txt",
       "sha256": "82a7f483d5b95e8ecfa92ec43dfaf599c4ce7ad99cb9c200fbcb9bef8fb37666",
       "bytes": 45320
@@ -186,9 +191,29 @@
       "bytes": 827
     },
     {
+      "path": "qa/evidence/dependency-osv-mobile.json",
+      "sha256": "de2fafe88d4a3d8f4c24407ba09ec7a29a294492dc2a9ffcaa2e6679bf85c255",
+      "bytes": 260
+    },
+    {
+      "path": "qa/evidence/dependency-osv-public.json",
+      "sha256": "9737cfbce79e625b9fa0725daf6a99ba49da5c5312472caa5d8a512f7cda4663",
+      "bytes": 260
+    },
+    {
+      "path": "qa/evidence/dependency-osv.json",
+      "sha256": "e5c20f247962b9350cc296740bc7e3ee11c6db8cda0e792481be59b18b2400b7",
+      "bytes": 260
+    },
+    {
       "path": "qa/evidence/evaluator-retest.txt",
       "sha256": "c7ff57db6fc088f52e352dfaf5683b3fe64517ea2f7bbc689fa835e1992749ef",
       "bytes": 2104
+    },
+    {
+      "path": "qa/evidence/followup-gitleaks-triaged.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
     },
     {
       "path": "qa/evidence/frontend-final.txt",
@@ -337,8 +362,8 @@
     },
     {
       "path": "qa/generate_inventory.py",
-      "sha256": "1227a95610ebec573a6685ec7390cf19fd68bcb48fc75e9405e214307977ca73",
-      "bytes": 10872
+      "sha256": "9341794826cfc86ccf25a39163e37e35bd9dbadf2c45162863eb047b0926f2b4",
+      "bytes": 11361
     },
     {
       "path": "qa/handwriting_benchmark.py",
@@ -427,8 +452,8 @@
     },
     {
       "path": "src/main/resources/application.properties",
-      "sha256": "a13b9c50e25a1f43fe7ac674a4f546799ab1a7c4d6f5b5013ad883d5ea53b4ff",
-      "bytes": 752
+      "sha256": "3503325ec0f9ce15b74c4d95c7457c5bdab9c0d36131cbfa775196b928bc1cbd",
+      "bytes": 760
     },
     {
       "path": "src/test/java/com/assessment/AssessmentApiTest.java",

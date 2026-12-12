@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 QA = ROOT / "qa"
-BRANCHES = {"main": ROOT, "public-demo": ROOT.parent / "product33-public", "mobile-app": ROOT.parent / "product33-mobile"}
+BRANCHES = {"main": ROOT, "public-demo": ROOT.parent / "product33-public-readiness", "mobile-app": ROOT.parent / "product33-mobile-readiness"}
 
 
 def routes(root):
@@ -70,11 +70,14 @@ FEATURES = [
     ("Existing hosted public HTTPS/session boundary", "public-demo", "Anonymous", "hosted-readonly.json; original unpatched source", "PASS"),
     ("Live public text and 1x1 practice provider connection", "public-demo", "Teacher", "hosted-ai.json; hosted-pack-validation.json", "PASS"),
     ("Android ARM64 development-signed release APK build", "mobile-app", "All", "mobile-apk.txt (17.3 MiB)", "PASS"),
-    ("Dependency advisory scan and compatible security patches", "all", "Operator", "maven-security-final.txt; dependency-osv.json (conditional Spring matches remain)", "PASS"),
+    ("Dependency advisory scan and compatible security patches", "all", "Operator", "maven-security-final.txt; dependency-osv.json; Boot 4 follow-up strict CI: zero matches", "PASS"),
     ("Evaluator case IDs, Boolean fields, labels and thresholds", "main", "Evaluation operator", "evaluator-retest.txt (14 tests)", "PASS"),
     ("Read-only workspace concurrency through 50 users", "main", "Teacher", "performance.json (910 requests)", "PASS"),
     ("Encrypted backup restore and existing signed report", "main", "Operator", "recovery-restore.json; recovery-after.txt", "PASS"),
     ("Representative consented writer-disjoint handwriting accuracy", "all", "Institution", "No approved real-writer dataset or thresholds", "BLOCKED"),
+    ("Public real-handwriting OCR accuracy", "main", "Reviewer", "handwriting-public-benchmark.json; 53 cases / 46 writers; CER 88.19%", "FAIL"),
+    ("Dedicated Android release signing and missing-key guard", "mobile-app", "Release owner", "android-release-signing.json; direct build and guard checks", "PASS"),
+    ("Boot 3 to 4 upgrade, new writes and rollback", "main", "Operator", "upgrade-rollback.json; originals/marks/old and new signatures", "PASS"),
     ("Production HTTPS, rollback and deployment acceptance", "all", "Operator", "No production deployment authorization; Compose unavailable locally", "BLOCKED"),
 ]
 

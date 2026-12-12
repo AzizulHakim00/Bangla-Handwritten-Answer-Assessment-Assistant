@@ -22,7 +22,7 @@ Thymeleaf `app.html` supplies CSRF/security metadata; `app.js`, assistant JavaSc
 
 WorkspaceService/WorkspaceRepository support aggregate and partitioned MongoDB records; partitioned writes use transactions and version checks. WorkspacePrivacy/PrivateData protect documents and derived text with tenant-bound AES-GCM. ArtifactSigner and ReportService bind rubrics/approvals/exports to Ed25519 signatures and SHA-256. PublicDemoWorkspace supplies bounded session copies without MongoDB; PracticePack/PracticePdf generate synthetic Bangla packs. Flutter uses the same authenticated APIs through `mobile/lib/api.dart`; platform runners provide camera/import/export integration. Docker Compose separates app, private document worker, database and optional Caddy TLS.
 
-The feature matrix identifies 54 behavior groups and covers those groups rather than claiming every individual button/permutation. Controller inventories contain 43 main, 46 public and 42 mobile-branch page/API routes. Authentication filters, static resources and worker endpoints are additional surfaces. See FEATURE_INVENTORY.md, API_TEST_MATRIX.md and ROLE_PERMISSION_MATRIX.md for trace/evidence boundaries.
+The feature matrix identifies 57 behavior groups and covers those groups rather than claiming every individual button/permutation. Controller inventories contain 43 main, 46 public and 42 mobile-branch page/API routes. Authentication filters, static resources and worker endpoints are additional surfaces. See FEATURE_INVENTORY.md, API_TEST_MATRIX.md and ROLE_PERMISSION_MATRIX.md for trace/evidence boundaries.
 
 ## Completed engineering changes
 
@@ -45,3 +45,5 @@ Encrypted recovery restored 43 synthetic records across six collections, indexes
 Final executable-code CI is green for main, public demo, Android/live mobile API and institutional browser suites on all three branches. Exact revisions and the separate iOS run are linked in CI_RESULTS.md. Source-history secret scanning is clean after the one documented synthetic-filename false-positive rule.
 
 Android native Teacherâ†’Markerâ†’Moderator workflow, camera/import, saved draft recovery, approval, ZIP export and trusted native verification passed on the isolated API 36 emulator. Hosted public HTTPS/session flags and two bounded live Groq text/practice requests passed; hosted source remains the original unpatched public revision. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md for exact scope.
+
+Production follow-up: the three Spring advisory matches were removed by the tested Boot 4 migration (fresh 68-coordinate strict scans: zero matches). Dedicated Android signing and synthetic upgrade/write/rollback now pass. Real public handwriting evaluation exposed poor OCR (CER 88.19%); physical-device, Apple, institutional vision/accuracy and operational-policy acceptance remain unavailable. See PRODUCTION_FOLLOWUP.md.

@@ -27,3 +27,7 @@ Mobile | `97abaa1aebe156c3ea61daf7c2fa855ebe15a633` | [PASS: full Java + institu
 The public Chromium backend step initially failed before tests because Maven Central returned HTTP 429 for the parent POM; the missing-artifact upload was a consequence. Only the affected job was retried, and both public engines then passed on the same code. This transient dependency-service failure is retained as `evidence/ci-public-transient-failure.json`.
 
 The iOS retry on the preceding mobile revision passed hardware build, simulator build/install/launch and screenshot capture. Flutter application sources are unchanged by the final backend/security revision; the current iOS run separately verifies the final commit. A later evidence-only documentation commit does not change the executable code identified above; live PR checks still identify its exact head SHA.
+
+## Spring Boot 4 follow-up
+
+Main `f44136d`, public `69e2114`, mobile `4a36e85`: Java/native/MongoDB verification passed; public dedicated Chromium/WebKit, mobile Android/live API and iOS build/startup passed. Strict dependency jobs on all three queried 68 coordinates with zero matches. Initial institutional browser jobs failed the positive-mark validation-message assertion because Boot 4 moved error properties; all branches now use spring.web.error.* and retain the assertion. Main secret CI initially matched three public-key fingerprints; an exact-file/exact-values rule passed local full-history retest. Latest corrected heads and checks are visible on PRs #3–#5; earlier failures remain in Actions history.

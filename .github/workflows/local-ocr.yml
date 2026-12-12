@@ -36,13 +36,19 @@ jobs:
         run: python -m unittest discover -s ocr -p 'test_*.py' -v
       - name: Run the read-only private worker through the documented Compose overlay
         run: |
-          cat > "$RUNNER_TEMP/orus-port.yaml" <<'YAML'
+          cat > "$RUNNER_TEMP/orus-test.yaml" <<YAML
           services:
             worker:
-              ports: ["127.0.0.1:18090:8090"]
+              volumes:
+                - "$PWD/ocr/verify_worker.py:/opt/verify_worker.py:ro"
+                - "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf:/opt/testfont.ttf:ro"
           YAML
-          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-port.yaml" up -d --build worker
-          python ocr/verify_worker.py --font /usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" up -d --build worker
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" exec -T worker \
+            /opt/venv/bin/python /opt/verify_worker.py --url http://worker:8090 \
+            --font /opt/testfont.ttf --output /tmp/worker-probe.json
+          docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" exec -T worker \
+            cat /tmp/worker-probe.json > target/local-ocr/worker.json
       - name: Capture worker diagnostics on failure
         if: failure()
         run: docker compose -f compose.yaml -f compose.orus.yaml logs --no-color --tail 80 worker
@@ -54,4 +60,4 @@ jobs:
           if-no-files-found: warn
       - name: Remove the disposable worker
         if: always()
-        run: docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-port.yaml" down --volumes
+        run: docker compose -f compose.yaml -f compose.orus.yaml -f "$RUNNER_TEMP/orus-test.yaml" down --volumes

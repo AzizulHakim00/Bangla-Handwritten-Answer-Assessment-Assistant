@@ -16,7 +16,9 @@ Reviewed PR #6 at `05d60a465af67eee524f89758a0e1423804f7925`, preserving its int
 
 ## Container acceptance
 
-The prior PR's green browser CI runs default Tesseract, so it does not establish that `Dockerfile.orus` executes successfully. The new **Verify offline Bangla OCR** workflow installs/hash-checks the pinned model, runs Python regression checks and starts the worker through the documented `compose.yaml` + `compose.orus.yaml` combination. It retains the read-only filesystem, private network, dropped capabilities and memory/PID limits. A loopback-only port is added in the disposable CI environment for the synthetic JPEG/PDF/authentication probe. It is not added to the deployment configuration.
+The prior PR's green browser CI runs default Tesseract, so it does not establish that `Dockerfile.orus` executes successfully. The new **Verify offline Bangla OCR** workflow installs/hash-checks the pinned model, runs Python regression checks and starts the worker through the documented `compose.yaml` + `compose.orus.yaml` combination. It retains the read-only filesystem, private network, dropped capabilities and memory/PID limits. The synthetic JPEG/PDF/authentication probe runs inside that private container using its service DNS name, with the probe/font mounted read-only and results in the existing writable temporary filesystem. No worker port is exposed.
+
+The first container CI attempt built the image successfully but its host-side readiness probe could not reach the internal-only worker. That failed attempt is retained in [run 48986322390](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/actions/runs/48986322390); the probe now runs inside the private network instead of adding external access.
 
 Actual workflow results and the `offline-ocr-worker` artifact are authoritative for container acceptance. Local Docker execution is unavailable on this machine. Existing application/browser/security workflows remain required; the added worker check does not replace them.
 

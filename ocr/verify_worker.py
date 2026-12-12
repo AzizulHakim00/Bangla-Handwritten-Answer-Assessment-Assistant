@@ -36,14 +36,16 @@ def verify(endpoint, font, output):
 
     jpeg = io.BytesIO()
     image.save(jpeg, "JPEG")
+    last_status = "not attempted"
     for attempt in range(30):
         try:
-            if call("validate", jpeg.getvalue(), "image/jpeg")[0] == 200:
+            last_status = call("validate", jpeg.getvalue(), "image/jpeg")[0]
+            if last_status == 200:
                 break
-        except (OSError, urllib.error.URLError):
-            pass
+        except (OSError, urllib.error.URLError) as error:
+            last_status = type(error).__name__
         if attempt == 29:
-            raise RuntimeError("Worker did not become ready")
+            raise RuntimeError(f"Worker did not become ready ({last_status})")
         time.sleep(2)
 
     assert call("validate", jpeg.getvalue(), "image/jpeg", False)[0] == 403

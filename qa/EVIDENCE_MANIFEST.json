@@ -17,8 +17,8 @@
     },
     {
       "path": ".github/workflows/local-ocr.yml",
-      "sha256": "75042fd3546a6b2c99c8a2c7ead9dffa719963f00b1afce7c607e12e5b555f00",
-      "bytes": 2584
+      "sha256": "5b8c59395f373e48e5cefafc351d6c7604dc28ddcbc7bc495ecc733b2d7cabbd",
+      "bytes": 3071
     },
     {
       "path": ".github/workflows/mobile.yml",
@@ -407,8 +407,8 @@
     },
     {
       "path": "ocr/verify_worker.py",
-      "sha256": "7b9613ef075d2ebaf9a0857a841710e90f2ce32be7dadb795b7a3dc9533e741b",
-      "bytes": 4111
+      "sha256": "af938bed0d6aa591d75d89dc17ecef2fc097493f7b6610e5d3979cd867728499",
+      "bytes": 4239
     },
     {
       "path": "pom.xml",
@@ -447,8 +447,8 @@
     },
     {
       "path": "qa/LOCAL_OCR_FOLLOWUP.md",
-      "sha256": "5382d18bb539f901e00c512a89cbe32d286717f8574f701b8613aabec57e99e7",
-      "bytes": 4137
+      "sha256": "91c0d0bdd5c87847845e07337dbfdea4df77b727fe119622adc148f4b47032f0",
+      "bytes": 4585
     },
     {
       "path": "qa/LiveAiPipelineProbe.java",

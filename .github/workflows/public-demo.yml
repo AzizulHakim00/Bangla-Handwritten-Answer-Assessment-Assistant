@@ -1,0 +1,56 @@
+name: Verify public demo
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  public-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public-profile backend contracts
+        run: mvn -B -Dtest=PublicDemoTest,WorkspaceAssistantTest,PracticePackTest test
+      - name: Install browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --no-save playwright@1.57.0
+          "$RUNNER_TEMP/browser/node_modules/.bin/playwright" install --with-deps "${{ matrix.engine }}"
+      - name: Start public profile without a database
+        env:
+          SPRING_PROFILES_ACTIVE: public-demo
+          ASSESSMENT_AI_ENABLED: 'false'
+        run: |
+          mkdir -p target/public-browser
+          mvn -B spring-boot:run -Dspring-boot.run.arguments="--server.port=18085 --assessment.storage=target/public-storage" > target/public-browser/server.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://localhost:18085/dataset > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat target/public-browser/server.log
+          exit 1
+      - name: Exercise isolated public sessions
+        env:
+          P33_BROWSER_ENGINE: ${{ matrix.engine }}
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright"
+          node scripts/public-demo-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-demo-${{ matrix.engine }}
+          path: |
+            target/public-browser/
+            target/practice-pack-evidence/
+            target/surefire-reports/
+          if-no-files-found: error

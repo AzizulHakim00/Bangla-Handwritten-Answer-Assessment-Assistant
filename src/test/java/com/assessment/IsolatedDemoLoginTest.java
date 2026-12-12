@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.TestPropertySource;
@@ -41,8 +41,10 @@ class IsolatedDemoLoginTest {
             .param("demoRole", role).param("username", "teacher@school.local").with(csrf()))
             .andExpect(redirectedUrl("/dashboard"))
             .andExpect(authenticated().withUsername(role.toLowerCase(Locale.ROOT) + "@demo.local")
-                .withAuthorities(List.of(new SimpleGrantedAuthority("ROLE_" + role),
-                    new SimpleGrantedAuthority("TENANT__assessment_demo"))));
+                .withAuthentication(authentication -> org.junit.jupiter.api.Assertions.assertEquals(
+                    java.util.Set.of("ROLE_" + role, "TENANT__assessment_demo", "FACTOR_PASSWORD"),
+                    authentication.getAuthorities().stream().map(org.springframework.security.core.GrantedAuthority::getAuthority)
+                        .collect(java.util.stream.Collectors.toSet()))));
     }
 
     @Test void httpsDemoRequiresCsrfAndRejectsHttp() throws Exception {

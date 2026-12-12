@@ -5,7 +5,7 @@ import com.assessment.service.GroqClient;
 import com.assessment.service.PracticePack;
 import com.assessment.service.PracticePdf;
 import com.assessment.service.PublicAiBudget;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;

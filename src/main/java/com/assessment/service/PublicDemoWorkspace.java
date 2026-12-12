@@ -1,8 +1,8 @@
 package com.assessment.service;
 
 import com.assessment.model.Workspace;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -37,7 +37,7 @@ public class PublicDemoWorkspace {
                          String transcription, List<Map<String, Object>> rubric) {}
 
     public PublicDemoWorkspace(ObjectMapper json, DocumentService documents) throws IOException {
-        this.json = json.copy().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS);
+        this.json = json.rebuild().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
         Dataset dataset;
         try (var file = new ClassPathResource("static/samples/dataset.json").getInputStream()) {
             dataset = this.json.readValue(file, Dataset.class);

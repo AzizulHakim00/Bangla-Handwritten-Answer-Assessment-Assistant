@@ -6,7 +6,7 @@ import com.assessment.service.DocumentService;
 import com.assessment.service.GroqClient;
 import com.assessment.service.OcrWorker;
 import com.assessment.service.WorkspaceService;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import java.awt.image.BufferedImage;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -145,7 +145,7 @@ class AiAssessmentTest {
         assertFalse(answer.containsKey("score"));
     }
 
-    private com.fasterxml.jackson.databind.JsonNode block(String text, boolean uncertain) {
+    private tools.jackson.databind.JsonNode block(String text, boolean uncertain) {
         return json.valueToTree(Map.of("blocks", List.of(Map.of("text", text,
             "x", .1, "y", .2, "width", .7, "height", .15, "uncertain", uncertain))));
     }

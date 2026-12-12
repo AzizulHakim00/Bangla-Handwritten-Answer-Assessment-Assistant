@@ -69,7 +69,7 @@ class DocumentToolsTest {
         var verifier=Signature.getInstance("Ed25519");verifier.initVerify(key);verifier.update(first.get("manifest.json"));assertTrue(verifier.verify(first.get("manifest.sig")));
         byte[] changed=first.get("manifest.json").clone();changed[5]^=1;
         verifier.initVerify(key);verifier.update(changed);assertFalse(verifier.verify(first.get("manifest.sig")));
-        var manifest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
+        var manifest=new tools.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
         assertEquals(ReportService.hex(first.get("approved-marks.pdf")),manifest.get("pdfSha256").asText());
         assertEquals(1, manifest.path("results").size());
         assertEquals("NOT_RECORDED", manifest.at("/results/0/questions/0/assessmentProvenance/status").asText());

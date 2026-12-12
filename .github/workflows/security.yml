@@ -40,11 +40,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Report dependency advisories (not release approval)
+      - name: Require clean dependency advisory scan
         run: |
           mkdir -p qa/evidence
           mvn -B dependency:list -DoutputFile=qa/evidence/dependencies.txt
-          python qa/dependency_audit.py
+          python qa/dependency_audit.py --require-clean
           python - <<'PY'
           import json, os
           report = json.load(open('qa/evidence/dependency-osv.json'))

@@ -1,7 +1,7 @@
 package com.assessment.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -94,7 +94,7 @@ class PracticePackTest {
         ((ObjectNode) duplicateQuestions.path("questions").get(1)).put("prompt", duplicateQuestions.path("questions").get(0).path("prompt").asText());
         assertThrows(IllegalArgumentException.class, () -> PracticePack.parse(duplicateQuestions, 2, 1));
         var duplicateStudents = fixture(1, 2);
-        ((com.fasterxml.jackson.databind.node.ArrayNode) duplicateStudents.path("students")).set(1, duplicateStudents.path("students").get(0));
+        ((tools.jackson.databind.node.ArrayNode) duplicateStudents.path("students")).set(1, duplicateStudents.path("students").get(0));
         assertThrows(IllegalArgumentException.class, () -> PracticePack.parse(duplicateStudents, 1, 2));
     }
 

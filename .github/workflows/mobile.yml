@@ -66,6 +66,8 @@ jobs:
       - run: flutter analyze --no-pub
       - run: flutter test --no-pub
       - run: flutter build apk --release --target-platform android-arm64 --no-pub
+        env:
+          P33_QA_DEBUG_SIGNING: 'true'
       - name: Prepare installable APK and checksum
         run: |
           mkdir -p dist
@@ -121,7 +123,11 @@ jobs:
             sleep 2
           done
           exit 1
-      - run: mvn -B -DskipTests package
+      - name: Verify backend with native OCR and replica-set integration
+        run: mvn -B verify
+        env:
+          OCR_NATIVE_TEST: 'true'
+          P33_TEST_MONGO_URI: mongodb://127.0.0.1:27133/mobile_java_ci?replicaSet=p33
       - name: Run the Android client's complete API scenario
         run: |
           export SCRIPT_STORAGE="$RUNNER_TEMP/mobile-documents"

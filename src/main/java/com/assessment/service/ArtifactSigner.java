@@ -1,8 +1,8 @@
 package com.assessment.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
 import java.io.IOException;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -16,8 +16,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ArtifactSigner {
-    private static final ObjectMapper JSON = new ObjectMapper()
-        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS);
+    private static final ObjectMapper JSON = tools.jackson.databind.json.JsonMapper.builder()
+        .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).build();
     private final Path storage;
 
     public ArtifactSigner(DocumentService documents) { this.storage = documents.storage; }

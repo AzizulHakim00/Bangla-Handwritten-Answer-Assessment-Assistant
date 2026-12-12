@@ -12,8 +12,8 @@
     },
     {
       "path": ".github/workflows/verify.yml",
-      "sha256": "a8a00fee44ad2d279fbe559cdfd9fa2690a162bc3fcdeb22ac04606afe8c90d2",
-      "bytes": 5816
+      "sha256": "b1fd31add38e167f94cea0eb39de2d18baa2e81aa7d30f8f3ed0afb1c5a1d519",
+      "bytes": 5984
     },
     {
       "path": ".gitignore",
@@ -52,13 +52,18 @@
     },
     {
       "path": "qa/FEATURE_INVENTORY.md",
-      "sha256": "b2897affd9ccb5668f137d0b33a5ff6bbaf047a2862591510bbbefdf81a2c7d6",
-      "bytes": 12683
+      "sha256": "dcb260af6869beb7436b81e1d8e158fabb459fc2e174d29aec1e7858259794e8",
+      "bytes": 12694
     },
     {
       "path": "qa/FOLLOWUP_CHANGED_FILES.json",
       "sha256": "8227426f54f9cdcc285e017917ce5611b0b4e8f320f93b2a5b18f382af53f845",
       "bytes": 9528
+    },
+    {
+      "path": "qa/LiveAiPipelineProbe.java",
+      "sha256": "2256acc2b33d6e55757307c7a2d145ce61c31dba4a0fb103b07b0750541c234f",
+      "bytes": 5129
     },
     {
       "path": "qa/MOBILE_QA_REPORT.md",
@@ -77,8 +82,8 @@
     },
     {
       "path": "qa/PRODUCTION_FOLLOWUP.md",
-      "sha256": "65e598185a3511dcf718cd17715d11a302f5bde7edf0a18ed0ffa169af11e9a6",
-      "bytes": 4461
+      "sha256": "282c2f5cd060f9de3a8095e9dff85d7869d2815bc1917c07816a0af4600f070a",
+      "bytes": 4513
     },
     {
       "path": "qa/PrepareVisionInputs.java",
@@ -291,6 +296,11 @@
       "bytes": 243860
     },
     {
+      "path": "qa/evidence/live-probe-offline-tests.txt",
+      "sha256": "a71481c96369b83adb4babb824898d7e59c1b5e9c21c16efe48054504b40c3df",
+      "bytes": 886
+    },
+    {
       "path": "qa/evidence/live-provider-smoke.json",
       "sha256": "608a18f257cfa774e8ca69b3fa56773d6e2f7d4a5469d5d46098ea1c6bffcea9",
       "bytes": 1334
@@ -387,8 +397,8 @@
     },
     {
       "path": "qa/generate_inventory.py",
-      "sha256": "9341794826cfc86ccf25a39163e37e35bd9dbadf2c45162863eb047b0926f2b4",
-      "bytes": 11361
+      "sha256": "674a2d7493e29af5898740b4f45c78eb3081d4a68ef4df4cc53318947045bdbf",
+      "bytes": 11368
     },
     {
       "path": "qa/handwriting_benchmark.py",
@@ -412,8 +422,8 @@
     },
     {
       "path": "qa/live_provider_smoke.py",
-      "sha256": "8c37b9aac985464bd7f56f3054706f18857cdb74db89b9d48160f8821c2e8c66",
-      "bytes": 5566
+      "sha256": "201cb7176b97a327466fe271031fa6e95f36ef0ef62209f6f0c130f7ee432fd4",
+      "bytes": 5648
     },
     {
       "path": "qa/performance.cjs",
@@ -429,6 +439,16 @@
       "path": "qa/recovery_rehearsal.py",
       "sha256": "af05daf33767f22e6844f728807d1a76e76bd9c90e90ce1223fa62b912168a6f",
       "bytes": 3534
+    },
+    {
+      "path": "qa/run_live_ai_pipeline.py",
+      "sha256": "449e899f23b165686cb022fef4cf31d551093a35ed9d18d158524107122fae95",
+      "bytes": 995
+    },
+    {
+      "path": "qa/test_live_provider_probe.py",
+      "sha256": "fbc9055bddb640690c76c9f11c4406623c12bdc339c8b0058f8c90922f058138",
+      "bytes": 2357
     },
     {
       "path": "qa/upgrade_rollback.py",

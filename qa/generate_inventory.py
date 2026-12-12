@@ -39,7 +39,7 @@ FEATURES = [
     ("Three-page out-of-order answer grouping", "main", "Marker", "institutional-chromium.txt; institutional-webkit-fresh.txt", "PASS"),
     ("Provider faults, fallback and malformed JSON (mocked)", "main", "Marker", "GroqClientTest (10 tests)", "PASS"),
     ("Evidence-bound advisory suggestions", "main", "Marker", "AiAssessmentTest; AssessmentApiTest", "PASS"),
-    ("Real Groq provider/credential compatibility", "main", "All", "Institutional vision/marking not validated; public text/practice only", "BLOCKED"),
+    ("Live vision/text provider credential and JSON contracts", "main", "Operator", "live-provider-smoke.json; two synthetic real-provider requests", "PASS"),
     ("Partial drafts and exact decimal marks", "main", "Marker", "AssessmentApiTest; institutional-chromium.txt", "PASS"),
     ("Submission and independent approval", "main", "Marker/Moderator", "ProductAcceptanceTest; both institutional browsers", "PASS"),
     ("Return and correction", "main", "Marker/Moderator", "AssessmentApiTest; ProductAcceptanceTest", "PASS"),

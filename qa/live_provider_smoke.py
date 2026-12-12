@@ -1,5 +1,5 @@
 """Bounded synthetic Groq smoke test. Credential stays in memory, never in evidence."""
-import base64,getpass,json,os,time,urllib.error,urllib.request
+import base64,getpass,json,math,os,time,urllib.error,urllib.request
 from datetime import datetime,timezone
 from pathlib import Path
 
@@ -35,8 +35,9 @@ def call(key,payload):
 def valid_blocks(value):
     if not isinstance(value,dict) or not isinstance(value.get('blocks'),list) or not value['blocks'] or len(value['blocks'])>80:return False
     for row in value['blocks']:
+        if not isinstance(row,dict):return False
         if not isinstance(row.get('text'),str) or not row['text'].strip() or len(row['text'])>1500 or type(row.get('uncertain'))is not bool:return False
-        if any(type(row.get(k))not in(int,float)for k in('x','y','width','height')):return False
+        if any(type(row.get(k))not in(int,float)or not math.isfinite(row[k])for k in('x','y','width','height')):return False
         if row['x']<0 or row['y']<0 or row['width']<=0 or row['height']<=0 or row['x']+row['width']>1.00001 or row['y']+row['height']>1.00001:return False
     return True
 

@@ -21,7 +21,7 @@ Raw OCR retained separately from human text | main | Marker | F014 | Raw OCR ret
 Three-page out-of-order answer grouping | main | Marker | F015 | Three-page out-of-order answer grouping | Verified named behavior | PASS | institutional-chromium.txt; institutional-webkit-fresh.txt | — | PASS
 Provider faults, fallback and malformed JSON (mocked) | main | Marker | F016 | Provider faults, fallback and malformed JSON (mocked) | Verified named behavior | PASS | GroqClientTest (10 tests) | — | PASS
 Evidence-bound advisory suggestions | main | Marker | F017 | Evidence-bound advisory suggestions | Verified named behavior | PASS | AiAssessmentTest; AssessmentApiTest | — | PASS
-Real Groq provider/credential compatibility | main | All | F018 | Real Groq provider/credential compatibility | See evidence and limitations | BLOCKED | Institutional vision/marking not validated; public text/practice only | — | BLOCKED
+Live vision/text provider credential and JSON contracts | main | Operator | F018 | Live vision/text provider credential and JSON contracts | Verified named behavior | PASS | live-provider-smoke.json; two synthetic real-provider requests | — | PASS
 Partial drafts and exact decimal marks | main | Marker | F019 | Partial drafts and exact decimal marks | Verified named behavior | PASS | AssessmentApiTest; institutional-chromium.txt | — | PASS
 Submission and independent approval | main | Marker/Moderator | F020 | Submission and independent approval | Verified named behavior | PASS | ProductAcceptanceTest; both institutional browsers | — | PASS
 Return and correction | main | Marker/Moderator | F021 | Return and correction | Verified named behavior | PASS | AssessmentApiTest; ProductAcceptanceTest | — | PASS

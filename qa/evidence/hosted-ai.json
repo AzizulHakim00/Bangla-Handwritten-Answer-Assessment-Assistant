@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-12-12T01:29:32.490Z",
+  "host": "https://bangla-assessment-demo.onrender.com",
+  "maxAppAiRequests": 2,
+  "checks": [
+    {
+      "topic": "ask",
+      "status": 200,
+      "seconds": 6.299,
+      "source": "Groq AI",
+      "answer": "The marker grades the handwritten answer, while the moderator reviews and approves the grade.",
+      "links": []
+    },
+    {
+      "topic": "practice",
+      "status": 200,
+      "seconds": 1.404,
+      "source": "Groq AI",
+      "answer": "জলচক্র সংক্রান্ত প্রশ্ন\n\n1 questions and 1 synthetic handwriting-style answer scripts are ready. The original question numbers are preserved. The ZIP includes the teacher key and a JSON answer map.",
+      "links": [
+        {
+          "label": "Question paper",
+          "href": "/api/assistant/packs/a8691242-a714-4879-931e-375dcb1cb954/questions.pdf"
+        },
+        {
+          "label": "Teacher answer key",
+          "href": "/api/assistant/packs/a8691242-a714-4879-931e-375dcb1cb954/key.pdf"
+        },
+        {
+          "label": "Student 1 PDF",
+          "href": "/api/assistant/packs/a8691242-a714-4879-931e-375dcb1cb954/student-1.pdf"
+        },
+        {
+          "label": "Download all PDFs and answer map",
+          "href": "/api/assistant/packs/a8691242-a714-4879-931e-375dcb1cb954/practice-pack.zip"
+        }
+      ],
+      "zipStatus": 200,
+      "zipBytes": 138591
+    }
+  ]
+}

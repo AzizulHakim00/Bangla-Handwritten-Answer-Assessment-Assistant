@@ -39,7 +39,7 @@ FEATURES = [
     ("Three-page out-of-order answer grouping", "main", "Marker", "institutional-chromium.txt; institutional-webkit-fresh.txt", "PASS"),
     ("Provider faults, fallback and malformed JSON (mocked)", "main", "Marker", "GroqClientTest (10 tests)", "PASS"),
     ("Evidence-bound advisory suggestions", "main", "Marker", "AiAssessmentTest; AssessmentApiTest", "PASS"),
-    ("Real Groq provider/credential compatibility", "main", "All", "No approved provider credentials supplied", "BLOCKED"),
+    ("Real Groq provider/credential compatibility", "main", "All", "Institutional vision/marking not validated; public text/practice only", "BLOCKED"),
     ("Partial drafts and exact decimal marks", "main", "Marker", "AssessmentApiTest; institutional-chromium.txt", "PASS"),
     ("Submission and independent approval", "main", "Marker/Moderator", "ProductAcceptanceTest; both institutional browsers", "PASS"),
     ("Return and correction", "main", "Marker/Moderator", "AssessmentApiTest; ProductAcceptanceTest", "PASS"),
@@ -58,13 +58,17 @@ FEATURES = [
     ("Public stale versions and institutional write denial", "public-demo", "All demo roles", "both public browsers", "PASS"),
     ("Public Teacher routes at eight viewport widths", "public-demo", "Teacher", "both public browsers; screenshots/traces", "PASS"),
     ("All 25 PDF pack counts, archive mappings and PDF readability", "public-demo", "Teacher", "PracticePackTest (25 combinations + 3 invalid-input tests)", "PASS"),
-    ("Real provider practice output and OCR ground-truth round trip", "public-demo", "Teacher", "No live provider credentials; no end-to-end OCR pack study", "BLOCKED"),
+    ("Real provider practice output and OCR ground-truth round trip", "public-demo", "Teacher", "Live 1x1 text pack passed; no end-to-end OCR pack accuracy study", "BLOCKED"),
     ("Public expiry, revision and global AI abuse boundaries", "public-demo", "Demo", "Configuration/source inspected; exhaustive boundary execution absent", "NOT TESTED"),
     ("Flutter origin validation and responsive login widgets", "mobile-app", "All", "mobile-tests-final.txt (12 tests)", "PASS"),
     ("Flutter full static analysis", "mobile-app", "All", "mobile-analyze-short.txt", "PASS"),
     ("Mobile Java backend regression", "mobile-app", "All", "mobile-maven.txt (79 tests)", "PASS"),
     ("Mobile client against newer main backend", "mobile-app", "All", "mobile-main-compatibility-retest.txt; mobile-own-compatibility.txt", "PASS"),
-    ("iOS build/simulator and physical device workflows", "mobile-app", "All", "See MOBILE_QA_REPORT.md; no physical device evidence", "BLOCKED"),
+    ("Physical Android/iPhone workflows", "mobile-app", "All", "No physical device evidence", "BLOCKED"),
+    ("iOS unsigned hardware build and simulator startup", "mobile-app", "All", "CI_RESULTS.md; iphone-simulator.png", "PASS"),
+    ("Native Android three-role, import/export and trusted verification", "mobile-app", "All", "android-ui-actions.txt; android-verified.png", "PASS"),
+    ("Existing hosted public HTTPS/session boundary", "public-demo", "Anonymous", "hosted-readonly.json; original unpatched source", "PASS"),
+    ("Live public text and 1x1 practice provider connection", "public-demo", "Teacher", "hosted-ai.json; hosted-pack-validation.json", "PASS"),
     ("Android ARM64 development-signed release APK build", "mobile-app", "All", "mobile-apk.txt (17.3 MiB)", "PASS"),
     ("Dependency advisory scan and compatible security patches", "all", "Operator", "maven-security-final.txt; dependency-osv.json (conditional Spring matches remain)", "PASS"),
     ("Evaluator case IDs, Boolean fields, labels and thresholds", "main", "Evaluation operator", "evaluator-retest.txt (14 tests)", "PASS"),
@@ -76,7 +80,7 @@ FEATURES = [
 
 
 def main():
-    lines = ["# Feature inventory", "", "Snapshot: 2026-12-11. A PASS applies only to the behavior named in the row, under the recorded synthetic test environment. It does not imply exhaustive coverage of the larger feature.", "",
+    lines = ["# Feature inventory", "", "Snapshot: 2026-12-12. A PASS applies only to the behavior named in the row, under the recorded synthetic test environment. It does not imply exhaustive coverage of the larger feature.", "",
              "Feature | Branch | Role | Test ID | Expected behavior | Actual behavior | Status | Evidence | Defect | Retest result", "--- | --- | --- | --- | --- | --- | --- | --- | --- | ---"]
     for i, (name, branch, role, evidence, status) in enumerate(FEATURES, 1):
         defect = "ENV-OCR-01" if status == "FAIL" else "BUG-001–004" if "Evaluator" in name else "—"

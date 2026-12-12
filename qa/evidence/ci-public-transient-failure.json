@@ -1,0 +1,8 @@
+{
+  "run": 48898257438,
+  "job": 150382350665,
+  "code_sha": "49bc69534cd0554d3170f909a1d356972b0cf4b4",
+  "status": "FAIL before tests due Maven Central HTTP 429",
+  "failed_artifact_upload": "No backend test output existed because dependency resolution failed",
+  "action": "Reran only the failed Chromium job; WebKit passed on the same code"
+}

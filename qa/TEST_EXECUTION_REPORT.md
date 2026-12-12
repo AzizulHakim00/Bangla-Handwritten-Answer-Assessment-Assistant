@@ -53,4 +53,8 @@ Mobile commands from `mobile/`: `flutter pub get`, `flutter analyze`, `flutter t
 - Dependency packaging initially tried to replace JARs held by audit app processes. Those synthetic processes were stopped and packaging was rerun; tests had already passed. This was an audit-environment file lock, not a code/test skip.
 - CI mobile backend first inherited demo-mode settings and failed the password-only login assertion. Explicit test configuration fixes the setup; original security assertions remain.
 
-Individual blocked/unexecuted scenario counts are not established for the exhaustive brief. See RELEASE_READINESS.md for seven external gate groups and FEATURE_INVENTORY.md for behavior-group statuses. A green suite is not evidence that every role/route/body/concurrency permutation was exercised.
+Individual blocked/unexecuted scenario counts are not established for the exhaustive brief. See RELEASE_READINESS.md for six external gate groups and FEATURE_INVENTORY.md for behavior-group statuses. A green suite is not evidence that every role/route/body/concurrency permutation was exercised.
+
+## Additional native and hosted evidence
+
+Native Android emulator journey passed: three roles, camera/file picker, manual review, saved draft recovery, approval, signed export and trusted VALID verification; landscape, 1.3 text scale and background/resume exercised. Driver mistakes/retries are retained in android-ui-actions.txt. iOS final-code build/simulator startup passed in CI. Five anonymous hosted GETs and two bounded synthetic public Groq requests passed, including 1×1 generated pack download/render/map validation. These scenario groups are additional to the 300 automated test invocations. Hosted QA patches were not deployed. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md.

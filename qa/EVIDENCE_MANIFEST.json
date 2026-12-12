@@ -31,6 +31,96 @@
       "bytes": 1575
     },
     {
+      "path": "qa/API_TEST_MATRIX.md",
+      "sha256": "6e183750a7c815bc8c75ae3ca641734b468fe90e1c78312f8afeef214d8a8ee1",
+      "bytes": 18702
+    },
+    {
+      "path": "qa/BUG_REGISTER.md",
+      "sha256": "dca49ba8449104e1bc895c268589e2e8f340acd33f28b37dd3128c73c3324684",
+      "bytes": 3381
+    },
+    {
+      "path": "qa/CI_RESULTS.md",
+      "sha256": "3bbd442dc512e175effa50590740bb3ca6857f5450021e00cb85d1ffe1c0ca74",
+      "bytes": 5410
+    },
+    {
+      "path": "qa/DEPLOYMENT_CHECKLIST.md",
+      "sha256": "d900e423dc7181a2c12b9d5be029eae01cbf4b45a5af667b7f0d29787e15571c",
+      "bytes": 4501
+    },
+    {
+      "path": "qa/FEATURE_INVENTORY.md",
+      "sha256": "62a2b0e8ed035af015b510018cc7c10e2b269ca3dfe34e1c0e554de0b6580718",
+      "bytes": 11959
+    },
+    {
+      "path": "qa/MOBILE_QA_REPORT.md",
+      "sha256": "905561737fbb475c39f857fb820becdf289e24566061b1741d9d91a7e1450a5f",
+      "bytes": 5102
+    },
+    {
+      "path": "qa/OCR_AI_EVALUATION.md",
+      "sha256": "2b32abf8e06e243ec50e62ed28b6789d532aaa0e320ba7e84cbb811b2f2a283f",
+      "bytes": 2861
+    },
+    {
+      "path": "qa/PERFORMANCE_REPORT.md",
+      "sha256": "7898311e4f5cf1bc05fe635278821a42518bfd04888828602f238c8c2e03bfa2",
+      "bytes": 2794
+    },
+    {
+      "path": "qa/QA_AUDIT_REPORT.md",
+      "sha256": "9d619fe302443eeb9d127208893b8fed13c358c58005cb90ea60364fc06fb0a6",
+      "bytes": 7686
+    },
+    {
+      "path": "qa/RELEASE_READINESS.md",
+      "sha256": "3a1235306454325e9c9b2a87930d01e1acadd3ccba1eead3193b7ff92f2501bf",
+      "bytes": 2998
+    },
+    {
+      "path": "qa/ROLE_PERMISSION_MATRIX.md",
+      "sha256": "cefc7f085099501b03ba4838cdbe7bcb570a3916125f3213959ee69ffa8ceace",
+      "bytes": 3668
+    },
+    {
+      "path": "qa/SECURITY_AUDIT.md",
+      "sha256": "a76c75d2741a07d6de096b23cf4163f85df3231028d78cb82b0c50edb8179140",
+      "bytes": 5379
+    },
+    {
+      "path": "qa/TEST_EXECUTION_REPORT.md",
+      "sha256": "6723dcc6ddb5e88f481ac1e144172003fc65e9d56ed37522802d5da1cc7f0fc0",
+      "bytes": 6737
+    },
+    {
+      "path": "qa/android_ui.py",
+      "sha256": "4028b874a890ae0bf49a1b1bd7a90c84069a6fe8c9c1297bd5c9cc0ae7dafbfd",
+      "bytes": 4620
+    },
+    {
+      "path": "qa/dependency_audit.py",
+      "sha256": "46db338d00f1f6f0d0148d9a8c21e91b9b689b6fd14325145b14b6fe66918848",
+      "bytes": 2864
+    },
+    {
+      "path": "qa/evidence/android-native-fixture.txt",
+      "sha256": "e291b4b9891ea63dd21f2910f1ad6e28d76859abd6ea531a0c38f70ff40289b8",
+      "bytes": 122
+    },
+    {
+      "path": "qa/evidence/android-ui-actions.txt",
+      "sha256": "d5494089b020bb78ae9c8fef45a02874e421c9f1252ab90ad40ef2a336d0568c",
+      "bytes": 9492
+    },
+    {
+      "path": "qa/evidence/android-verified.png",
+      "sha256": "f41d5423d0f4ee550c763000cbe09218d7dd278057a9bdeb364be0a4d78d5cae",
+      "bytes": 95577
+    },
+    {
       "path": "qa/evidence/baseline-evaluator.txt",
       "sha256": "930d4ef3c3469bb69018cb51fb2995f258e9bbd4ff7f6c9d21eaab5b61c773be",
       "bytes": 105
@@ -39,6 +129,16 @@
       "path": "qa/evidence/baseline-regressions.txt",
       "sha256": "e98a10985c79aefafd4d1d90766c006dbd8765a3c7c7048cb672f6849c9174ff",
       "bytes": 25876
+    },
+    {
+      "path": "qa/evidence/ci-public-transient-failure.json",
+      "sha256": "4020ce7dc75f6e29de4cf29f87bf2297d94b9d15585f243584aeef0160469135",
+      "bytes": 353
+    },
+    {
+      "path": "qa/evidence/cleanup.json",
+      "sha256": "6123e05a77e6e864d8de1ce35e62f44c3001f8fa1b2bc940eb8a804c4e35eece",
+      "bytes": 467
     },
     {
       "path": "qa/evidence/dependencies.txt",
@@ -81,6 +181,21 @@
       "bytes": 1054
     },
     {
+      "path": "qa/evidence/hosted-ai.json",
+      "sha256": "7bf04a31ce212d3fa66aa7fd305744119b4f45e9a4949078960b06b71fdcf3f4",
+      "bytes": 1449
+    },
+    {
+      "path": "qa/evidence/hosted-pack-validation.json",
+      "sha256": "4a6c89113431c9b44ce5507b207f66a521291ccc8d60d44291ab6671622d9665",
+      "bytes": 571
+    },
+    {
+      "path": "qa/evidence/hosted-readonly.json",
+      "sha256": "652d1f30d9a483f1392731a1b93f6e3a697b0285405a9f43748cb370ce230722",
+      "bytes": 2105
+    },
+    {
       "path": "qa/evidence/institutional-chromium.txt",
       "sha256": "e5813bd6b4b54867afb95104c17c6b897e6a00a1ec10537e0ce2d22fe3a674f5",
       "bytes": 509
@@ -89,6 +204,11 @@
       "path": "qa/evidence/institutional-webkit-fresh.txt",
       "sha256": "a38e9cdd59afeef6b0812b377cd2d60597ae2404016e7b19ce942504e2dfd676",
       "bytes": 507
+    },
+    {
+      "path": "qa/evidence/iphone-simulator.png",
+      "sha256": "5dee6626fc89814120e0950c52bb0f6c7d760917453a3aff007cb9572213f386",
+      "bytes": 243860
     },
     {
       "path": "qa/evidence/maven-native-mongo.txt",
@@ -171,6 +291,36 @@
       "bytes": 438
     },
     {
+      "path": "qa/generate_inventory.py",
+      "sha256": "1227a95610ebec573a6685ec7390cf19fd68bcb48fc75e9405e214307977ca73",
+      "bytes": 10872
+    },
+    {
+      "path": "qa/hosted_ai.cjs",
+      "sha256": "9946046f8243862fb1c567739335e09066454facaba95a6aa7bf1459b85e09da",
+      "bytes": 2258
+    },
+    {
+      "path": "qa/hosted_readonly.py",
+      "sha256": "f8369fa7a076e8f7a815f699c9b9d2c28de12996b8783752872d26c415c12736",
+      "bytes": 2769
+    },
+    {
+      "path": "qa/performance.cjs",
+      "sha256": "8f1ccd785eae40280e4c0b931b4a66426dc7db54ab7ea685d480f2a2f77c0aa8",
+      "bytes": 1901
+    },
+    {
+      "path": "qa/recovery-check.cjs",
+      "sha256": "263a6468e7f4b356e47e99dc76fe1a7d4a4a30307eb93e7cc365ca6b67044ec7",
+      "bytes": 2636
+    },
+    {
+      "path": "qa/recovery_rehearsal.py",
+      "sha256": "af05daf33767f22e6844f728807d1a76e76bd9c90e90ce1223fa62b912168a6f",
+      "bytes": 3534
+    },
+    {
       "path": "scripts/browser-acceptance.cjs",
       "sha256": "d4f2fb0fe3dea9d2de4da96b98a6cebe3bcabc1551b120737e16d10d4d5c6d9b",
       "bytes": 29915
@@ -190,5 +340,6 @@
       "sha256": "96d0aed779f68437416d7424b44760b38c18e723a3c7ef9171dd8c463fd92305",
       "bytes": 3749
     }
-  ]
+  ],
+  "scope": "Final source/evidence bytes. Repeated branch tests are invocations, not unique behaviors. Runtime keys, backups, tools and databases excluded."
 }

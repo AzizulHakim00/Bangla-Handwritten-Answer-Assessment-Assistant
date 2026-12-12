@@ -1,0 +1,60 @@
+{
+  "host": "https://bangla-assessment-demo.onrender.com",
+  "checked_at_utc": "2026-12-12T01:25:28.958969+00:00",
+  "scope": "Five anonymous GET requests; no service changes or provider calls in this check",
+  "source_commit": "59a3171de93a373f3637893a224fe94bcb00ab19",
+  "checks": [
+    {
+      "path": "/dataset",
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "seconds": 0.124,
+      "final_url": "https://bangla-assessment-demo.onrender.com/dataset",
+      "dataset_markup": true
+    },
+    {
+      "path": "/samples/dataset.json",
+      "status": 200,
+      "content_type": "application/json",
+      "seconds": 0.097,
+      "final_url": "https://bangla-assessment-demo.onrender.com/samples/dataset.json",
+      "sample_count": 2
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "content_type": "text/html;charset=UTF-8",
+      "seconds": 0.085,
+      "final_url": "https://bangla-assessment-demo.onrender.com/login",
+      "public_demo_metadata": true,
+      "isolated_demo_metadata": true,
+      "csp": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "hsts": "max-age=31536000 ; includeSubDomains",
+      "x_frame_options": "SAMEORIGIN"
+    },
+    {
+      "path": "/api/workspace",
+      "status": 401,
+      "content_type": "application/json",
+      "seconds": 0.117,
+      "final_url": "https://bangla-assessment-demo.onrender.com/api/workspace"
+    },
+    {
+      "path": "/js/app.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "seconds": 0.139,
+      "final_url": "https://bangla-assessment-demo.onrender.com/js/app.js",
+      "sha256": "bf3d6f3c7cd3a70d721a6295bad56f9d6fb28b1a0d1e088120f6d4458d34effd",
+      "matches_deployed_source_commit": true
+    }
+  ],
+  "cookie_flags": [
+    {
+      "name": "JSESSIONID",
+      "secure": true,
+      "http_only": true,
+      "same_site": "Lax"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "preserved": "Source, logs, tools, APK and ignored disposable database/backup files",
+  "status": "PASS",
+  "stopped_synthetic_processes": [
+    3348,
+    7404,
+    12788,
+    13908,
+    25812,
+    15240
+  ],
+  "production_changes": "none",
+  "android_native_cleanup": {
+    "emulator": "emulator-5560 shut down; user AVDs untouched",
+    "stopped_processes": [
+      21024,
+      16076
+    ],
+    "utc": "2026-12-12T01:31:37.5314266Z"
+  }
+}

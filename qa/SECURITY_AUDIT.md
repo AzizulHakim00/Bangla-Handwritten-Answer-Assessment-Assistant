@@ -1,5 +1,7 @@
 # Security audit
 
+Follow-up: [PRODUCTION_FOLLOWUP.md](PRODUCTION_FOLLOWUP.md) records the newer framework migration, actual handwriting findings, Android signing and upgrade/rollback evidence. The earlier run details below are historical.
+
 Scope: source review and synthetic isolated tests, not a production penetration-test attestation. No real credentials, institutional records or external AI inputs were used. Known evaluator-integrity P1 defects are fixed; general production approval remains withheld.
 
 ## Verified controls

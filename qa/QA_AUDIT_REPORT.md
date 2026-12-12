@@ -1,5 +1,7 @@
 # Product 33 engineering audit
 
+Follow-up: [PRODUCTION_FOLLOWUP.md](PRODUCTION_FOLLOWUP.md) records the newer framework migration, actual handwriting findings, Android signing and upgrade/rollback evidence. The earlier run details below are historical.
+
 Audit started 2026-12-11 and continued 2026-12-12 (Asia/Dhaka). Verdict: **NOT READY for institutional production approval**. Substantial synthetic engineering verification passes; remaining institutional, signing, platform and exhaustive-coverage gates are explicitly recorded below and in RELEASE_READINESS.md.
 
 ## Source snapshots and isolation
@@ -27,7 +29,7 @@ The feature matrix identifies 54 behavior groups and covers those groups rather 
 - Fixed all four evaluator integrity defects; added strict schema, label, duration and threshold validation, duplicate-JSON rejection and numeric-overflow handling. Fourteen evaluator tests pass.
 - Fixed the mobile verifier's hardcoded school reviewer identities; the corrected client completes the lifecycle against both mobile and newer main backends.
 - Made the password-only login test explicitly independent of inherited demo-mode environment variables. This preserves its original assertions and the separate demo-login tests.
-- Updated Spring Boot 3.5.7 → 3.5.16, PDFBox 3.0.5 → 3.0.8, and compatible Jackson 2.21.9, Tomcat 10.1.63 and Log4j 2.25.6 patches on all three QA branches. Final OSV output still contains three conditional Spring advisories; see SECURITY_AUDIT.md.
+- Updated Spring Boot 3.5.7 â†’ 3.5.16, PDFBox 3.0.5 â†’ 3.0.8, and compatible Jackson 2.21.9, Tomcat 10.1.63 and Log4j 2.25.6 patches on all three QA branches. Final OSV output still contains three conditional Spring advisories; see SECURITY_AUDIT.md.
 - Added independent public-demo Chromium/WebKit acceptance and CI artifacts. Added 25 count-combination practice-pack tests and three invalid-input tests; generated PDFs are parsed/rendered and ground-truth mappings checked.
 - Retained institutional browser screenshots/traces and Java test reports in CI. Mobile CI now executes backend tests with native OCR/replica-set integration rather than skipped-test packaging.
 - Added reproducible bounded performance, dependency-reporting and isolated encrypted recovery scripts.
@@ -42,4 +44,4 @@ Encrypted recovery restored 43 synthetic records across six collections, indexes
 
 Final executable-code CI is green for main, public demo, Android/live mobile API and institutional browser suites on all three branches. Exact revisions and the separate iOS run are linked in CI_RESULTS.md. Source-history secret scanning is clean after the one documented synthetic-filename false-positive rule.
 
-Android native Teacher→Marker→Moderator workflow, camera/import, saved draft recovery, approval, ZIP export and trusted native verification passed on the isolated API 36 emulator. Hosted public HTTPS/session flags and two bounded live Groq text/practice requests passed; hosted source remains the original unpatched public revision. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md for exact scope.
+Android native Teacherâ†’Markerâ†’Moderator workflow, camera/import, saved draft recovery, approval, ZIP export and trusted native verification passed on the isolated API 36 emulator. Hosted public HTTPS/session flags and two bounded live Groq text/practice requests passed; hosted source remains the original unpatched public revision. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md for exact scope.

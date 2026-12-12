@@ -1,0 +1,21 @@
+# Production readiness follow-up — 2026-12-12
+
+This follow-up supersedes the earlier dependency, handwriting, signing and upgrade/rollback limitations where new evidence is listed. It does not grant institutional acceptance or represent a deployment.
+
+Gate | New work and evidence | Current conclusion
+--- | --- | ---
+Three conditional Spring advisories | Migrated all three QA branches to Spring Boot 4.0.10 / Framework 7.0.11, Jackson 3.1.8 and Tomcat 11.0.27; adapted request defaults, security-factor assertions, JSON APIs and Mongo configuration | Fixed versions replace the affected 6.2.19 packages; fresh unsuppressed dependency CI required
+Regression compatibility | Main 82, public 113, mobile 79 Java invocations PASS, native OCR and replica-set tests enabled, zero skips | PASS locally; final-code browser/security CI tracked on the PRs
+Real public handwriting | Entire 53-case held-out split, 46 writers, publisher's writer-disjoint splits verified; pinned dataset/model and per-image hashes in `evidence/handwriting-public-benchmark.json` | Local OCR accuracy is poor: CER 88.19%, WER 133.89%, 7/53 empty predictions. This is a failed accuracy finding, not a passed institutional gate
+Android signing | Dedicated RSA-4096 upload identity generated locally with owner/SYSTEM-only access; direct Flutter release build and certificate verified; missing-key release fails and explicit disposable-QA mode succeeds | Build/signing guard PASS; key-custody/distribution acceptance remains an owner responsibility
+Upgrade and rollback | Fresh synthetic snapshot copy: Boot 3 baseline → Boot 4 → new mobile review/approval/appeal/export writes → Boot 3 rollback | PASS: original hashes, saved marks and old/new trusted signatures verified; startup observations 8.108 / 7.488 / 12.755 seconds, not contractual RTO/RPO
+Physical devices / Apple signing | User reports none available; ADB shows no connected device | Cannot claim physical-device acceptance or Apple distribution signing
+Institutional policy and live vision | No named institution, approved marking labels/thresholds, retention/RTO/RPO agreement or locally available provider credential was identified | Public text/practice connectivity is already proven; institutional vision/marking and acceptance remain unverified
+
+The public benchmark is [ashrafulsohan/bengali-handwritten-text](https://huggingface.co/datasets/ashrafulsohan/bengali-handwritten-text), revision `f3dc369ea79c80619d6c8e1a8ad1e00160320e72`, licensed CC-BY-NC-4.0 and used only for this noncommercial research evaluation. Raw handwriting, transcriptions and demographic metadata are retained only in ignored audit runtime storage. No training, threshold tuning or post-hoc passing criterion was used. WER can exceed 100% because insertions count as errors. These literary-text lines do not establish school-answer grading accuracy.
+
+The result supports keeping source inspection, human transcription verification and independent moderation mandatory. A different OCR/vision candidate must be measured on appropriate held-out labels before an accuracy claim. Existing synthetic tests and successful native exports do not override this result.
+
+Dependency checks now remove stale reports before querying OSV and fail on missing responses or any reported advisory (`--require-clean`). Neither an unavailable scan nor a clean package scan is institutional risk acceptance. The hosted public demo remains on its original revision; no source branch was merged or deployed.
+
+Private Android key material is excluded by `mobile/.gitignore`. It must be transferred to the owner's approved secret storage with a tested recovery process before distribution; do not put passwords or keystores in PRs, logs or release artifacts. Apple distribution still requires an owner-controlled Apple Developer team and provisioning setup.

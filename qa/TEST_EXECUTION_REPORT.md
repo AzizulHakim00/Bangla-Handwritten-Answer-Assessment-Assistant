@@ -1,6 +1,8 @@
 # Test execution report
 
-Executed 2026-12-11–12, Windows x64, Java 21.0.8, Maven 3.9.12, Python 3.13, Node 22.14.0 for isolated npm tools, Playwright 1.57.0, Flutter 3.50.1/Dart 3.14.0, MongoDB 8.0.4 replica set `p33`, Tesseract 5.5.0.20241111 with best Bengali script data and Noto Sans Bengali. Java 23 initial runs are retained as baseline evidence; final Java runs use 21.
+Follow-up: [PRODUCTION_FOLLOWUP.md](PRODUCTION_FOLLOWUP.md) records the newer framework migration, actual handwriting findings, Android signing and upgrade/rollback evidence. The earlier run details below are historical.
+
+Executed 2026-12-11â€“12, Windows x64, Java 21.0.8, Maven 3.9.12, Python 3.13, Node 22.14.0 for isolated npm tools, Playwright 1.57.0, Flutter 3.50.1/Dart 3.14.0, MongoDB 8.0.4 replica set `p33`, Tesseract 5.5.0.20241111 with best Bengali script data and Noto Sans Bengali. Java 23 initial runs are retained as baseline evidence; final Java runs use 21.
 
 ## Final local runs
 
@@ -57,4 +59,4 @@ Individual blocked/unexecuted scenario counts are not established for the exhaus
 
 ## Additional native and hosted evidence
 
-Native Android emulator journey passed: three roles, camera/file picker, manual review, saved draft recovery, approval, signed export and trusted VALID verification; landscape, 1.3 text scale and background/resume exercised. Driver mistakes/retries are retained in android-ui-actions.txt. iOS final-code build/simulator startup passed in CI. Five anonymous hosted GETs and two bounded synthetic public Groq requests passed, including 1×1 generated pack download/render/map validation. These scenario groups are additional to the 300 automated test invocations. Hosted QA patches were not deployed. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md.
+Native Android emulator journey passed: three roles, camera/file picker, manual review, saved draft recovery, approval, signed export and trusted VALID verification; landscape, 1.3 text scale and background/resume exercised. Driver mistakes/retries are retained in android-ui-actions.txt. iOS final-code build/simulator startup passed in CI. Five anonymous hosted GETs and two bounded synthetic public Groq requests passed, including 1Ã—1 generated pack download/render/map validation. These scenario groups are additional to the 300 automated test invocations. Hosted QA patches were not deployed. See MOBILE_QA_REPORT.md and DEPLOYMENT_CHECKLIST.md.

@@ -16,7 +16,7 @@ class ReaderTest(unittest.TestCase):
     @patch.object(recognize, "estimate_skew", return_value=0)
     def test_padding_maps_line_back_to_original_image(self, _):
         reader = self.reader([(25, 25, 225, 125)], [("বাংলা", .75)])
-        _, rows = reader.read(np.full((100, 200), 255, dtype=np.uint8))
+        _, rows = reader.read(np.full((100, 200), 255, dtype=np.uint8), "padded")
         self.assertEqual([0, 0, 1, 1], rows[0]["box"])
         self.assertEqual(75, rows[0]["confidence"])
 
@@ -31,6 +31,17 @@ class ReaderTest(unittest.TestCase):
         reader = self.reader([(0, 0, 100, 50), (0, 50, 100, 100)], [("বাংলা", .9)])
         with self.assertRaisesRegex(ValueError, "Incomplete"):
             reader.read(np.zeros((100, 100), dtype=np.uint8))
+
+    def test_fragments_keep_separate_baselines(self):
+        boxes = [(75, 12, 140, 32), (0, 10, 70, 30), (0, 50, 140, 70)]
+        self.assertEqual([[0, 50, 140, 70], [0, 10, 140, 30]], recognize.join_fragments(boxes))
+
+    @patch.object(recognize, "estimate_skew", return_value=0)
+    def test_disagreement_flags_a_high_confidence_line(self, _):
+        reader = self.reader([(0, 0, 100, 50)], [(word, .95) for word in ("abc", "abc", "abd", "abe", "abf")])
+        _, rows = reader.read(np.full((100, 100), 255, dtype=np.uint8))
+        self.assertEqual("abc", rows[0]["text"])
+        self.assertLess(rows[0]["confidence"], 80)
 
     def test_invalid_confidence_is_rejected(self):
         for confidence in (float("nan"), float("inf"), -1, 1.1):

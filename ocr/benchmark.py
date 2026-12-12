@@ -48,7 +48,7 @@ def benchmark(folder, mode, engine):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
-    parser.add_argument("modes", nargs="+", choices=["padded", "auto", "contrast", "crop"])
+    parser.add_argument("modes", nargs="+", choices=["balanced", "padded", "auto", "contrast", "crop"])
     args = parser.parse_args()
     reader = Reader()
     for mode in args.modes:

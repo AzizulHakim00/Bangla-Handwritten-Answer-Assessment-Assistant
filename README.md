@@ -4,7 +4,7 @@ Academic assessment prototype for Southeast University’s Cryptography and Netw
 
 ## Free local handwriting review
 
-[Run the offline Windows reader or enable the Orus worker](ocr/README.md). The optional noncommercial CPU model needs no API key. On the same 53 public handwriting images the measured character error rate was 25.24% versus 88.19% in the earlier Tesseract run. Word error remained 82.56%. Check every draft against its source before marking. The default Compose setup retains Tesseract.
+[Run the offline Windows reader or enable the Orus worker](ocr/README.md). The optional noncommercial CPU model needs no API key. On the same 53 public handwriting images the measured character error rate was 13.46% with balanced Orus v2 versus 25.24% with padded Orus and 88.19% in the earlier Tesseract run. Word error fell from 82.56% to 39.62%. Check every draft against its source before marking. The default Compose setup retains Tesseract.
 
 ## Optional Groq assessment pilot
 

@@ -16,7 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class OcrWorker {
-    public static final String MODEL = NativeOcr.ORUS ? "orus-61c1d7dd-padded-v1" : "tesseract-bengali-script-psm6-180dpi-v2";
+    public static final String MODEL = NativeOcr.ORUS ? "orus-61c1d7dd-balanced-v2" : "tesseract-bengali-script-psm6-180dpi-v2";
     public static final String MANUAL = "Review the original and transcribe or mark it manually.";
     private final WorkspaceService workspaces;
     private final DocumentService documents;

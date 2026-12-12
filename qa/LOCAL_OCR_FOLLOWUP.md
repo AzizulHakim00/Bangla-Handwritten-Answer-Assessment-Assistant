@@ -2,7 +2,15 @@
 
 Reviewed PR #6 at `05d60a465af67eee524f89758a0e1423804f7925`, preserving its integrated mobile client, spatial workspace and opt-in noncommercial Orus engine. The source `main`, public deployment and mobile branches are unchanged. This follow-up is proposed separately against the feature branch.
 
-## Completed locally
+## Balanced Orus v2
+
+The desktop reader and opt-in Orus worker now group nearby fragments of a single handwritten line, use a smaller detector input for landscape crops, and compare five vertical margins. They select an observed reading by agreement and confidence, then remove spaces before common punctuation. A line without majority agreement gets a review score capped at 79%. Treat the displayed score as a review aid, not a calibrated probability. Check the original for omissions, especially on tables and multi-column pages. The default application engine remains Tesseract.
+
+Settings were selected on 49 validation images (12.70% character error, 40.46% word error). On the same 53 hash-checked public test images from 46 writers, character errors fell from 1,376 to 734 out of 5,452 reference characters (25.24% to 13.46%). Word error fell from 82.56% to 39.62%. All samples returned text and 49 had at least one review flag. Runtime rose from 4.8 to 11.06 seconds on this machine, excluding model loading. This is a repeated public benchmark, with unknown upstream training overlap. Real exam accuracy and marking quality remain unverified.
+
+Reproduce with `python ocr/benchmark.py data/test balanced` after setup. The previous `padded` mode remains available for comparison. See `qa/evidence/orus-balanced-validation.json` and `qa/evidence/orus-balanced-test.json`. Finish queued jobs before switching versions. The new engine identifier keeps earlier drafts distinguishable.
+
+## Earlier padded model checks
 
 - Recreated all 53 held-out inputs from the earlier local benchmark, checked every image hash, and reused its reference labels only for scoring. The padded engine reproduced **1,376 edits / 5,452 characters = 25.2384% CER**, **82.5607% WER**, zero empty outputs and 36 flagged samples, exactly matching PR #6. See [orus-reproduction.json](evidence/orus-reproduction.json). This repeats a public literary-handwriting benchmark; it does not establish exam-marking accuracy or unknown upstream training overlap.
 - Fixed explicit crop mode returning no reading for square inputs. It now reads the complete selected crop regardless of aspect ratio. The default padded benchmark behavior is unchanged.

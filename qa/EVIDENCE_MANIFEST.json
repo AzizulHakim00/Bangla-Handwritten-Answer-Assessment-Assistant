@@ -52,8 +52,8 @@
     },
     {
       "path": "qa/FEATURE_INVENTORY.md",
-      "sha256": "ec2b3e54350b494e8a53be6ecc92d481bf3875a97932f25e280ca76b2b4020fe",
-      "bytes": 12958
+      "sha256": "b2897affd9ccb5668f137d0b33a5ff6bbaf047a2862591510bbbefdf81a2c7d6",
+      "bytes": 12683
     },
     {
       "path": "qa/FOLLOWUP_CHANGED_FILES.json",
@@ -81,6 +81,11 @@
       "bytes": 4461
     },
     {
+      "path": "qa/PrepareVisionInputs.java",
+      "sha256": "46a229e63572bde28ff0eda2f420ea691bb4a8f8468fc2bbb5e8fdbf81f85960",
+      "bytes": 1406
+    },
+    {
       "path": "qa/QA_AUDIT_REPORT.md",
       "sha256": "1d6b9de4cd8aebea1a00faa0ae8fb63b630ce18e943737a5dc44f6f12bea9916",
       "bytes": 8358
@@ -104,6 +109,11 @@
       "path": "qa/TEST_EXECUTION_REPORT.md",
       "sha256": "a065b5aa568b8735841ddc57116efa7d82c725cf948566499eaec72523987ce3",
       "bytes": 7375
+    },
+    {
+      "path": "qa/VISION_PROVIDER_VALIDATION.md",
+      "sha256": "03d8ddc969d8bd2bad0179fdf8805487ff766e194cb7bfb42c3ffbf286a2af5b",
+      "bytes": 2726
     },
     {
       "path": "qa/android_ui.py",
@@ -281,6 +291,11 @@
       "bytes": 243860
     },
     {
+      "path": "qa/evidence/live-provider-smoke.json",
+      "sha256": "608a18f257cfa774e8ca69b3fa56773d6e2f7d4a5469d5d46098ea1c6bffcea9",
+      "bytes": 1334
+    },
+    {
       "path": "qa/evidence/maven-native-mongo.txt",
       "sha256": "428927607c13f938a446a778c52cc076e23ef9ee1c26fe56dcf02486fed313c6",
       "bytes": 36944
@@ -389,6 +404,16 @@
       "path": "qa/hosted_readonly.py",
       "sha256": "f8369fa7a076e8f7a815f699c9b9d2c28de12996b8783752872d26c415c12736",
       "bytes": 2769
+    },
+    {
+      "path": "qa/live_handwriting_benchmark.py",
+      "sha256": "e6fa6a858b983e09c49dc8566f2a382501ed810884a56fdbedfada2941d5c52b",
+      "bytes": 6787
+    },
+    {
+      "path": "qa/live_provider_smoke.py",
+      "sha256": "8c37b9aac985464bd7f56f3054706f18857cdb74db89b9d48160f8821c2e8c66",
+      "bytes": 5566
     },
     {
       "path": "qa/performance.cjs",

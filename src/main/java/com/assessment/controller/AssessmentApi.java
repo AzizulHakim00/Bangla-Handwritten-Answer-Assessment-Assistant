@@ -163,6 +163,7 @@ public class AssessmentApi {
     @PostMapping("/uploads") public Workspace upload(@RequestParam long version, @RequestParam String exam,
         @RequestParam("files") List<MultipartFile> files,
         @RequestParam(defaultValue="0") int maskHeaderPercent,
+        @RequestParam(defaultValue="") String maskRegions,
         @RequestParam(defaultValue="false") boolean maskConfirmed, @RequestParam(required = false) String[] candidateTokens,
         @RequestParam(required = false) String marker, @RequestParam(required = false) String moderator,
         @RequestParam(required = false) Integer rubricQuestion, @RequestParam(required = false) String rubricVersion,
@@ -206,10 +207,8 @@ public class AssessmentApi {
                 script.put("encryptionVersion", 1);
                 script.put("mime", mime);
                 script.put("pages", pages);
-                if (maskHeaderPercent > 0) {
-                    script.put("maskHeaderPercent", maskHeaderPercent);
-                    script.put("maskConfirmedBy", principal.getName());
-                }
+                IdentityMask.configure(script, pages, maskHeaderPercent, maskRegions, maskConfirmed,
+                    accounts.maskingRequired(), principal.getName());
                 script.put("size", bytes.length);
                 script.put("status", "To Review");
                 script.put("remarks", "");
@@ -340,7 +339,7 @@ public class AssessmentApi {
 
     @GetMapping("/scripts/{id}/document") public ResponseEntity<byte[]> document(@PathVariable String id) throws Exception {
         var script = WorkspaceService.script(service.read(), id);
-        if (script.containsKey("maskHeaderPercent") && !"TEACHER".equals(AccessScope.role()))
+        if ((accounts.maskingRequired() || IdentityMask.active(script)) && !"TEACHER".equals(AccessScope.role()))
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Use the anonymized page viewer");
         boolean pdf = "application/pdf".equals(script.get("mime"));
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(script.get("mime").toString()))

@@ -28,6 +28,8 @@ public final class AccessScope {
 
     public static boolean visible(Map<String, Object> script) {
         String role = role();
+        if (("MARKER".equals(role) || "MODERATOR".equals(role))
+            && authority("MASK_", "").equals("REQUIRED") && !IdentityMask.covered(script)) return false;
         if ("MARKER".equals(role)) return assigned(script, "marker");
         if ("MODERATOR".equals(role)) return assigned(script, "moderator");
         return true;
@@ -44,7 +46,7 @@ public final class AccessScope {
     }
 
     public static boolean canRunMarkerJob(InstitutionAccounts accounts, String tenant, Map<String, Object> script, Object requester) {
-        return requester instanceof String email && tenant.equals(script.getOrDefault("tenant", tenant))
+        return (!accounts.maskingRequired() || IdentityMask.covered(script)) && requester instanceof String email && tenant.equals(script.getOrDefault("tenant", tenant))
             && !List.of("Approved", "Pending Moderation").contains(java.util.Objects.toString(script.get("status"), ""))
             && assigned(script, "marker", email, tenant)
             && accounts.members().stream().anyMatch(account -> account.active() && "MARKER".equals(account.role())

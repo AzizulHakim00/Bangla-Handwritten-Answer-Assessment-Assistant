@@ -564,6 +564,10 @@ class _ScriptSetupState extends State<ScriptSetup> {
       : integer(widget.script?['rubricScope'], -1);
   late String? marker = initialAssignee('MARKER', 'marker');
   late String? moderator = initialAssignee('MODERATOR', 'moderator');
+  final maskHeader = TextEditingController(text: '0');
+  final maskRegions = TextEditingController();
+  bool maskConfirmed = false;
+
   final selected = <(LocalFile, TextEditingController)>[];
   final retired = <TextEditingController>[];
   bool busy = false;
@@ -595,6 +599,8 @@ class _ScriptSetupState extends State<ScriptSetup> {
 
   @override
   void dispose() {
+    maskHeader.dispose();
+    maskRegions.dispose();
     for (final (file, controller) in selected) {
       DeviceFiles.discard(file);
       controller.dispose();
@@ -622,6 +628,7 @@ class _ScriptSetupState extends State<ScriptSetup> {
         }
         return;
       }
+      maskConfirmed = false;
       setState(
         () => selected.addAll(
           files.map((file) => (file, TextEditingController())),
@@ -661,6 +668,11 @@ class _ScriptSetupState extends State<ScriptSetup> {
             [
               MapEntry('version', '${workspace.version}'),
               MapEntry('exam', exam!),
+              ...identityFields(
+                maskHeader.text,
+                maskRegions.text,
+                maskConfirmed,
+              ),
               if (scope != -1) MapEntry('rubricQuestion', '$scope'),
               if (option?.version != null)
                 MapEntry('rubricVersion', option!.version!),
@@ -777,6 +789,39 @@ class _ScriptSetupState extends State<ScriptSetup> {
                 ],
               ),
               const Text('PDF, PNG or JPEG. Up to 20 MB per file.'),
+              TextField(
+                controller: maskHeader,
+                enabled: !busy,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Hide top of every page (0–50%)',
+                ),
+                onChanged: (_) => setState(() => maskConfirmed = false),
+              ),
+              TextField(
+                controller: maskRegions,
+                enabled: !busy,
+                maxLines: 3,
+                maxLength: 64000,
+                decoration: const InputDecoration(
+                  labelText: 'Page-specific masks',
+                  hintText: '1,5,0,60,12',
+                ),
+                onChanged: (_) => setState(() => maskConfirmed = false),
+              ),
+              const Text(
+                'One box per line. Enter page, left, top, width, height. Pages start at 1. Use whole percentages from the top left. All files share the layout. Institutions require coverage on every page.',
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text(
+                  'I checked every page. All identifiers are covered and no answer is hidden.',
+                ),
+                value: maskConfirmed,
+                onChanged: busy
+                    ? null
+                    : (v) => setState(() => maskConfirmed = v ?? false),
+              ),
               for (final entry in selected)
                 ListTile(
                   key: ObjectKey(entry.$2),
@@ -796,6 +841,7 @@ class _ScriptSetupState extends State<ScriptSetup> {
                         : () {
                             DeviceFiles.discard(entry.$1);
                             setState(() {
+                              maskConfirmed = false;
                               selected.remove(entry);
                               retired.add(entry.$2);
                             });
@@ -822,4 +868,23 @@ class _ScriptSetupState extends State<ScriptSetup> {
       ],
     );
   }
+}
+
+List<MapEntry<String, String>> identityFields(
+  String header,
+  String boxes,
+  bool confirmed,
+) {
+  final percent = header.trim().isEmpty ? 0 : int.tryParse(header.trim());
+  if (percent == null || percent < 0 || percent > 50) {
+    throw const ApiError(400, 'Enter a whole header percentage from 0 to 50.');
+  }
+  if ((percent > 0 || boxes.trim().isNotEmpty) && !confirmed) {
+    throw const ApiError(400, 'Confirm the identity masks before uploading.');
+  }
+  return [
+    MapEntry('maskHeaderPercent', '$percent'),
+    MapEntry('maskRegions', boxes.trim()),
+    MapEntry('maskConfirmed', '$confirmed'),
+  ];
 }

@@ -258,7 +258,7 @@ function review(){
       <button class="icon-button" data-action="next-page" aria-label="Next Page" ${shownPage>=pages?'disabled':''}>${icon('chevron')}</button>
       <button class="icon-button" data-action="expand" aria-label="Expand answer">${icon('expand')}</button></div>
       <div class="paper-scroll"><div class="evidence-page"><img id="review-image" class="original-image" data-page-url="/api/scripts/${parent.id}/pages/${shownPage}" alt="Original handwritten answer page"><div class="evidence-highlight" aria-hidden="true" hidden></div></div></div>
-      ${parent.maskHeaderPercent&&!teacher()?'<span class="sample-caption">Identity header hidden on each page</span>':`<a class="sample-caption" href="/api/scripts/${parent.id}/document" target="_blank" rel="noopener">Download original document</a>`}
+      ${(parent.originalRestricted||parent.maskHeaderPercent||parent.maskRegions)&&!teacher()?'<span class="sample-caption">Protected page view</span>':`<a class="sample-caption" href="/api/scripts/${parent.id}/document" target="_blank" rel="noopener">Download original document</a>`}
       ${regions.length?`<div class="document-tools">${regions.map((r,i)=>`<button class="button secondary" data-region="${i}">Region ${i+1} · Page ${r.page}</button>`).join('')}</div>`:''}
       ${canSegment()?`<div class="document-tools review-document-actions">
         ${btn('Add Answer Region','select-region','expand',true)}
@@ -372,7 +372,9 @@ function upload(){
       <input id="files" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple required></label>
       <div id="file-list"></div><p class="notice">Use candidate codes. Remove identifying details outside the header before upload.</p>
       <label>Hide the top of every page (%)<input id="mask-percent" type="number" min="0" max="50" step="1" value="0"></label>
-      <label><input type="checkbox" id="mask-confirm"> I checked every page. The hidden area contains no answers.</label>
+      <label>Page-specific masks<textarea id="mask-regions" maxlength="64000" rows="3" placeholder="1,5,0,60,12"></textarea></label>
+      <small>One box per line. Enter page, left, top, width, height. Pages start at 1. Use whole percentages from the top left. The same layout applies to every file. Institutions require coverage on every page.</small>
+      <label><input type="checkbox" id="mask-confirm"> I checked every page. All identifiers are covered and no answer is hidden.</label>
       <p class="small muted">Use 0 for already anonymized scans. Only teachers can download a masked script’s original.</p>
       <div class="form-actions">${link('Cancel','/scripts','',true)}<button class="button" type="submit">${icon('upload')} Upload Scripts</button></div>
     </form></section>`,'Scripts');
@@ -850,7 +852,11 @@ document.addEventListener('input',event=>{
   if(target.classList.contains('award-score'))updateReviewTotal();
   if(target.id==='search')$('#script-table').innerHTML=table(filteredScripts());
 });
+document.addEventListener('input',event=>{
+  if(['files','mask-percent','mask-regions'].includes(event.target.id))$('#mask-confirm').checked=false;
+});
 document.addEventListener('change',event=>{
+  if(event.target.id==='files')$('#mask-confirm').checked=false;
   const target=event.target;
   if(location.pathname==='/rubrics'&&target.name==='exam'){rubricExam=target.value;rubricQuestion=1;rememberRubric();render()}
   if(target.id==='report-exam'){
@@ -923,6 +929,7 @@ document.addEventListener('submit',async event=>{
         }
         d.append('marker',form.elements.marker.value);d.append('moderator',form.elements.moderator.value);
         d.append('maskHeaderPercent',$('#mask-percent').value||'0');
+        d.append('maskRegions',$('#mask-regions').value);
         d.append('maskConfirmed',String($('#mask-confirm').checked));
         [...$('#files').files].forEach(file=>d.append('files',file));
         const tokens=[...form.querySelectorAll('[name=candidate-token]')].map(input=>input.value.trim());

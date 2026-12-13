@@ -1,5 +1,8 @@
 services:
   app:
+    build:
+      dockerfile: Dockerfile
+      target: release
     environment:
       ASSESSMENT_USAGE: commercial
       ASSESSMENT_DISABLE_DEMO: "true"

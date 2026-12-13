@@ -300,6 +300,11 @@ async function main() {
     await teacher.locator('#upload-exam').selectOption({ label: examName + ' · P33-' + key });
     await teacher.locator('select[name=rubricScope]').selectOption('all');
     await teacher.locator('#files').setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from(raster, 'base64') });
+    await teacher.locator('#mask-regions').fill('1,0,0,10,5');
+    await teacher.locator('#mask-confirm').check();
+    await teacher.locator('#mask-percent').fill('1');
+    assert.equal(await teacher.locator('#mask-confirm').isChecked(), false);
+    await teacher.locator('#mask-confirm').check();
     await teacher.getByLabel('Candidate code for file 1').fill('BD-' + key);
     await teacher.getByRole('button', { name: 'Upload Scripts' }).click();
     await teacher.waitForURL(url => url.pathname === '/scripts' && url.searchParams.has('exam'));
@@ -314,6 +319,8 @@ async function main() {
     await marker.getByRole('heading', { name: 'Review & Assess Answer' }).waitFor();
     assert.ok(await marker.locator('.workbench').evaluate(el =>
       el.querySelector('.document').getBoundingClientRect().right <= el.querySelector('.transcription').getBoundingClientRect().left));
+    assert.equal(await marker.getByText('Download original document').count(), 0);
+    assert.equal((await marker.request.get(base + '/api/scripts/' + scriptId + '/document')).status(), 403);
     await marker.waitForFunction(() => document.querySelector('#review-image')?.naturalWidth > 0);
     await marker.locator('#review-image').evaluate(image => window.acceptanceOriginalPage = image);
     await marker.getByRole('tab', { name: 'Rubric & Score' }).click();

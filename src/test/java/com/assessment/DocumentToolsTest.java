@@ -149,6 +149,8 @@ class DocumentToolsTest {
             graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
             graphics.setColor(Color.BLACK);
             var font = new Font("Noto Sans Bengali", Font.PLAIN, 48);
+            String localFont = System.getenv("P33_BENGALI_FONT");
+            if (localFont != null) font = Font.createFont(Font.TRUETYPE_FONT, new java.io.File(localFont)).deriveFont(48f);
             assertEquals(-1, font.canDisplayUpTo(bengali), "Install Noto Sans Bengali for the OCR test");
             graphics.setFont(font);
             graphics.drawString(bengali, 55, 90);

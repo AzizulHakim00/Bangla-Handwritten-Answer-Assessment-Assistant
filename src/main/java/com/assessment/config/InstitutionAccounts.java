@@ -13,11 +13,18 @@ public class InstitutionAccounts {
 
     // The prefix is outside the namespace of configurable institutional tenants.
     static final String DEMO_TENANT = "_assessment_demo";
+    private final boolean maskingRequired;
+    public boolean maskingRequired() { return maskingRequired; }
     private final List<Member> members;
     private final Map<String, String> demoPasswords;
 
     public InstitutionAccounts(Environment env) throws IOException {
         String configured = env.getProperty("ASSESSMENT_ACCOUNTS_JSON", "");
+        maskingRequired = env.matchesProfiles("institutional", "pilot", "commercial")
+            || env.getProperty("ASSESSMENT_INSTITUTIONAL", Boolean.class, false)
+            || !configured.isBlank() || env.getProperty("ASSESSMENT_PILOT", Boolean.class, false)
+            || env.getProperty("ASSESSMENT_REQUIRE_ANONYMIZATION", Boolean.class, false)
+            || com.assessment.AssessmentApplication.commercial(env);
         List<Member> accounts;
         if (!configured.isBlank()) {
             accounts = List.copyOf(new ObjectMapper().readValue(configured, new TypeReference<List<Member>>() {}));

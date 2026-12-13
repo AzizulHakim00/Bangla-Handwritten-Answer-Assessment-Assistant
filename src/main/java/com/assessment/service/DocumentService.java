@@ -21,6 +21,7 @@ public class DocumentService {
     public final Path storage;
     private final PrivateData encryption;
     private final WorkerClient worker;
+    private boolean requireMasks;
 
     public DocumentService(String path) throws IOException { this(path, "", "", 1, "", ""); }
 
@@ -35,6 +36,15 @@ public class DocumentService {
         Files.createDirectories(storage);
         encryption = new PrivateData(storage, key, keyVersions, activeKeyVersion);
         worker = workerUrl.isBlank() ? null : new WorkerClient(workerUrl, workerToken);
+    }
+
+    @Autowired
+    void enforceProfile(org.springframework.core.env.Environment env, com.assessment.config.InstitutionAccounts accounts) {
+        requireMasks = accounts.maskingRequired();
+        if (com.assessment.AssessmentApplication.commercial(env)) {
+            if (worker == null) throw new IllegalStateException("Commercial mode requires a private release worker");
+            worker.requireCommercial();
+        }
     }
 
     public Path path(String id) {
@@ -122,38 +132,30 @@ public class DocumentService {
     }
 
     public BufferedImage page(Map<String, Object> script, int page) throws IOException {
+        if (requireMasks && !IdentityMask.covered(script) && !"TEACHER".equals(AccessScope.role()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Identity review required");
         byte[] bytes = original(script);
         String mime = script.get("mime").toString();
         var rendered = worker == null ? localPage(bytes, mime, page)
             : image(worker.call("page", bytes, mime, page, Map.of(), 30));
-        return mask(script, rendered);
+        return IdentityMask.render(script, page, rendered);
     }
 
     static BufferedImage mask(Map<String,Object> script, BufferedImage image) {
-        if (!script.containsKey("maskHeaderPercent")) return image;
-        if (!(script.get("maskHeaderPercent") instanceof Number n) || !(n.doubleValue() >= 1 && n.doubleValue() <= 50))
-            throw bad("Invalid identity mask");
-        int height = (int) Math.ceil(image.getHeight() * n.doubleValue() / 100);
-        var safe = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
-        var graphics = safe.createGraphics();
-        try {
-            graphics.setColor(java.awt.Color.WHITE);
-            graphics.fillRect(0, 0, safe.getWidth(), safe.getHeight());
-            graphics.setClip(0, height, safe.getWidth(), safe.getHeight()-height);
-            graphics.drawImage(image, 0, 0, null);
-        } finally { graphics.dispose(); }
-        return safe;
+        return IdentityMask.render(script, 1, image);
     }
 
     NativeOcr.Reading recognize(Map<String, Object> script, Map<String, Object> region, String command, long deadline)
         throws IOException, InterruptedException {
+        if (requireMasks && !IdentityMask.covered(script))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Identity review required");
         int page = ((Number) region.get("page")).intValue();
         if (worker == null) {
             var image = localPage(original(script), script.get("mime").toString(), page, true);
-            return NativeOcr.read(command, crop(mask(script, image), region), deadline);
+            return NativeOcr.read(command, crop(IdentityMask.render(script, page, image), region), deadline);
         }
         long remaining = java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(deadline - System.nanoTime());
-        if (script.containsKey("maskHeaderPercent")) {
+        if (IdentityMask.active(script)) {
             var png = new ByteArrayOutputStream();
             ImageIO.write(page(script, page), "png", png);
             if (png.size() > 20 * 1024 * 1024) throw bad("Masked page exceeds worker limit");

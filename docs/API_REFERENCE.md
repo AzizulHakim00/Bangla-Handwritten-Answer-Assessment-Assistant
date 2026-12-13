@@ -13,3 +13,5 @@ Use session cookies and CSRF for mutations. Read /api/workspace for the scoped v
 | POST /login/demo-preference | CSRF-protected session preference on demo-eligible servers |
 
 See [controller contracts](../src/main/java/com/assessment/controller/ProductApi.java) and [QA matrix](../qa/API_TEST_MATRIX.md). Error envelope and pagination remain endpoint-specific.
+
+Upload extension for both clients — maskRegions is an optional multiline multipart string of page,left,top,width,height integer percentages. See TEACHER_GUIDE.md. Institutional accounts, pilot, commercial and explicitly restricted configurations require confirmed coverage of every page. Malformed and incomplete requests return 400. Masking any part of a script restricts original bytes to teachers. Historical unmasked scripts are withheld from institutional reviewers pending privacy review.

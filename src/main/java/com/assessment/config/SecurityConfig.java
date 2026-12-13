@@ -27,7 +27,9 @@ public class SecurityConfig {
         var users = new InMemoryUserDetailsManager();
         for (var account : accounts.members()) {
             users.createUser(User.withUsername(account.email()).password(account.passwordHash())
-                .authorities("ROLE_" + account.role(), "TENANT_" + account.tenant())
+                .authorities(accounts.maskingRequired()
+                    ? new String[]{"ROLE_" + account.role(), "TENANT_" + account.tenant(), "MASK_REQUIRED"}
+                    : new String[]{"ROLE_" + account.role(), "TENANT_" + account.tenant()})
                 .disabled(!account.active()).build());
         }
         return users;

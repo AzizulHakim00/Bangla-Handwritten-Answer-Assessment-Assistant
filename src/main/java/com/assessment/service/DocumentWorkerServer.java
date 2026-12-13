@@ -11,6 +11,14 @@ import javax.imageio.ImageIO;
 import org.springframework.web.server.ResponseStatusException;
 
 public final class DocumentWorkerServer {
+    static final String RELEASE = "p33-tesseract-release-v1";
+
+    public static void requireReleaseImage(java.nio.file.Path marker, java.nio.file.Path research) throws IOException {
+        if (NativeOcr.ORUS || java.nio.file.Files.exists(research) ||
+                !RELEASE.equals(java.nio.file.Files.readString(marker).strip()))
+            throw new IOException("Expected the Tesseract release image");
+    }
+
     private static final int MAX_UPLOAD = 20 * 1024 * 1024;
     private static final Set<String> MIME = Set.of("application/pdf", "image/png", "image/jpeg");
     private final byte[] authorization;
@@ -33,6 +41,15 @@ public final class DocumentWorkerServer {
         try (exchange) {
             String header = Objects.toString(exchange.getRequestHeaders().getFirst("Authorization"), "");
             if (!MessageDigest.isEqual(authorization, header.getBytes(StandardCharsets.US_ASCII))) {
+                send(exchange, 403, new byte[0]);
+                return;
+            }
+            boolean restricted = "commercial".equals(System.getenv("ASSESSMENT_USAGE"));
+            if ("GET".equals(exchange.getRequestMethod()) && "/profile".equals(exchange.getRequestURI().getPath())) {
+                send(exchange, restricted ? 200 : 403, restricted ? RELEASE.getBytes(StandardCharsets.US_ASCII) : new byte[0]);
+                return;
+            }
+            if (exchange.getRequestHeaders().containsKey("X-P33-Commercial") && !restricted) {
                 send(exchange, 403, new byte[0]);
                 return;
             }

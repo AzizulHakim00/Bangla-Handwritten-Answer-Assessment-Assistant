@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class WorkspacePrivacy {
-    private static final List<String> PROTECTED = List.of("ocr", "remarks", "answers", "history", "approvedSnapshot",
+    private static final List<String> PROTECTED = List.of("maskHeaderPercent", "maskRegions", "maskAllPages", "maskConfirmedBy", "ocr", "remarks", "answers", "history", "approvedSnapshot",
         "approvedRevisions", "submittedRevisions", "appeals", "automationPages");
     private final ObjectMapper json = tools.jackson.databind.json.JsonMapper.builder()
         .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();

@@ -13,3 +13,7 @@
 | G Institution | BLOCKED | Named authority, data processing and pilot approval |
 
 External blueprint pages and separate audit were unavailable. A source-by-source comparison remains required. Physical phones, Apple distribution and production key custody remain unverified. No production changes.
+
+## PR 8 engineering follow-up
+
+The seven review findings have implementation and regression coverage in this revision. The previous gate table describes the earlier baseline. Review the [follow-up evidence](PR8_REVIEW.md) and the latest [PR checks](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/pull/8/checks) before making a development merge decision. Institutional and commercial deployment remain blocked.

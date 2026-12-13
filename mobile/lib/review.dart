@@ -85,8 +85,9 @@ class _ReviewPageState extends State<ReviewPage> {
   @override
   void initState() {
     super.initState();
-    job = rows(workspace.snapshot['jobs'])
-        .lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
+    job = rows(
+      workspace.snapshot['jobs'],
+    ).lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
     page = initialPage(answer);
     loadImage();
     if (script['pages'] == null && script.isNotEmpty) {
@@ -169,8 +170,9 @@ class _ReviewPageState extends State<ReviewPage> {
             );
       await workspace.refresh();
       if (!mounted) return;
-      final fromWorkspace = rows(workspace.snapshot['jobs'])
-          .lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
+      final fromWorkspace = rows(
+        workspace.snapshot['jobs'],
+      ).lastWhere((row) => row['script_id'] == widget.id, orElse: () => {});
       setState(() {
         job = fromWorkspace['job_id'] == currentId && latest.isNotEmpty
             ? latest
@@ -494,24 +496,28 @@ class _ReviewPageState extends State<ReviewPage> {
           spacing: 8,
           runSpacing: 4,
           children: [
-            OutlinedButton.icon(
-              onPressed: busy
-                  ? null
-                  : () => perform(
-                      () => download(
-                        workspace,
-                        '$path/document',
-                        'answer-script.${switch (script['mime']) {
-                          'image/jpeg' => 'jpg',
-                          'image/png' => 'png',
-                          _ => 'pdf',
-                        }}',
-                        str(script['mime'] ?? 'application/pdf'),
+            if (workspace.teacher ||
+                (script['maskHeaderPercent'] == null &&
+                    script['maskRegions'] == null &&
+                    script['originalRestricted'] != true))
+              OutlinedButton.icon(
+                onPressed: busy
+                    ? null
+                    : () => perform(
+                        () => download(
+                          workspace,
+                          '$path/document',
+                          'answer-script.${switch (script['mime']) {
+                            'image/jpeg' => 'jpg',
+                            'image/png' => 'png',
+                            _ => 'pdf',
+                          }}',
+                          str(script['mime'] ?? 'application/pdf'),
+                        ),
                       ),
-                    ),
-              icon: const Icon(Icons.download),
-              label: const Text('Save original'),
-            ),
+                icon: const Icon(Icons.download),
+                label: const Text('Save original'),
+              ),
             if (segment)
               OutlinedButton.icon(
                 onPressed: busy || running || anyRegionRunning
@@ -589,13 +595,12 @@ class _ReviewPageState extends State<ReviewPage> {
   Widget transcription() {
     final edit = draft;
     final candidate = str(regionJob['candidate']);
-    final sourcePages = evidenceRegions(answer)
-        .map((entry) => integer(entry['page'], 1))
-        .toSet();
-    final confidence = rows(regionJob['sourceSpans'])
-        .map((span) => span['ocrConfidence'])
-        .whereType<num>()
-        .toList();
+    final sourcePages = evidenceRegions(
+      answer,
+    ).map((entry) => integer(entry['page'], 1)).toSet();
+    final confidence = rows(
+      regionJob['sourceSpans'],
+    ).map((span) => span['ocrConfidence']).whereType<num>().toList();
     final quality = confidence.isEmpty
         ? null
         : confidence.reduce((a, b) => a + b) / confidence.length;
@@ -1123,12 +1128,13 @@ class _RegionEditor extends StatefulWidget {
 }
 
 class _RegionEditorState extends State<_RegionEditor> {
-  late final Future<double> ratio = decodeImageFromList(widget.bytes)
-      .then((image) {
-        final result = image.width / image.height;
-        image.dispose();
-        return result;
-      });
+  late final Future<double> ratio = decodeImageFromList(widget.bytes).then((
+    image,
+  ) {
+    final result = image.width / image.height;
+    image.dispose();
+    return result;
+  });
   Offset? anchor;
   late Rect? selection = widget.original == null
       ? null

@@ -143,6 +143,7 @@ class _SignInPageState extends State<SignInPage> {
   final otp = TextEditingController();
   bool hide = true, extra = false, busy = false;
   String? error, demoDomain;
+  bool demoEnabled = true;
   Timer? demoDebounce;
   AssessmentApi? demoProbe;
 
@@ -193,6 +194,7 @@ class _SignInPageState extends State<SignInPage> {
   }
 
   Future<void> login([String? demoRole]) async {
+    if (demoRole != null && !demoEnabled) return;
     if (demoRole == null &&
         (email.text.trim().isEmpty || password.text.isEmpty)) {
       setState(() => error = 'Enter your school email and password.');
@@ -305,52 +307,61 @@ class _SignInPageState extends State<SignInPage> {
           Section(
             title: 'Try the demo',
             children: [
-              Text(
-                demo == 'demo.local'
-                    ? 'Choose a role in the shared test workspace.'
-                    : 'Choose a role for local testing.',
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Enable demo login'),
+                value: demoEnabled,
+                onChanged: (value) => setState(() => demoEnabled = value),
               ),
-              const SizedBox(height: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (role, label) in const [
-                    ('TEACHER', 'Teacher'),
-                    ('MODERATOR', 'Moderator'),
-                    ('MARKER', 'Marker'),
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: OutlinedButton(
-                        onPressed: busy ? null : () => login(role),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Row(
-                            children: [
-                              AssessmentIllustration(role, size: 42),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Demo $label'),
-                                    Text(
-                                      '${role.toLowerCase()}@$demo',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall,
-                                    ),
-                                  ],
+              if (demoEnabled) ...[
+                Text(
+                  demo == 'demo.local'
+                      ? 'Choose a role in the shared test workspace.'
+                      : 'Choose a role for local testing.',
+                ),
+                const SizedBox(height: 8),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (role, label) in const [
+                      ('TEACHER', 'Teacher'),
+                      ('MODERATOR', 'Moderator'),
+                      ('MARKER', 'Marker'),
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: OutlinedButton(
+                          onPressed: busy ? null : () => login(role),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Row(
+                              children: [
+                                AssessmentIllustration(role, size: 42),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Demo $label'),
+                                      Text(
+                                        '${role.toLowerCase()}@$demo',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              const Icon(Icons.chevron_right, size: 18),
-                            ],
+                                const Icon(Icons.chevron_right, size: 18),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ],
           ),
         Section(

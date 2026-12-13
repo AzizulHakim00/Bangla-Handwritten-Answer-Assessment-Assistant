@@ -51,28 +51,25 @@ void main() {
     }
   });
 
-  test(
-    'validates server origins and confines cleartext to Android local development',
-    () {
-      expect(
-        validateServer('https://school.example/').origin,
-        'https://school.example',
-      );
-      expect(validateServer(localServer).host, '127.0.0.1');
-      expect(
-        () => validateServer('http://192.168.0.4:8085'),
-        throwsA(isA<ApiError>()),
-      );
-      expect(
-        () => validateServer('https://school.example/path'),
-        throwsA(isA<ApiError>()),
-      );
-      expect(
-        () => validateServer('https://user:pass@school.example'),
-        throwsA(isA<ApiError>()),
-      );
-    },
-  );
+  test('validates server origins and confines cleartext to Android local development', () {
+    expect(
+      validateServer('https://school.example/').origin,
+      'https://school.example',
+    );
+    expect(validateServer(localServer).host, '127.0.0.1');
+    expect(
+      () => validateServer('http://192.168.0.4:8085'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(
+      () => validateServer('https://school.example/path'),
+      throwsA(isA<ApiError>()),
+    );
+    expect(
+      () => validateServer('https://user:pass@school.example'),
+      throwsA(isA<ApiError>()),
+    );
+  });
 
   test(
     'scores in hundredths and preserves the evidence order expected by Spring',
@@ -121,6 +118,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Demo Teacher'), findsOneWidget);
     expect(find.text('teacher@demo.local'), findsOneWidget);
+    final toggle = find.text('Enable demo login');
+    await tester.ensureVisible(toggle);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    for (final role in ['Teacher', 'Marker', 'Moderator']) {
+      expect(find.text('Demo $role'), findsNothing);
+    }
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Marker'), findsOneWidget);
     expect(
       tester.getTopLeft(find.text('Demo Teacher')).dy,
       greaterThan(tester.getTopLeft(find.text('Sign in').last).dy),

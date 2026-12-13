@@ -42,7 +42,13 @@ public final class LocalDemoLogin {
     }
 
     public boolean available(HttpServletRequest request) {
-        return isolatedWorkspace(request) || (localEnabled && loopback(request));
+        var session = request.getSession(false);
+        return eligible(request) && (session == null || !Boolean.FALSE.equals(session.getAttribute("demoLogin")));
+    }
+
+    public boolean eligible(HttpServletRequest request) {
+        return !env.getProperty("ASSESSMENT_DISABLE_DEMO", Boolean.class, false)
+            && (isolatedWorkspace(request) || (localEnabled && loopback(request)));
     }
 
     public boolean isolatedWorkspace(HttpServletRequest request) {

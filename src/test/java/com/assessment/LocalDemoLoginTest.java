@@ -29,6 +29,19 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LocalDemoLoginTest {
     @Autowired MockMvc mvc;
 
+    @Test void toggleIsSessionScopedAndCsrfProtected() throws Exception {
+        var session = new MockHttpSession();
+        mvc.perform(post("/login/demo-preference").session(session).param("enabled","false")).andExpect(status().isForbidden());
+        mvc.perform(post("/login/demo-preference").session(session).with(csrf()).param("enabled","false")).andExpect(status().isNoContent());
+        for (String role : new String[]{"TEACHER","MARKER","MODERATOR"})
+            mvc.perform(post("/login").session(session).with(csrf()).param("demoRole",role))
+                .andExpect(status().isNotFound()).andExpect(unauthenticated());
+        mvc.perform(get("/login").session(session)).andExpect(content().string(not(containsString("name=\"local-demo-enabled\""))));
+        mvc.perform(get("/login")).andExpect(content().string(containsString("name=\"local-demo-enabled\"")));
+        mvc.perform(post("/login/demo-preference").session(session).with(csrf()).param("enabled","true")).andExpect(status().isNoContent());
+        mvc.perform(post("/login").session(session).with(csrf()).param("demoRole","MARKER")).andExpect(authenticated());
+    }
+
     @Test void localhostShowsDemoSignIn() throws Exception {
         mvc.perform(get("http://127.0.0.1:8085/login")).andExpect(status().isOk())
             .andExpect(content().string(containsString("<meta name=\"local-demo-enabled\" content=\"true\">")));

@@ -1,0 +1,18 @@
+services:
+  app:
+    environment:
+      ASSESSMENT_USAGE: commercial
+      ASSESSMENT_DISABLE_DEMO: "true"
+      ASSESSMENT_LOCAL_DEMO: "false"
+      ASSESSMENT_DEMO_WORKSPACE: "false"
+      ASSESSMENT_LOCAL_OCR: tesseract
+      ASSESSMENT_AI_ENABLED: "false"
+      GROQ_API_KEY: ""
+      GROQ_API_FALLBACK_KEY: ""
+  worker:
+    build:
+      dockerfile: Dockerfile
+      target: release
+    environment:
+      ASSESSMENT_USAGE: commercial
+      ASSESSMENT_LOCAL_OCR: tesseract

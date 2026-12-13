@@ -258,7 +258,7 @@ function review(){
       <button class="icon-button" data-action="next-page" aria-label="Next Page" ${shownPage>=pages?'disabled':''}>${icon('chevron')}</button>
       <button class="icon-button" data-action="expand" aria-label="Expand answer">${icon('expand')}</button></div>
       <div class="paper-scroll"><div class="evidence-page"><img id="review-image" class="original-image" data-page-url="/api/scripts/${parent.id}/pages/${shownPage}" alt="Original handwritten answer page"><div class="evidence-highlight" aria-hidden="true" hidden></div></div></div>
-      <a class="sample-caption" href="/api/scripts/${parent.id}/document" target="_blank" rel="noopener">Download original document</a>
+      ${parent.maskHeaderPercent&&!teacher()?'<span class="sample-caption">Identity header hidden on each page</span>':`<a class="sample-caption" href="/api/scripts/${parent.id}/document" target="_blank" rel="noopener">Download original document</a>`}
       ${regions.length?`<div class="document-tools">${regions.map((r,i)=>`<button class="button secondary" data-region="${i}">Region ${i+1} · Page ${r.page}</button>`).join('')}</div>`:''}
       ${canSegment()?`<div class="document-tools review-document-actions">
         ${btn('Add Answer Region','select-region','expand',true)}
@@ -370,7 +370,10 @@ function upload(){
       <div class="form-grid">${assigneeSelect('Marker')}${assigneeSelect('Moderator')}</div>
       <label class="dropzone" id="dropzone">${icon('upload')}<strong>Drop answer scripts here or browse</strong><span class="muted">PDF, JPG or PNG · Up to 20 MB per file</span>
       <input id="files" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple required></label>
-      <div id="file-list"></div><p class="notice">Use candidate codes and remove student names from the scans.</p>
+      <div id="file-list"></div><p class="notice">Use candidate codes. Remove identifying details outside the header before upload.</p>
+      <label>Hide the top of every page (%)<input id="mask-percent" type="number" min="0" max="50" step="1" value="0"></label>
+      <label><input type="checkbox" id="mask-confirm"> I checked every page. The hidden area contains no answers.</label>
+      <p class="small muted">Use 0 for already anonymized scans. Only teachers can download a masked script’s original.</p>
       <div class="form-actions">${link('Cancel','/scripts','',true)}<button class="button" type="submit">${icon('upload')} Upload Scripts</button></div>
     </form></section>`,'Scripts');
 }
@@ -488,9 +491,11 @@ function login(){
       <h1>Sign In</h1>
       <p>Access your academic assessment account.</p>
       ${accountLogin}
-      ${localDemoEnabled ? `
+      ${localDemoEnabled || document.querySelector('meta[name=demo-eligible]') ? `
         <section class="login-demo" aria-labelledby="demo-title">
-          <h2 id="demo-title">Try the demo</h2>
+          <div class="demo-heading"><h2 id="demo-title">Try the demo</h2>
+          <button type="button" role="switch" id="demo-toggle" aria-label="Enable demo login" aria-checked="${localDemoEnabled}" aria-controls="demo-choices"><span></span></button></div>
+          <div id="demo-choices" ${localDemoEnabled?'':'hidden'}>
           <p>${isolatedDemoWorkspace ? 'Choose a role in the shared test workspace.' : 'Choose a role for local testing.'}</p>
           <form id="demo-login-form" class="login-demo-roles" action="/login" method="post">
             ${csrfField()}
@@ -498,7 +503,7 @@ function login(){
               <button class="button secondary demo-role" type="submit" name="demoRole" value="${role}" aria-label="Demo ${label}" aria-describedby="demo-email-${role}">
                 ${illustration(role.toLowerCase(),'role-avatar')}<span><strong>Demo ${label}</strong><small id="demo-email-${role}">${role.toLowerCase()}@${isolatedDemoWorkspace?'demo':'school'}.local</small></span>${icon('arrow')}
               </button>`).join('')}
-          </form>
+          </form></div>
         </section>` : ''}
       <button class="text-button" data-action="forgot">Forgot password?</button>
       <p class="small muted">Build ${release}</p>
@@ -917,6 +922,8 @@ document.addEventListener('submit',async event=>{
           d.append('rubricQuestion',binding.rubricQuestion);d.append('rubricVersion',binding.rubricVersion);
         }
         d.append('marker',form.elements.marker.value);d.append('moderator',form.elements.moderator.value);
+        d.append('maskHeaderPercent',$('#mask-percent').value||'0');
+        d.append('maskConfirmed',String($('#mask-confirm').checked));
         [...$('#files').files].forEach(file=>d.append('files',file));
         const tokens=[...form.querySelectorAll('[name=candidate-token]')].map(input=>input.value.trim());
         if(tokens.some(Boolean))tokens.forEach(token=>d.append('candidateTokens',token));
@@ -1084,3 +1091,28 @@ function changedDraft(){
     ||Boolean(draft.awards?.some((a,i)=>a.marks!==(awards?.[i]?.marks??null)||a.evidence!==(awards?.[i]?.evidence||'')||
       a.region!==null&&a.region!==Math.max(0,evidenceRegions(saved).findIndex(region=>sameRegion(region,awards?.[i]?.source)))));
 }
+
+document.addEventListener('click',async event=>{
+  const control=event.target.closest('#demo-toggle');
+  if(!control || control.disabled)return;
+  const enabled=control.getAttribute('aria-checked')!=='true';
+  const choices=document.querySelector('#demo-choices');
+  control.disabled=true;
+  choices.inert=true;
+  try{
+    const response=await fetch('/login/demo-preference',{method:'POST',body:new URLSearchParams({
+      enabled:String(enabled),_csrf:document.querySelector('meta[name=csrf-token]').content
+    })});
+    if(response.status!==204)throw new Error();
+    control.setAttribute('aria-checked',String(enabled));
+    choices.hidden=!enabled;
+  }catch{
+    choices.hidden=true;
+    control.setAttribute('aria-checked','false');
+    document.querySelector('#toast').textContent='Could not save demo access. Reload to check your session.';
+    window.alert('Could not save demo access. Reload to check your session.');
+  }finally{
+    choices.inert=false;
+    control.disabled=false;
+  }
+});

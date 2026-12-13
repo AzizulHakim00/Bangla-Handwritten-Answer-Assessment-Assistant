@@ -273,6 +273,7 @@ public class AiAssessment {
                 || quote.contains(UNREADABLE) || !suggestion.path("score").isNumber()) continue;
             int start = text.indexOf(quote), offset = candidate.indexOf(quote);
             if (start < 0 || offset < 0 || candidate.indexOf(quote, offset + 1) >= 0 || text.indexOf(quote, start + 1) >= 0) continue;
+            if (Suggestions.uncertainContext(text, start, start + quote.length())) continue;
             Map<?, ?> source = sourceSpan(extraction, offset, offset + quote.length());
             if (source == null) continue;
             try {

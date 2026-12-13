@@ -161,11 +161,15 @@ public class AssessmentApi {
     }
 
     @PostMapping("/uploads") public Workspace upload(@RequestParam long version, @RequestParam String exam,
-        @RequestParam("files") List<MultipartFile> files, @RequestParam(required = false) String[] candidateTokens,
+        @RequestParam("files") List<MultipartFile> files,
+        @RequestParam(defaultValue="0") int maskHeaderPercent,
+        @RequestParam(defaultValue="false") boolean maskConfirmed, @RequestParam(required = false) String[] candidateTokens,
         @RequestParam(required = false) String marker, @RequestParam(required = false) String moderator,
         @RequestParam(required = false) Integer rubricQuestion, @RequestParam(required = false) String rubricVersion,
         Principal principal) throws Exception {
         check(files.size() >= 1 && files.size() <= 10, "Upload 1–10 files at a time");
+        check(maskHeaderPercent >= 0 && maskHeaderPercent <= 50 && (maskHeaderPercent == 0 || maskConfirmed),
+            "Confirm the identity header covers no answers and is at most half the page");
         boolean automaticTokens = candidateTokens == null || candidateTokens.length == 0;
         check(automaticTokens || candidateTokens.length == files.size(), "Provide one candidate token per file");
         String tenant = AccessScope.tenant();
@@ -202,6 +206,10 @@ public class AssessmentApi {
                 script.put("encryptionVersion", 1);
                 script.put("mime", mime);
                 script.put("pages", pages);
+                if (maskHeaderPercent > 0) {
+                    script.put("maskHeaderPercent", maskHeaderPercent);
+                    script.put("maskConfirmedBy", principal.getName());
+                }
                 script.put("size", bytes.length);
                 script.put("status", "To Review");
                 script.put("remarks", "");
@@ -332,6 +340,8 @@ public class AssessmentApi {
 
     @GetMapping("/scripts/{id}/document") public ResponseEntity<byte[]> document(@PathVariable String id) throws Exception {
         var script = WorkspaceService.script(service.read(), id);
+        if (script.containsKey("maskHeaderPercent") && !"TEACHER".equals(AccessScope.role()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Use the anonymized page viewer");
         boolean pdf = "application/pdf".equals(script.get("mime"));
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(script.get("mime").toString()))
             .header("Content-Disposition", (pdf ? "attachment" : "inline") + "; filename=answer-script." + (pdf ? "pdf" :

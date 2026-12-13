@@ -557,3 +557,14 @@ body:has(.login-page) {
 @media print {
   .spatial-preview, .review-jumps, .hero-actions { display: none; }
 }
+
+.demo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.demo-heading h2{margin:0}
+#demo-toggle{display:grid;align-content:center;position:relative;background:transparent;border:0;padding:0;width:50px;height:44px;cursor:pointer;flex-shrink:0}
+#demo-toggle::before{content:"";display:block;height:30px;border-radius:24px;background:#858598;transition:background .18s}
+#demo-toggle span{position:absolute;top:10px;left:3px;width:24px;height:24px;border-radius:50%;background:white;box-shadow:0 1px 4px #19152b50;transition:transform .18s}
+#demo-toggle[aria-checked=true]::before{background:#18834d}
+#demo-toggle[aria-checked=true] span{transform:translateX(20px)}
+#demo-toggle:focus-visible{outline:3px solid #7351cd;outline-offset:2px;border-radius:16px}
+#demo-choices[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#demo-toggle::before,#demo-toggle span{transition:none}}

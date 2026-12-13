@@ -38,6 +38,16 @@ async function signIn(browser, role, mobile = false, passwordOnly = false) {
   await page.goto(base + '/login');
   const demoButton = page.getByRole('button', { name: new RegExp('^Demo ' + role + '$', 'i') });
   if (testIsolatedDemo && !passwordOnly) {
+    if(role==='teacher'){
+      const toggle=page.getByRole('switch',{name:'Enable demo login'});
+      await toggle.press('Space');
+      await page.locator('#demo-toggle[aria-checked="false"]:enabled').waitFor();
+      await page.reload();
+      assert.equal(await page.locator('.demo-role:visible').count(),0);
+      await toggle.click();
+      await page.locator('#demo-toggle[aria-checked="true"]:enabled').waitFor();
+      assert.equal(await page.locator('.demo-role:visible').count(),3);
+    }
     await demoButton.waitFor();
     assert.equal(await demoButton.locator('small').textContent(), role + '@demo.local');
     const order = await page.locator('#login-form button[type=submit]').evaluate(button =>

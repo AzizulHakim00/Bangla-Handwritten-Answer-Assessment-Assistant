@@ -61,14 +61,19 @@
       "sha256": "b2b78752b5f0fccd8523af15e9e5d945424b6a73bc3d04ca7d3de0e337db93f6"
     },
     {
+      "path": "compose.commercial.yaml",
+      "bytes": 477,
+      "sha256": "311baa084c32f961bc8d7a988ddfbf776098902d042bf8432f3975ae79e28aa9"
+    },
+    {
       "path": "compose.orus.yaml",
       "sha256": "86998575d7d4b375d641e7e37731372238929a9690312107b37892b1039d2d1a",
       "bytes": 277
     },
     {
       "path": "compose.yaml",
-      "sha256": "d1551db03dd77cfa9071a347fd7355e62e046f050dac69ac5be5b7fa9f5bdcca",
-      "bytes": 3403
+      "bytes": 3576,
+      "sha256": "17c65109ed9226e91c4806c0adff75fb61dc34d6cc1daba91910df2cf28916f9"
     },
     {
       "path": "deploy/Caddyfile",
@@ -84,6 +89,11 @@
       "path": "docs/srs-acceptance.md",
       "sha256": "f04755bf392336b1fbf2090fb4d94de6a8f768fa03442a2bd3bedb76dd6e356b",
       "bytes": 6444
+    },
+    {
+      "path": "evaluation/score.py",
+      "bytes": 3093,
+      "sha256": "9ef95f25a4bf70bad5ce41d6588e0954c0002d5e6f38e293ef8fd076c8056312"
     },
     {
       "path": "mobile/.gitattributes",
@@ -322,8 +332,8 @@
     },
     {
       "path": "mobile/lib/main.dart",
-      "sha256": "de06f21fe39916ac9d056ddfec8f7a15bc653318420fdee835f61e9870fb9dc5",
-      "bytes": 16639
+      "bytes": 17173,
+      "sha256": "285d89c031927047ff9d67659a84506e154c37c3d1cbfe756f68329a240d7834"
     },
     {
       "path": "mobile/lib/records.dart",
@@ -357,8 +367,8 @@
     },
     {
       "path": "mobile/test/assessment_test.dart",
-      "sha256": "2dbb2fd71c2da9cfd936f7f4e227f4a4313a8ea1f55f0ffe8769cfc5237ab5d1",
-      "bytes": 5816
+      "bytes": 6167,
+      "sha256": "ada316769e68f04a21b7209f84409907d164c35237ed07039fa56a9534f93f5d"
     },
     {
       "path": "mobile/tool/verify_backend.dart",
@@ -441,6 +451,11 @@
       "bytes": 13315
     },
     {
+      "path": "qa/FINAL_BASELINE_AUDIT.md",
+      "bytes": 2633,
+      "sha256": "fcf56b75db8c13a7c54c36f930fd54de323c0203a754332a89ca7eacd1697839"
+    },
+    {
       "path": "qa/FOLLOWUP_CHANGED_FILES.json",
       "sha256": "8227426f54f9cdcc285e017917ce5611b0b4e8f320f93b2a5b18f382af53f845",
       "bytes": 9528
@@ -514,6 +529,11 @@
       "path": "qa/android_ui.py",
       "sha256": "a99c5d4c24b2b594e57fada81e34c6af189abf4363fa4d76e71f873761ad5601",
       "bytes": 4508
+    },
+    {
+      "path": "qa/baseline-history.txt",
+      "bytes": 15490,
+      "sha256": "3a69aef103961a7500ed7cf2a5746e5d42b92161e1955849659025064332930a"
     },
     {
       "path": "qa/dependency_audit.py",
@@ -826,6 +846,11 @@
       "bytes": 369
     },
     {
+      "path": "qa/evidence/rc-ocr.json",
+      "bytes": 2094,
+      "sha256": "795615dc4df41474a58e41f769abfd2e443b5426b106ffd034afa55d3d064ef9"
+    },
+    {
       "path": "qa/evidence/recovery-after.txt",
       "sha256": "98b6408aeb616d1dcf41dcc5c392df45d688abd9a01f3cfcc4b514aed07c2f4c",
       "bytes": 102
@@ -881,6 +906,16 @@
       "bytes": 1901
     },
     {
+      "path": "qa/rc-load.cjs",
+      "bytes": 1917,
+      "sha256": "bff8323b24ad32b6c1058c927a66497732aa0144846d99446bcdd27ecb03ec23"
+    },
+    {
+      "path": "qa/rc_drill.py",
+      "bytes": 3139,
+      "sha256": "be9ab0a841f3ab24088c23e493417cbf0adb01fad99d7b6bb93e46896b6f0e5f"
+    },
+    {
       "path": "qa/recovery-check.cjs",
       "sha256": "263a6468e7f4b356e47e99dc76fe1a7d4a4a30307eb93e7cc365ca6b67044ec7",
       "bytes": 2636
@@ -902,13 +937,13 @@
     },
     {
       "path": "qa/upgrade_rollback.py",
-      "sha256": "627117f385afa2a055a94695f61d582be51686a2484b7a70ed4b12fccfaa2736",
-      "bytes": 4953
+      "bytes": 5671,
+      "sha256": "e96d08cf572e3167dbebf28830f77e4ea06f42206d605ae4177ece8b2957e045"
     },
     {
       "path": "scripts/browser-acceptance.cjs",
-      "sha256": "dd8e684420dd93d62066e529fbf013d97ed3c18c833ff6f8576d5e5626289db4",
-      "bytes": 31556
+      "bytes": 32057,
+      "sha256": "a45e659888e070921853df41496d773303f8d60b81fd906a953ad4fd755fe0d6"
     },
     {
       "path": "scripts/evaluate.py",
@@ -952,8 +987,8 @@
     },
     {
       "path": "src/main/java/com/assessment/AssessmentApplication.java",
-      "sha256": "7ad7d6416973a65036d707ccb714a81113bbc723bc5ecd8eb5dcf74033bce22d",
-      "bytes": 813
+      "bytes": 1495,
+      "sha256": "b6d841aee904e743d8c530a2f6f11a837b7186ed38a5f04e4ad12f4ac8af99f2"
     },
     {
       "path": "src/main/java/com/assessment/config/InstitutionAccounts.java",
@@ -962,8 +997,8 @@
     },
     {
       "path": "src/main/java/com/assessment/config/LocalDemoLogin.java",
-      "sha256": "fa37d3ed3532fe876cbcdadc41e30dc11da27ba86f862eea4dc3f3d850b6ab61",
-      "bytes": 5780
+      "bytes": 6092,
+      "sha256": "cc8a551cc06ceb7ea79b9c190c7d5302eff2c87708e35c71a03891ee541e8907"
     },
     {
       "path": "src/main/java/com/assessment/config/LoginThrottle.java",
@@ -982,8 +1017,8 @@
     },
     {
       "path": "src/main/java/com/assessment/config/SecurityConfig.java",
-      "sha256": "877bb678e78c065b58ffaf49d47a71dcc4cd9236df51609993d1e0c462c5261c",
-      "bytes": 5605
+      "bytes": 5631,
+      "sha256": "3599467d76dd8ce311ceb613eed259815b9fb5413bce2a0162073835bb1aa919"
     },
     {
       "path": "src/main/java/com/assessment/config/WorkspaceResponses.java",
@@ -992,13 +1027,13 @@
     },
     {
       "path": "src/main/java/com/assessment/controller/AiAssessment.java",
-      "sha256": "853db163dc57b0e33ae1c432ecb57fc91ce74b862b60a6c5a7b3ab4d85ab6d16",
-      "bytes": 17453
+      "bytes": 17546,
+      "sha256": "ccfff84c932b1c95ce17afb757767331267756e61e80f64c9da6fe45bd235108"
     },
     {
       "path": "src/main/java/com/assessment/controller/AssessmentApi.java",
-      "sha256": "587c3827b5440c9803915e7c03f73ba6cfac3f2fdcde138b978ebc21f24de438",
-      "bytes": 42003
+      "bytes": 42738,
+      "sha256": "152716a30eaadf944295649b0fb3469906adb0dd5a8e78bfc54b55ed33693bad"
     },
     {
       "path": "src/main/java/com/assessment/controller/AssessmentJobWorker.java",
@@ -1017,8 +1052,8 @@
     },
     {
       "path": "src/main/java/com/assessment/controller/PageController.java",
-      "sha256": "b54e6d15366d35326aa3120dabb890914d85888a9b63ca0e0041212bc62b7d89",
-      "bytes": 1179
+      "bytes": 1779,
+      "sha256": "81bc8d22a0358c4ddf1be04799986efe96f528c714d1b8a2ff39712e80fb62a2"
     },
     {
       "path": "src/main/java/com/assessment/controller/PrivateObjectErrors.java",
@@ -1037,8 +1072,8 @@
     },
     {
       "path": "src/main/java/com/assessment/controller/Suggestions.java",
-      "sha256": "8fff506692b1a6f5916d87114412ed3bcec77d299eeaf844bd03a3200289e640",
-      "bytes": 5733
+      "bytes": 6608,
+      "sha256": "3d1457c77444f1af804ab390d8e1a9eadc3db3a32b94c82b555b2e5f3f4f47d8"
     },
     {
       "path": "src/main/java/com/assessment/controller/WorkspaceAssistant.java",
@@ -1067,8 +1102,8 @@
     },
     {
       "path": "src/main/java/com/assessment/service/DocumentService.java",
-      "sha256": "c834e0c25b5aa89d8595f8c74a1e814f963480673c5d9dceb6a280300d28cf95",
-      "bytes": 9342
+      "bytes": 11564,
+      "sha256": "11ccb58162580fab724c176c71ca127c24a8c26c5cd8bef1e2cafd140649579a"
     },
     {
       "path": "src/main/java/com/assessment/service/DocumentWorkerServer.java",
@@ -1147,8 +1182,8 @@
     },
     {
       "path": "src/main/resources/static/css/spatial.css",
-      "sha256": "ded0a137cecd5a88afef77462d0e603aac6ffaac244aac63aedb915da99a541d",
-      "bytes": 14915
+      "bytes": 15849,
+      "sha256": "d4c4a519db56f53bdb661f9ad4674256b52f98462768673f8baed3d2a9579e45"
     },
     {
       "path": "src/main/resources/static/css/workspace.css",
@@ -1162,8 +1197,8 @@
     },
     {
       "path": "src/main/resources/static/js/app.js",
-      "sha256": "e3158716bebd4b4df126ddc5161dd0cb7711472dc84d378f772303fdf24a1aed",
-      "bytes": 80051
+      "bytes": 82043,
+      "sha256": "33566a325bb4488a3ce2f764e6c68a2d4005eebd959fb04db602da1b873442cc"
     },
     {
       "path": "src/main/resources/static/js/assistant.js",
@@ -1177,8 +1212,8 @@
     },
     {
       "path": "src/main/resources/templates/app.html",
-      "sha256": "2facb22a099da4f29a3390bf48093b6ef59b04ce27f3acc51a79f1d1ba5c3f00",
-      "bytes": 2597
+      "bytes": 2663,
+      "sha256": "f026f5a9a234515507641c490c34da99be4ae9fe1a8128a7de5b940e28044d89"
     },
     {
       "path": "src/test/java/com/assessment/AssessmentApiTest.java",
@@ -1197,8 +1232,8 @@
     },
     {
       "path": "src/test/java/com/assessment/LocalDemoLoginTest.java",
-      "sha256": "17f38be3a21951a60c7f6d31d8ac384ed4c16aa9d88d1ee8d16e703da724a1d9",
-      "bytes": 4535
+      "bytes": 5684,
+      "sha256": "be74758e1e37ed7ce5ef155b47d08f84babb43429e5c77885bb616a7783648de"
     },
     {
       "path": "src/test/java/com/assessment/LoginTest.java",
@@ -1236,6 +1271,11 @@
       "bytes": 9802
     },
     {
+      "path": "src/test/java/com/assessment/controller/NegativeEvidenceTest.java",
+      "bytes": 692,
+      "sha256": "5e2b3f0da36255ae2701195abd3a36de48968b0933a234862a979f8c7af23bca"
+    },
+    {
       "path": "src/test/java/com/assessment/controller/ScriptTranscriptionTest.java",
       "sha256": "8ead3d380b47ef553bb50409659941bd857b97c9de9c89c336c63fd3fe76ab4e",
       "bytes": 4131
@@ -1259,6 +1299,11 @@
       "path": "src/test/java/com/assessment/service/PrivateDataTest.java",
       "sha256": "e40756b54193022dc0b312ac9998259c4c81195b006dfc10f6c9046961adeaa6",
       "bytes": 1408
+    },
+    {
+      "path": "src/test/java/com/assessment/service/ReleaseBoundaryTest.java",
+      "bytes": 1295,
+      "sha256": "94a1bf44c7fa30debde1627587d992f2e6d92d7b21b9c54ef252861e843deff2"
     },
     {
       "path": "src/test/java/com/assessment/service/WorkerClientContractTest.java",

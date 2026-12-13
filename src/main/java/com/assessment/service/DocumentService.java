@@ -99,7 +99,18 @@ public class DocumentService {
                 try (var pdf = Loader.loadPDF(bytes)) {
                     int count = pdf.getNumberOfPages();
                     if (pdf.isEncrypted() || count < 1 || count > MAX_PAGES) throw bad("Unsupported PDF");
-                    for (var page : pdf.getPages()) validatePage(page);
+                    var catalog = pdf.getDocumentCatalog();
+                    if (catalog.getOpenAction() != null || catalog.getCOSObject().containsKey("AA")
+                        || catalog.getCOSObject().containsKey("AcroForm")
+                        || (catalog.getNames() != null && (catalog.getNames().getJavaScript() != null
+                            || catalog.getNames().getEmbeddedFiles() != null))) throw bad("Use a flattened PDF");
+                    for (var page : pdf.getPages()) {
+                        validatePage(page);
+                        if (page.getCOSObject().containsKey("AA")) throw bad("Page actions are unsupported");
+                        for (var annotation : page.getAnnotations())
+                            if (annotation.getCOSObject().containsKey("A") || annotation.getCOSObject().containsKey("AA")
+                                || "FileAttachment".equals(annotation.getSubtype())) throw bad("Active annotation");
+                    }
                     return count;
                 }
             }
@@ -113,9 +124,25 @@ public class DocumentService {
     public BufferedImage page(Map<String, Object> script, int page) throws IOException {
         byte[] bytes = original(script);
         String mime = script.get("mime").toString();
-        if (worker == null) return localPage(bytes, mime, page);
-        byte[] png = worker.call("page", bytes, mime, page, Map.of(), 30);
-        return image(png);
+        var rendered = worker == null ? localPage(bytes, mime, page)
+            : image(worker.call("page", bytes, mime, page, Map.of(), 30));
+        return mask(script, rendered);
+    }
+
+    static BufferedImage mask(Map<String,Object> script, BufferedImage image) {
+        if (!script.containsKey("maskHeaderPercent")) return image;
+        if (!(script.get("maskHeaderPercent") instanceof Number n) || !(n.doubleValue() >= 1 && n.doubleValue() <= 50))
+            throw bad("Invalid identity mask");
+        int height = (int) Math.ceil(image.getHeight() * n.doubleValue() / 100);
+        var safe = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_RGB);
+        var graphics = safe.createGraphics();
+        try {
+            graphics.setColor(java.awt.Color.WHITE);
+            graphics.fillRect(0, 0, safe.getWidth(), safe.getHeight());
+            graphics.setClip(0, height, safe.getWidth(), safe.getHeight()-height);
+            graphics.drawImage(image, 0, 0, null);
+        } finally { graphics.dispose(); }
+        return safe;
     }
 
     NativeOcr.Reading recognize(Map<String, Object> script, Map<String, Object> region, String command, long deadline)
@@ -123,9 +150,15 @@ public class DocumentService {
         int page = ((Number) region.get("page")).intValue();
         if (worker == null) {
             var image = localPage(original(script), script.get("mime").toString(), page, true);
-            return NativeOcr.read(command, crop(image, region), deadline);
+            return NativeOcr.read(command, crop(mask(script, image), region), deadline);
         }
         long remaining = java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(deadline - System.nanoTime());
+        if (script.containsKey("maskHeaderPercent")) {
+            var png = new ByteArrayOutputStream();
+            ImageIO.write(page(script, page), "png", png);
+            if (png.size() > 20 * 1024 * 1024) throw bad("Masked page exceeds worker limit");
+            return worker.recognize(png.toByteArray(), "image/png", 1, region, Math.max(1, Math.min(50, remaining)));
+        }
         return worker.recognize(original(script), script.get("mime").toString(), page, region, Math.max(1, Math.min(50, remaining)));
     }
 

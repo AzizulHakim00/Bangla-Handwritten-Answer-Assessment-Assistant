@@ -7,3 +7,11 @@ node_modules/
 data/
 __pycache__/
 *.pyc
+
+qa/tools/
+qa/runtime/
+qa/evidence/*.xml
+qa/evidence/*.dump*
+
+/ocr/model/
+/.venv/

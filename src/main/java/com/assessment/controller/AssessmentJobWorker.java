@@ -205,6 +205,9 @@ public class AssessmentJobWorker {
                     if (completedPage.get("sourceSpans") instanceof List<?> spans && !spans.isEmpty()
                         && ((Map<?, ?>) spans.getFirst()).get("ocrConfidence") instanceof Number confidence)
                         pageResult.put("ocrConfidence", confidence);
+                    if (!vision && completedPage.get("sourceSpans") instanceof List<?> sources && !sources.isEmpty()
+                            && ((Map<?, ?>) sources.getFirst()).get("ocrLines") instanceof List<?> lines)
+                        pageResult.put("ocrLines", lines);
                     extracted.add(pageResult);
                     target.put("automationPages", extracted);
                     current.put("pagesDone", page);

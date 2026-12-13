@@ -1,0 +1,125 @@
+{
+  "dependencies": [
+    {
+      "name": "numpy",
+      "version": "2.5.5",
+      "vulns": []
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.32.0",
+      "vulns": []
+    },
+    {
+      "name": "opencv-python-headless",
+      "version": "5.1.0.95",
+      "vulns": []
+    },
+    {
+      "name": "rapidfuzz",
+      "version": "3.14.7",
+      "vulns": []
+    },
+    {
+      "name": "indra-ocr",
+      "version": "1.2.0",
+      "vulns": []
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "vulns": []
+    },
+    {
+      "name": "pypdfium2",
+      "version": "5.15.2",
+      "vulns": []
+    },
+    {
+      "name": "protobuf",
+      "version": "7.37.0",
+      "vulns": []
+    },
+    {
+      "name": "flatbuffers",
+      "version": "26.12.11",
+      "vulns": []
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "2.7.0",
+      "vulns": []
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "vulns": []
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.8.2",
+      "vulns": []
+    },
+    {
+      "name": "httpx2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.18.1",
+      "vulns": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "filelock",
+      "version": "4.5.1",
+      "vulns": []
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "vulns": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "vulns": []
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "vulns": []
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "vulns": []
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "vulns": []
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "vulns": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "vulns": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "vulns": []
+    }
+  ],
+  "fixes": []
+}

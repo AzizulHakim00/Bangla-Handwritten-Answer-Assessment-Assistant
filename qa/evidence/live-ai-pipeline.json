@@ -1,0 +1,16 @@
+{
+  "scope" : "Production GroqClient.text and AiAssessment.suggest on manually verified synthetic input; no vision request in this check",
+  "maximum_generation_requests" : 1,
+  "credential" : "Private stdin/process memory only; never recorded",
+  "vision_state" : "MANUALLY_VERIFIED_SYNTHETIC",
+  "source_spans" : 1,
+  "uncertain" : false,
+  "candidate_characters" : 137,
+  "source_sha256" : "6bea0202369d6918e16cb731a7408b1a3af3a46654b09fc2b224bec8dac063e7",
+  "suggestion_state" : "ADVISORY",
+  "supported_advisory_criteria" : 1,
+  "positive_suggestions_require_exact_quote_and_source" : true,
+  "final_human_mark_mutated" : false,
+  "human_verified_synthetic_text_supplied" : true,
+  "status" : "PASS"
+}

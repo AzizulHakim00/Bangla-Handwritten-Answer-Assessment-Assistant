@@ -9,8 +9,8 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,7 +25,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 @TestPropertySource(properties={"TEACHER_PASSWORD=teacher-test-password", "MARKER_PASSWORD=marker-test-password", "MODERATOR_PASSWORD=moderator-test-password", "assessment.storage=target/test-documents"})
 class AssessmentApiTest {
     @Autowired MockMvc mvc;
-    @MockBean WorkspaceService service;
+    @MockitoBean WorkspaceService service;
     Workspace workspace;
     @BeforeEach @SuppressWarnings("unchecked") void setup() {
         workspace = new Workspace(); workspace.version = 1L;

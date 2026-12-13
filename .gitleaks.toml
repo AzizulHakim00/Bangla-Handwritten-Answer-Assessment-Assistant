@@ -1,0 +1,18 @@
+title = "Product 33 secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Historical synthetic ZIP filename assertion; not an API credential"
+condition = "AND"
+paths = ['''^src/test/java/com/assessment/WorkspaceAssistantTest\.java$''']
+regexTarget = "match"
+regexes = ['''^Teacher_Answer_Key\.pdf.*Student_01\.pdf.*$''']
+
+[[allowlists]]
+description = "apksigner public-key fingerprints in the exact verification evidence file"
+condition = "AND"
+paths = ['''^qa/evidence/android-release-signing\.txt$''']
+regexTarget = "secret"
+regexes = ['''^(bb0a9a685f678c964850f487dbab570adc8756a640a15e0fba00b8e6930e7647|243111870ce31c1f706324344bbb42c9fba5bb0e|d441ebe013834cea2eae0abd6ed24076)$''']

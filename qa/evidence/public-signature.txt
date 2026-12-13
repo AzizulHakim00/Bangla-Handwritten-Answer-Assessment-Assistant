@@ -1,0 +1,3 @@
+Checksum and signature match the included key. Issuer trust is unverified.
+Purpose MARK_SHEET � Issuer _assessment_demo
+Use the institutional Verify page for current revision and key revocation status.

@@ -13,6 +13,25 @@ import org.springframework.web.server.ResponseStatusException;
 final class WorkerClient {
     private record Response(byte[] body, Double confidence) {}
 
+    private boolean commercial;
+    void requireCommercial() { commercial = true; }
+
+    private void verifyProfile() throws IOException {
+        var probe = HttpRequest.newBuilder(endpoint.resolve("profile")).timeout(Duration.ofSeconds(4))
+            .header("Authorization", "Bearer " + token).GET().build();
+        try {
+            var result = client.send(probe, HttpResponse.BodyHandlers.ofInputStream());
+            try (var stream = result.body()) {
+                if (result.statusCode()!=200 || !DocumentWorkerServer.RELEASE.equals(
+                    new String(stream.readNBytes(64), StandardCharsets.US_ASCII)))
+                    throw new IOException("Commercial worker profile mismatch");
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Worker verification interrupted", ex);
+        }
+    }
+
     private final URI endpoint;
     private final String token;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
@@ -30,6 +49,7 @@ final class WorkerClient {
 
     NativeOcr.Reading recognize(byte[] bytes, String mime, int page, Map<String, Object> region, long seconds) throws IOException {
         var response = send("ocr", bytes, mime, page, region, seconds);
+        if (NativeOcr.ORUS) return NativeOcr.decodeLines(new String(response.body(), StandardCharsets.UTF_8));
         return new NativeOcr.Reading(new String(response.body(), StandardCharsets.UTF_8), response.confidence());
     }
 
@@ -38,6 +58,10 @@ final class WorkerClient {
         var builder = HttpRequest.newBuilder(endpoint.resolve(operation))
             .timeout(Duration.ofSeconds(seconds)).header("Authorization", "Bearer " + token)
             .header("Content-Type", mime).header("X-Page", Integer.toString(page));
+        if (commercial) {
+            verifyProfile();
+            builder.header("X-P33-Commercial","true");
+        }
         if (!region.isEmpty()) {
             for (String key : List.of("x", "y", "width", "height")) builder.header("X-Region-" + key, region.get(key).toString());
         }
@@ -48,6 +72,9 @@ final class WorkerClient {
                 if (response.statusCode() == 422 || response.statusCode() == 413)
                     throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Document or page could not be processed");
                 if (response.statusCode() != 200) throw new IOException("Document worker is unavailable");
+                if ("ocr".equals(operation) && !OcrWorker.MODEL.equals(
+                        response.headers().firstValue(NativeOcr.ENGINE).orElse(commercial ? "" : "tesseract-bengali-script-psm6-180dpi-v2")))
+                    throw new IOException("Worker OCR model mismatch");
                 int limit = switch (operation) {
                     case "page" -> 65 * 1024 * 1024;
                     case "ocr" -> 120_000;

@@ -1,0 +1,5 @@
+# Dataset Protocol
+
+Obtain purpose, review, processing location, training rights and expiry in writing. Strip identity and metadata at intake. Separate the reidentification key. Allocate whole writers across 70/15/15 train, validation and sealed test sets. Stratify by grade, subject, school, scan quality and language. Quarantine exact duplicates and manually compare near matches across all splits. Record any overlap with upstream training. Freeze thresholds and pipeline before opening the sealed test.
+
+Include short and long Bangla, English and mixed answers, several pages, multiple and reordered questions, tables, diagrams, math, crossed-out lines, blur and unreadable cases. Sample correct, partial, wrong and equivalent paraphrases. Randomize manual and assisted order across independent reviewers. Compare deterministic matching, native, offline and separately authorized hosted predictions on identical cases. Bootstrap by writer for 95% intervals and report subgroup sizes. Do not upload originals, labels or mappings to Git.

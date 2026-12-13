@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "database": "p33_restore_20261211",
+  "collections": {
+    "assessment_jobs": 2,
+    "workspaces": 2,
+    "rubric_versions": 6,
+    "exams": 4,
+    "audit_events": 27,
+    "scripts": 2
+  },
+  "files_verified": 5,
+  "encrypted_bytes": 71817,
+  "restore_seconds": 0.826,
+  "scope": "paused synthetic writes; AES-GCM archive, BSON records, indexes, original ciphertext, encryption and signing keys"
+}

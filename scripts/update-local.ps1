@@ -7,6 +7,13 @@ if (($VerifyAssistant -or $EnableLiveChat) -and -not $EnableDemo) {
 }
 Set-Location (Split-Path $PSScriptRoot -Parent)
 
+$loginTemplate = Get-Content -LiteralPath 'src/main/resources/templates/app.html' -Raw
+if ($loginTemplate -notmatch '/js/app\.js\?v=([0-9][0-9A-Za-z.-]+)"') {
+    throw 'Could not read the build version from the app template.'
+}
+$buildVersion = $Matches[1]
+$expectedScript = '/js/app.js?v=' + $buildVersion + '"'
+
 function Invoke-Compose {
     & docker compose @args
     if ($LASTEXITCODE -ne 0) { throw "Docker Compose failed (exit $LASTEXITCODE)." }
@@ -105,7 +112,7 @@ $loaded = $false
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
     try {
         $page = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 3
-        if ($page.Content -match '\?v=2026\.12\.05-r13"') { $loaded = $true; break }
+        if ($page.Content.Contains($expectedScript)) { $loaded = $true; break }
     } catch {
         Start-Sleep -Seconds 2
         continue
@@ -145,5 +152,5 @@ if ($VerifyAssistant -or $EnableLiveChat) {
     }
     Write-Host "Assessment Assistant verified ($expectedSource)."
 }
-Write-Host "Open $url and check for Build 2026.12.05-r13."
+Write-Host "Open $url and check for Build $buildVersion."
 if ($FollowLogs) { Invoke-Compose logs --tail 80 -f app worker }

@@ -1,0 +1,34 @@
+[
+  {
+    "concurrency": 10,
+    "requests": 40,
+    "errors": 0,
+    "p50": 89.3,
+    "p95": 187.1,
+    "p99": 260.6
+  },
+  {
+    "concurrency": 25,
+    "requests": 100,
+    "errors": 0,
+    "p50": 143.2,
+    "p95": 270.3,
+    "p99": 275.7
+  },
+  {
+    "concurrency": 50,
+    "requests": 200,
+    "errors": 0,
+    "p50": 184.1,
+    "p95": 409.4,
+    "p99": 449.7
+  },
+  {
+    "concurrency": 100,
+    "requests": 400,
+    "errors": 0,
+    "p50": 321.8,
+    "p95": 528.7,
+    "p99": 572.4
+  }
+]

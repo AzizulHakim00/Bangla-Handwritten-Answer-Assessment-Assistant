@@ -27,7 +27,9 @@ public class SecurityConfig {
         var users = new InMemoryUserDetailsManager();
         for (var account : accounts.members()) {
             users.createUser(User.withUsername(account.email()).password(account.passwordHash())
-                .authorities("ROLE_" + account.role(), "TENANT_" + account.tenant())
+                .authorities(accounts.maskingRequired()
+                    ? new String[]{"ROLE_" + account.role(), "TENANT_" + account.tenant(), "MASK_REQUIRED"}
+                    : new String[]{"ROLE_" + account.role(), "TENANT_" + account.tenant()})
                 .disabled(!account.active()).build());
         }
         return users;
@@ -62,7 +64,7 @@ public class SecurityConfig {
             .addFilterBefore(new LoginThrottle(), UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(localDemoLogin.roleLoginFilter(), UsernamePasswordAuthenticationFilter.class)
             .authorizeHttpRequests(a -> a
-            .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
+            .requestMatchers("/login/demo-preference", "/login", "/css/**", "/js/**", "/images/**", "/error").permitAll()
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/exams", "/api/exams/*", "/api/rubrics", "/api/uploads", "/api/scripts/*/assignment", "/api/scripts/*/binding").hasRole("TEACHER")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/approve", "/api/scripts/*/return", "/api/scripts/*/appeals/resolve").hasRole("MODERATOR")
             .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/scripts/*/appeals").hasAnyRole("TEACHER", "MODERATOR")

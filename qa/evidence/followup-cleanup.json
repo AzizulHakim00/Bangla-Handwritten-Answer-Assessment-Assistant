@@ -1,0 +1,7 @@
+{
+  "utc": "2026-12-12T06:14:57.0047436Z",
+  "rehearsal_servers": "Stopped by scoped process handles",
+  "production_changes": "none",
+  "status": "Exact audit executable, storage and port verified; database gracefully shut down",
+  "private_signing": "Retained in ignored owner/SYSTEM-protected directory"
+}

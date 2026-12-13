@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "engine": "orus-61c1d7dd-padded-v1",
+  "cases": [
+    {
+      "format": "JPEG",
+      "status": 200,
+      "lines": 2,
+      "bengali_present": true,
+      "valid_source_bounds": true
+    },
+    {
+      "format": "PDF",
+      "status": 200,
+      "lines": 2,
+      "bengali_present": true,
+      "valid_source_bounds": true
+    }
+  ],
+  "unauthorized_rejected": true,
+  "invalid_document_rejected": true,
+  "scope": "Synthetic private worker protocol and source bounds, not handwriting accuracy or grading acceptance."
+}

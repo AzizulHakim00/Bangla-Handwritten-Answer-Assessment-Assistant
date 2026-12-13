@@ -69,7 +69,7 @@ class DocumentToolsTest {
         var verifier=Signature.getInstance("Ed25519");verifier.initVerify(key);verifier.update(first.get("manifest.json"));assertTrue(verifier.verify(first.get("manifest.sig")));
         byte[] changed=first.get("manifest.json").clone();changed[5]^=1;
         verifier.initVerify(key);verifier.update(changed);assertFalse(verifier.verify(first.get("manifest.sig")));
-        var manifest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
+        var manifest=new tools.jackson.databind.ObjectMapper().readTree(first.get("manifest.json"));
         assertEquals(ReportService.hex(first.get("approved-marks.pdf")),manifest.get("pdfSha256").asText());
         assertEquals(1, manifest.path("results").size());
         assertEquals("NOT_RECORDED", manifest.at("/results/0/questions/0/assessmentProvenance/status").asText());
@@ -149,6 +149,8 @@ class DocumentToolsTest {
             graphics.fillRect(0, 0, image.getWidth(), image.getHeight());
             graphics.setColor(Color.BLACK);
             var font = new Font("Noto Sans Bengali", Font.PLAIN, 48);
+            String localFont = System.getenv("P33_BENGALI_FONT");
+            if (localFont != null) font = Font.createFont(Font.TRUETYPE_FONT, new java.io.File(localFont)).deriveFont(48f);
             assertEquals(-1, font.canDisplayUpTo(bengali), "Install Noto Sans Bengali for the OCR test");
             graphics.setFont(font);
             graphics.drawString(bengali, 55, 90);

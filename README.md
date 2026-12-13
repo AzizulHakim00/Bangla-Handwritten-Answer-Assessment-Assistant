@@ -1,6 +1,19 @@
 # Product 33 · Bangla Handwritten Answer Assessment Assistant
 
+## Integrated release candidate
+
+[Draft review](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/pull/8) · [Local installation](docs/INSTALLATION_GUIDE.md) · [Release decision](qa/FINAL_RELEASE_READINESS.md) · [Traceability](qa/FINAL_PRODUCT33_COMPLIANCE.md)
+
+On eligible login screens, **Enable demo login** shows or hides Teacher, Marker and Moderator shortcuts together. Web changes are enforced for that session and survive refresh. Mobile changes apply on the current sign-in screen. Set ASSESSMENT_DISABLE_DEMO=true and recreate the server to block all new demo sign-ins across clients. End existing sessions separately. Use only synthetic data in demo mode.
+
+For uploads with a uniform identity header, confirm the same top percentage is safe on every page. [Read the limitations](docs/TEACHER_GUIDE.md). [Commercial restrictions](docs/COMMERCIAL_OCR_STRATEGY.md) apply. Institutional release remains on hold.
+
+
 Academic assessment prototype for Southeast University’s Cryptography and Network Security course. Teachers prepare exams and publish signed rubrics. Assigned markers review the handwriting and submit criterion marks. Assigned moderators independently approve, return or resolve an appeal.
+
+## Free local handwriting review
+
+[Run the offline Windows reader or enable the Orus worker](ocr/README.md). The optional noncommercial CPU model needs no API key. On the same 53 public handwriting images the measured character error rate was 11.67% with Orus v3 versus 13.46% with balanced Orus v2 versus 25.24% with padded Orus and 88.19% in the earlier Tesseract run. Word error fell from 39.62% to 35.21% in v3. Existing desktop installations need to rerun model setup. Check every draft against its source before marking. The default Compose setup retains Tesseract.
 
 ## Optional Groq assessment pilot
 
@@ -58,7 +71,7 @@ git pull --ff-only origin main
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\update-local.ps1
 ```
 
-The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm **Build 2026.12.05-r13**. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
+The updater keeps existing passwords, generates a missing worker token, builds both images, and adjusts the old scripts volume's file ownership. Open [http://localhost:8085/login](http://localhost:8085/login) and confirm the build version shown by the updater. The Scripts table shows the actual exam, rubric revision, and available actions. Use **Change Exam / Rubric** to correct an existing upload while it is still **To Review**. Teachers configure exams and rubrics, and the assigned marker runs OCR and assessment.
 
 ## Complete an assessment
 

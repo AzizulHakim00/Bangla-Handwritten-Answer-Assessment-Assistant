@@ -1,0 +1,6 @@
+PASS public dataset, reference samples, anonymous API denial
+PASS public institutional write denial
+PASS teacher routes at eight viewport widths
+PASS UI marking submission, marker approval denial, separate session isolation
+PASS independent role approval, stale version conflict, signed ZIP download
+PASS logout resets demo state and no browser JavaScript errors

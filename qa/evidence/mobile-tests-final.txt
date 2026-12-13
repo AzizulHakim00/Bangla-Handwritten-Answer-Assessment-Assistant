@@ -1,0 +1,21 @@
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.16 available)
+Got dependencies!
+2 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading C:/Users/omor azizul/.codex/visualizations/2026/12/11/01a2658a-fbf7-72f2-86af-c070c91b60df/product33-mobile/mobile/test/assessment_test.dart
+00:00 +0: rejects misleading loopback names and non-origin server URLs
+00:00 +1: validates server origins and confines cleartext to Android local development
+00:00 +2: scores in hundredths and preserves the evidence order expected by Spring
+00:00 +3: iPhone opens the HTTPS setup without loopback login buttons
+00:02 +4: HTTPS server advertises demo logins below school sign-in
+00:04 +5: shows the correct assessment workspace for Teacher
+00:04 +6: shows the correct assessment workspace for Marker
+00:05 +7: shows the correct assessment workspace for Moderator
+00:05 +8: demo sign-in fits a 320.0 pixel viewport with larger text
+00:05 +9: demo sign-in fits a 360.0 pixel viewport with larger text
+00:06 +10: demo sign-in fits a 440.0 pixel viewport with larger text
+00:06 +11: demo sign-in fits a 768.0 pixel viewport with larger text
+00:06 +12: All tests passed!

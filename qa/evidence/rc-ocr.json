@@ -1,0 +1,78 @@
+{
+  "checks": {
+    "writer_intersections": {
+      "train-validation": 0,
+      "train-test": 0,
+      "validation-test": 0
+    },
+    "validation_test_identical": 0,
+    "dhash256_distance_le_10": 0,
+    "minimum_distance": 76
+  },
+  "runs": [
+    {
+      "dataset": "ashrafulsohan/bengali-handwritten-text",
+      "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+      "split": "validation",
+      "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+      "mode": "padded",
+      "cases": 49,
+      "writers": 46,
+      "edits": 1150,
+      "characters": 4701,
+      "cer": 0.2446288023824718,
+      "wer": 0.8142493638676844,
+      "empty": 0,
+      "flagged": 36,
+      "seconds": 16.84
+    },
+    {
+      "dataset": "ashrafulsohan/bengali-handwritten-text",
+      "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+      "split": "validation",
+      "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+      "mode": "balanced",
+      "cases": 49,
+      "writers": 46,
+      "edits": 597,
+      "characters": 4701,
+      "cer": 0.12699425654116145,
+      "wer": 0.40458015267175573,
+      "empty": 0,
+      "flagged": 47,
+      "seconds": 31.29
+    },
+    {
+      "dataset": "ashrafulsohan/bengali-handwritten-text",
+      "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+      "split": "validation",
+      "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+      "mode": "word_vote",
+      "cases": 49,
+      "writers": 46,
+      "edits": 495,
+      "characters": 4701,
+      "cer": 0.10529674537332483,
+      "wer": 0.3422391857506361,
+      "empty": 0,
+      "flagged": 47,
+      "seconds": 49.5
+    },
+    {
+      "dataset": "ashrafulsohan/bengali-handwritten-text",
+      "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+      "split": "test",
+      "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+      "mode": "word_vote",
+      "cases": 53,
+      "writers": 46,
+      "edits": 636,
+      "characters": 5452,
+      "cer": 0.11665443873807776,
+      "wer": 0.35209713024282563,
+      "empty": 0,
+      "flagged": 50,
+      "seconds": 59.69
+    }
+  ]
+}

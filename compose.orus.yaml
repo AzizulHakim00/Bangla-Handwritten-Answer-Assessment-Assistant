@@ -1,0 +1,13 @@
+services:
+  app:
+    environment:
+      ASSESSMENT_LOCAL_OCR: orus
+      ASSESSMENT_AI_ENABLED: "false"
+  worker:
+    build:
+      dockerfile: Dockerfile.orus
+      target: local-worker
+    environment:
+      ASSESSMENT_LOCAL_OCR: orus
+    mem_limit: 1800m
+    pids_limit: 160

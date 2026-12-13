@@ -1,5 +1,11 @@
 /* Run against a fresh local stack. Install Playwright and the selected browser first. */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const recordedContexts = [];
+const browserErrors = [];
+const artifactDirectory = process.env.P33_BROWSER_ARTIFACTS || 'target/browser-evidence';
+fs.mkdirSync(artifactDirectory, {recursive: true});
 const { chromium, webkit, devices } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const engine = process.env.P33_BROWSER_ENGINE || 'chromium';
 assert.ok(['chromium', 'webkit'].includes(engine), 'Select chromium or webkit');
@@ -20,14 +26,28 @@ const removeFonts = request => request.abort();
 async function signIn(browser, role, mobile = false, passwordOnly = false) {
   const profile = engine === 'webkit' ? iphone : { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
   const context = await browser.newContext({ ...(mobile ? profile : {}), ignoreHTTPSErrors: testLocalTls });
+  await context.tracing.start({screenshots: true, snapshots: true, sources: true});
+  const recording = {context, role, index: recordedContexts.length, closed: false};
+  recordedContexts.push(recording);
+  context.on('close', () => { recording.closed = true; });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
-  page.on('pageerror', error => console.error('Page error:', error.message));
+  page.on('pageerror', error => { browserErrors.push(error.message); console.error('Page error:', error.message); });
   await page.route('https://fonts.googleapis.com/**', removeFonts);
   await page.route('https://fonts.gstatic.com/**', removeFonts);
   await page.goto(base + '/login');
   const demoButton = page.getByRole('button', { name: new RegExp('^Demo ' + role + '$', 'i') });
   if (testIsolatedDemo && !passwordOnly) {
+    if(role==='teacher'){
+      const toggle=page.getByRole('switch',{name:'Enable demo login'});
+      await toggle.press('Space');
+      await page.locator('#demo-toggle[aria-checked="false"]:enabled').waitFor();
+      await page.reload();
+      assert.equal(await page.locator('.demo-role:visible').count(),0);
+      await toggle.click();
+      await page.locator('#demo-toggle[aria-checked="true"]:enabled').waitFor();
+      assert.equal(await page.locator('.demo-role:visible').count(),3);
+    }
     await demoButton.waitFor();
     assert.equal(await demoButton.locator('small').textContent(), role + '@demo.local');
     const order = await page.locator('#login-form button[type=submit]').evaluate(button =>
@@ -52,6 +72,34 @@ async function signIn(browser, role, mobile = false, passwordOnly = false) {
   }
   await page.getByRole('heading', { name: new RegExp('Welcome, ' + role, 'i') }).waitFor();
   return page;
+}
+
+async function checkSpatialHero(page) {
+  const preview = page.getByRole('region', { name: 'Interactive assessment workflow' });
+  const surface = preview.getByRole('group', { name: 'Rotate the sample answer sheet' });
+  const assess = preview.getByRole('button', { name: 'Assess', exact: true });
+  assert.equal(await preview.getByRole('button', { name: 'Prepare', exact: true }).getAttribute('aria-pressed'), 'true');
+  await surface.press('ArrowRight');
+  assert.equal(await assess.getAttribute('aria-pressed'), 'true');
+  assert.equal(await preview.getByRole('link', { name: 'Open review queue' }).getAttribute('href'), '/scripts?status=To+Review');
+
+  const box = await surface.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.65 - 30, box.y + box.height * 0.5, { steps: 4 });
+  await page.mouse.up();
+  const yaw = await surface.evaluate(el => parseFloat(el.style.getPropertyValue('--yaw')));
+  assert.ok(Math.abs(yaw + 10) < 0.2, 'A short horizontal drag should rotate the sheet by about 10 degrees');
+  await preview.getByRole('button', { name: 'Reset 3D view' }).click();
+  assert.equal(await surface.evaluate(el => el.style.getPropertyValue('--yaw')), '0deg');
+
+  await page.mouse.move(box.x + box.width * 0.65, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.65 - 80, box.y + box.height * 0.5, { steps: 7 });
+  await page.mouse.up();
+  assert.equal(await preview.getByRole('button', { name: 'Approve', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('link', { name: 'Recent scripts', exact: true }).click();
+  await page.waitForURL('**/dashboard#recent-scripts');
 }
 
 async function artifact(page, button) {
@@ -167,6 +215,7 @@ async function main() {
     const key = Date.now().toString();
     const examName = 'Bangla assessment updated ' + key;
     const teacher = await signIn(browser, 'teacher');
+    await checkSpatialHero(teacher);
     await teacher.getByRole('button', { name: 'Assistant', exact: true }).click();
     const helper = teacher.getByRole('dialog', { name: 'Assessment Assistant' });
     await helper.getByRole('button', { name: 'Next step', exact: true }).click();
@@ -251,6 +300,11 @@ async function main() {
     await teacher.locator('#upload-exam').selectOption({ label: examName + ' · P33-' + key });
     await teacher.locator('select[name=rubricScope]').selectOption('all');
     await teacher.locator('#files').setInputFiles({ name: 'synthetic.png', mimeType: 'image/png', buffer: Buffer.from(raster, 'base64') });
+    await teacher.locator('#mask-regions').fill('1,0,0,10,5');
+    await teacher.locator('#mask-confirm').check();
+    await teacher.locator('#mask-percent').fill('1');
+    assert.equal(await teacher.locator('#mask-confirm').isChecked(), false);
+    await teacher.locator('#mask-confirm').check();
     await teacher.getByLabel('Candidate code for file 1').fill('BD-' + key);
     await teacher.getByRole('button', { name: 'Upload Scripts' }).click();
     await teacher.waitForURL(url => url.pathname === '/scripts' && url.searchParams.has('exam'));
@@ -265,6 +319,8 @@ async function main() {
     await marker.getByRole('heading', { name: 'Review & Assess Answer' }).waitFor();
     assert.ok(await marker.locator('.workbench').evaluate(el =>
       el.querySelector('.document').getBoundingClientRect().right <= el.querySelector('.transcription').getBoundingClientRect().left));
+    assert.equal(await marker.getByText('Download original document').count(), 0);
+    assert.equal((await marker.request.get(base + '/api/scripts/' + scriptId + '/document')).status(), 403);
     await marker.waitForFunction(() => document.querySelector('#review-image')?.naturalWidth > 0);
     await marker.locator('#review-image').evaluate(image => window.acceptanceOriginalPage = image);
     await marker.getByRole('tab', { name: 'Rubric & Score' }).click();
@@ -370,6 +426,10 @@ async function main() {
     await teacher.getByRole('row').filter({ hasText: scriptId }).getByText('APPEAL UPHELD', { exact: true }).waitFor();
 
     const mobile = await signIn(browser, 'marker', true);
+    const approveStage = mobile.getByRole('button', { name: 'Approve', exact: true });
+    await approveStage.tap();
+    assert.equal(await approveStage.getAttribute('aria-pressed'), 'true');
+    assert.ok(await mobile.getByRole('link', { name: 'Verify a result' }).isVisible());
     await mobile.goto(base + review);
     await mobile.getByRole('heading', { name: 'Review & Assess Answer' }).waitFor();
     const widths = await mobile.evaluate(() => ({
@@ -426,7 +486,14 @@ async function main() {
     await testRubricEligibility(teacher, key);
     await testWholeScriptOcr(teacher, marker, key);
     console.log('Passed ' + engine + ' desktop and mobile workflow, isolated OCR, decimal marking, and signed bundle verification.');
+    assert.deepEqual(browserErrors, [], 'Browser JavaScript errors must be investigated');
   } finally {
+    for (const recording of recordedContexts.filter(item => !item.closed)) {
+      const name = `${engine}-${recording.role}-${recording.index}`;
+      for (const [index, page] of recording.context.pages().entries())
+        await page.screenshot({path: path.join(artifactDirectory, `${name}-${index}.png`), fullPage: true, animations: 'disabled'}).catch(error => console.error('Screenshot capture:', error.message));
+      await recording.context.tracing.stop({path: path.join(artifactDirectory, `${name}-trace.zip`)}).catch(error => console.error('Trace capture:', error.message));
+    }
     await browser.close();
   }
 }

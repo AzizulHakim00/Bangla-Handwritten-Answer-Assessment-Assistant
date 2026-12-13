@@ -1,0 +1,32 @@
+[1/1] Android SDK
+  ├─ [1/6] android-arm-profile/windows-x64                       1,868ms
+  ├─ [2/6] android-arm-release/windows-x64                       2,627ms
+  ├─ [3/6] android-arm64-profile/windows-x64                        4.9s
+  ├─ [4/6] android-arm64-release/windows-x64                     1,624ms
+  ├─ [5/6] android-x64-profile/windows-x64                       1,664ms
+  └─ [6/6] android-x64-release/windows-x64                       1,534ms
+Running Gradle task 'assembleRelease'...                        
+Checking the license for package NDK (Side by side) 28.2.13676358 in C:\Users\omor azizul\AppData\Local\Android\Sdk\licenses
+License for package NDK (Side by side) 28.2.13676358 accepted.
+Preparing "Install NDK (Side by side) 28.2.13676358 v.28.2.13676358".
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" ready.
+Installing NDK (Side by side) 28.2.13676358 in C:\Users\omor azizul\AppData\Local\Android\Sdk\ndk\28.2.13676358
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" complete.
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" finished.
+[1/1] Android SDK
+  ├─ [1/6] android-arm-profile/windows-x64                       2,426ms
+  ├─ [2/6] android-arm-release/windows-x64                       2,155ms
+  ├─ [3/6] android-arm64-profile/windows-x64                     2,475ms
+  ├─ [4/6] android-arm64-release/windows-x64                     2,125ms
+  ├─ [5/6] android-x64-profile/windows-x64                       1,895ms
+  └─ [6/6] android-x64-release/windows-x64                       2,063ms
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 4768 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Checking the license for package CMake 3.22.1 in C:\Users\omor azizul\AppData\Local\Android\Sdk\licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in C:\Users\omor azizul\AppData\Local\Android\Sdk\cmake\3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleRelease'...                          629.3s
+√ Built build\app\outputs\flutter-apk\app-release.apk (17.3MB)

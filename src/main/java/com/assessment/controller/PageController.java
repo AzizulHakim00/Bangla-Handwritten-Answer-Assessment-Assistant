@@ -17,9 +17,18 @@ public class PageController {
         this.localDemoLogin = localDemoLogin;
     }
 
+    @org.springframework.web.bind.annotation.PostMapping("/login/demo-preference")
+    public org.springframework.http.ResponseEntity<Void> preference(HttpServletRequest request,
+        @org.springframework.web.bind.annotation.RequestParam boolean enabled) {
+        if (!localDemoLogin.eligible(request)) return org.springframework.http.ResponseEntity.notFound().build();
+        request.getSession().setAttribute("demoLogin", enabled);
+        return org.springframework.http.ResponseEntity.noContent().build();
+    }
+
     @GetMapping({"/login", "/review"})
     public String loginOrReview(Model model, HttpServletRequest request) {
         model.addAttribute("authenticatorEnabled", mfa.hasConfiguredAccounts());
+        model.addAttribute("demoEligible", localDemoLogin.eligible(request));
         model.addAttribute("localDemoEnabled", localDemoLogin.available(request));
         model.addAttribute("isolatedDemoWorkspace", localDemoLogin.isolatedWorkspace(request));
         return "app";

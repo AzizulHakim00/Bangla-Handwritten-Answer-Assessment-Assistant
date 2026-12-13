@@ -18,4 +18,5 @@ FROM runtime AS verified-jar
 COPY target/answer-assessment-0.1.0.jar app.jar
 
 FROM runtime AS release
+COPY commercial-runtime.txt /app/commercial-runtime.txt
 COPY --from=build /app/target/*.jar app.jar

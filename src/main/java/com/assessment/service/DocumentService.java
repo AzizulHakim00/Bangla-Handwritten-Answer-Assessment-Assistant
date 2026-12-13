@@ -21,6 +21,7 @@ public class DocumentService {
     public final Path storage;
     private final PrivateData encryption;
     private final WorkerClient worker;
+    private boolean requireMasks;
 
     public DocumentService(String path) throws IOException { this(path, "", "", 1, "", ""); }
 
@@ -35,6 +36,15 @@ public class DocumentService {
         Files.createDirectories(storage);
         encryption = new PrivateData(storage, key, keyVersions, activeKeyVersion);
         worker = workerUrl.isBlank() ? null : new WorkerClient(workerUrl, workerToken);
+    }
+
+    @Autowired
+    void enforceProfile(org.springframework.core.env.Environment env, com.assessment.config.InstitutionAccounts accounts) {
+        requireMasks = accounts.maskingRequired();
+        if (com.assessment.AssessmentApplication.commercial(env)) {
+            if (worker == null) throw new IllegalStateException("Commercial mode requires a private release worker");
+            worker.requireCommercial();
+        }
     }
 
     public Path path(String id) {
@@ -99,7 +109,18 @@ public class DocumentService {
                 try (var pdf = Loader.loadPDF(bytes)) {
                     int count = pdf.getNumberOfPages();
                     if (pdf.isEncrypted() || count < 1 || count > MAX_PAGES) throw bad("Unsupported PDF");
-                    for (var page : pdf.getPages()) validatePage(page);
+                    var catalog = pdf.getDocumentCatalog();
+                    if (catalog.getOpenAction() != null || catalog.getCOSObject().containsKey("AA")
+                        || catalog.getCOSObject().containsKey("AcroForm")
+                        || (catalog.getNames() != null && (catalog.getNames().getJavaScript() != null
+                            || catalog.getNames().getEmbeddedFiles() != null))) throw bad("Use a flattened PDF");
+                    for (var page : pdf.getPages()) {
+                        validatePage(page);
+                        if (page.getCOSObject().containsKey("AA")) throw bad("Page actions are unsupported");
+                        for (var annotation : page.getAnnotations())
+                            if (annotation.getCOSObject().containsKey("A") || annotation.getCOSObject().containsKey("AA")
+                                || "FileAttachment".equals(annotation.getSubtype())) throw bad("Active annotation");
+                    }
                     return count;
                 }
             }
@@ -111,21 +132,35 @@ public class DocumentService {
     }
 
     public BufferedImage page(Map<String, Object> script, int page) throws IOException {
+        if (requireMasks && !IdentityMask.covered(script) && !"TEACHER".equals(AccessScope.role()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Identity review required");
         byte[] bytes = original(script);
         String mime = script.get("mime").toString();
-        if (worker == null) return localPage(bytes, mime, page);
-        byte[] png = worker.call("page", bytes, mime, page, Map.of(), 30);
-        return image(png);
+        var rendered = worker == null ? localPage(bytes, mime, page)
+            : image(worker.call("page", bytes, mime, page, Map.of(), 30));
+        return IdentityMask.render(script, page, rendered);
+    }
+
+    static BufferedImage mask(Map<String,Object> script, BufferedImage image) {
+        return IdentityMask.render(script, 1, image);
     }
 
     NativeOcr.Reading recognize(Map<String, Object> script, Map<String, Object> region, String command, long deadline)
         throws IOException, InterruptedException {
+        if (requireMasks && !IdentityMask.covered(script))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Identity review required");
         int page = ((Number) region.get("page")).intValue();
         if (worker == null) {
             var image = localPage(original(script), script.get("mime").toString(), page, true);
-            return NativeOcr.read(command, crop(image, region), deadline);
+            return NativeOcr.read(command, crop(IdentityMask.render(script, page, image), region), deadline);
         }
         long remaining = java.util.concurrent.TimeUnit.NANOSECONDS.toSeconds(deadline - System.nanoTime());
+        if (IdentityMask.active(script)) {
+            var png = new ByteArrayOutputStream();
+            ImageIO.write(page(script, page), "png", png);
+            if (png.size() > 20 * 1024 * 1024) throw bad("Masked page exceeds worker limit");
+            return worker.recognize(png.toByteArray(), "image/png", 1, region, Math.max(1, Math.min(50, remaining)));
+        }
         return worker.recognize(original(script), script.get("mime").toString(), page, region, Math.max(1, Math.min(50, remaining)));
     }
 

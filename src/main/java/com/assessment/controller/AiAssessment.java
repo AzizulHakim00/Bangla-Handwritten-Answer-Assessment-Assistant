@@ -6,7 +6,7 @@ import com.assessment.service.Marks;
 import com.assessment.service.OcrWorker;
 import com.assessment.service.ReportService;
 import org.springframework.web.server.ResponseStatusException;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -273,6 +273,7 @@ public class AiAssessment {
                 || quote.contains(UNREADABLE) || !suggestion.path("score").isNumber()) continue;
             int start = text.indexOf(quote), offset = candidate.indexOf(quote);
             if (start < 0 || offset < 0 || candidate.indexOf(quote, offset + 1) >= 0 || text.indexOf(quote, start + 1) >= 0) continue;
+            if (Suggestions.uncertainContext(text, start, start + quote.length())) continue;
             Map<?, ?> source = sourceSpan(extraction, offset, offset + quote.length());
             if (source == null) continue;
             try {

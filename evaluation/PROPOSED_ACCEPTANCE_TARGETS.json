@@ -1,0 +1,16 @@
+{
+  "approved": false,
+  "scope": "future independent institutional test only",
+  "min_writers": 100,
+  "max_cer": 0.05,
+  "max_wer": 0.15,
+  "min_number_accuracy": 0.995,
+  "min_negation_accuracy": 0.995,
+  "max_missing_line_rate": 0.01,
+  "min_segmentation_f1": 0.95,
+  "min_evidence_f1": 0.95,
+  "max_normalized_mae": 0.05,
+  "max_invalid_scores": 0,
+  "min_review_time_saving": 0.15,
+  "max_auto_finalized": 0
+}

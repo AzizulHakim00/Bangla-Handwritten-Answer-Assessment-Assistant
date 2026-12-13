@@ -1,0 +1,8 @@
+{
+  "source": "OSV querybatch",
+  "retrieved_at_utc": "2026-12-12T02:04:47.013576+00:00",
+  "packages_queried": 68,
+  "findings": [],
+  "audited_commit": "f44136ddd8d5d4860d3ff157e85fa931fc1f4e86",
+  "execution": "GitHub Actions strict --require-clean scan"
+}

@@ -3,8 +3,8 @@ package com.assessment;
 import com.assessment.service.ArtifactSigner;
 import com.assessment.service.DocumentService;
 import com.assessment.service.WorkspaceService;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
@@ -13,7 +13,7 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -32,15 +32,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named = "P33_TEST_MONGO_URI", matches = ".+")
 class ProductAcceptanceTest {
+    @Autowired org.springframework.data.mongodb.core.MongoTemplate mongoTemplate;
+    @org.junit.jupiter.api.io.TempDir java.nio.file.Path recovery;
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
     @Autowired DocumentService files;
     @Autowired WorkspaceService workspaces;
     @Autowired ArtifactSigner signer;
 
+    @org.junit.jupiter.api.io.TempDir static java.nio.file.Path privateStorage;
+
     @DynamicPropertySource
     static void mongo(DynamicPropertyRegistry settings) {
-        settings.add("spring.data.mongodb.uri", () -> System.getenv("P33_TEST_MONGO_URI"));
+        settings.add("assessment.storage", () -> privateStorage.toString());
+        settings.add("spring.mongodb.uri", () -> System.getenv("P33_TEST_MONGO_URI"));
     }
 
     @Test void signedAssessmentCanBeReviewedAppealedAndVerified() throws Exception {
@@ -179,11 +184,12 @@ class ProductAcceptanceTest {
         mvc.perform(get("/api/audit").with(moderator)).andExpect(status().isForbidden());
         var audit = parse(mvc.perform(get("/api/audit").with(teacher)).andExpect(status().isOk()));
         assertFalse(audit.toString().contains("সালোকসংশ্লেষণ"));
-        assertTrue(audit.findValuesAsText("action").contains("ASSESSMENT_COMPLETED"));
+        assertTrue(audit.findValues("action").stream().anyMatch(node -> "ASSESSMENT_COMPLETED".equals(node.asText())));
         var page = parse(mvc.perform(get("/api/audit").param("offset", "1").param("limit", "1")
             .with(teacher)).andExpect(status().isOk()));
         assertEquals(1, page.size());
         assertEquals(audit.get(audit.size() - 2), page.get(0));
+        RecoveryDrill.run(mongoTemplate, files, recovery, id, original, oldReport, signedRubric);
         byte[] changed = Files.readAllBytes(files.path(id));
         changed[changed.length - 1] ^= 1;
         Files.write(files.path(id), changed);
@@ -192,6 +198,21 @@ class ProductAcceptanceTest {
         } finally {
             changed[changed.length - 1] ^= 1;
             Files.write(files.path(id), changed);
+        }
+        var masked = parse(mvc.perform(multipart("/api/uploads").file(upload).param("version",Long.toString(version(teacher)))
+            .param("exam",exam).param("maskRegions","1,0,0,50,20").param("maskConfirmed","true")
+            .with(teacher).with(csrf())).andExpect(status().isOk()));
+        var protectedId = last(masked.path("scripts")).path("id").asText();
+        String prefix = "/api/scripts/" + protectedId;
+        assertArrayEquals(original,mvc.perform(get(prefix+"/document").with(teacher)).andExpect(status().isOk())
+            .andReturn().getResponse().getContentAsByteArray());
+        for (var reviewer : java.util.List.of(marker,moderator)) {
+            mvc.perform(get(prefix+"/document").with(reviewer)).andExpect(status().isForbidden());
+            var bytes = mvc.perform(get(prefix+"/pages/1").with(reviewer)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+            var rendered = ImageIO.read(new java.io.ByteArrayInputStream(bytes));
+            assertEquals(-1,rendered.getRGB(0,0));
+            assertNotEquals(-1,rendered.getRGB(79,59));
         }
         String legacyId = "SCR-legacy-" + suffix;
         workspaces.change("school", version(teacher), w -> w.scripts.add(new java.util.LinkedHashMap<>(Map.of(

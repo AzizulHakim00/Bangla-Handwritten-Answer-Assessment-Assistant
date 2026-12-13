@@ -1,0 +1,13 @@
+Rendered /dashboard
+Rendered /exams
+Rendered /rubrics
+Rendered /scripts
+Rendered /upload
+Rendered /review
+Rendered /moderation
+Rendered /reports
+Rendered /audit
+Rendered /profile
+Rendered /verify
+Rendered /login
+Empty review handled

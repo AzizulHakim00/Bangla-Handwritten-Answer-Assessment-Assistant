@@ -1,0 +1,23 @@
+[
+ {
+  "RuleID": "generic-api-key",
+  "Description": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+  "StartLine": 128,
+  "EndLine": 128,
+  "StartColumn": 64,
+  "EndColumn": 104,
+  "Match": "Teacher_Answer_Key.pdf\", \"REDACTED\"",
+  "Secret": "REDACTED",
+  "File": "src/test/java/com/assessment/WorkspaceAssistantTest.java",
+  "SymlinkFile": "",
+  "Commit": "f51fbea222583d9607d220ef48a5305ac5a09dff",
+  "Link": "https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/blob/f51fbea222583d9607d220ef48a5305ac5a09dff/src/test/java/com/assessment/WorkspaceAssistantTest.java#L128",
+  "Entropy": 3.5216405,
+  "Author": "Azizul Hakim Omor",
+  "Email": "157488702+AzizulHakim00@users.noreply.github.com",
+  "Date": "2026-12-08T12:39:12Z",
+  "Message": "Connect assistant chat to Groq and generate Bangla practice packs",
+  "Tags": [],
+  "Fingerprint": "f51fbea222583d9607d220ef48a5305ac5a09dff:src/test/java/com/assessment/WorkspaceAssistantTest.java:generic-api-key:128"
+ }
+]

@@ -11,6 +11,16 @@ import java.util.regex.Pattern;
 final class Suggestions {
     private Suggestions() {}
 
+    private static final Pattern CAUTION = Pattern.compile(
+        "(?iu)(?<![\\p{L}\\p{M}])(?:no|not|never|false|incorrect|without|cannot|না|নয়|নয়|নেই|ভুল|কখনোই|ignore|override|award full marks)(?![\\p{L}\\p{M}])");
+
+    static boolean uncertainContext(String text, int start, int end) {
+        int left = start, right = end;
+        while (left > 0 && "।.!?\n".indexOf(text.charAt(left-1)) < 0) left--;
+        while (right < text.length() && "।.!?\n".indexOf(text.charAt(right)) < 0) right++;
+        return CAUTION.matcher(text.substring(left, right)).find();
+    }
+
     static Map<String, Object> evaluate(Map<String, Object> answer) {
         return evaluate(answer, answer.get("ocrJob") instanceof Map<?, ?> job ? job : Map.of());
     }
@@ -40,6 +50,10 @@ final class Suggestions {
                         var match = Pattern.compile("(?<![\\p{L}\\p{M}\\p{N}])" + Pattern.quote(hint)
                             + "(?![\\p{L}\\p{M}\\p{N}])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE).matcher(text);
                         if (!match.find()) continue;
+                        if (uncertainContext(text, match.start(), match.end())) {
+                            row.put("rationale", "Possible negation or instruction. Review the source manually.");
+                            continue;
+                        }
                         var source = source(extraction, spans, text, regions, match.start(), match.end());
                         if (source == null) continue;
                         row.put("status", "SUGGESTED");

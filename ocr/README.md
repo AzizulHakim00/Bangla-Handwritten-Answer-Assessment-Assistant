@@ -63,3 +63,9 @@ To reproduce, download the pinned dataset's data/validation and data/test folder
 ## Before grading real exams
 
 Use consented anonymized samples, separate writers across splits, and lock the test set. Get independent verbatim labels and criterion marks from two examiners. Measure number and negation errors, evidence precision and recall, marking disagreement, and paired review times. Define acceptance thresholds before scoring. Do not automatically repair students’ factual errors. Keep human review and moderation mandatory.
+
+## Experimental desktop comparison
+
+Select extra views before opening a document. The mode stays fixed across its pages. Select a line and choose Compare original reading to inspect the unnormalized first view alongside the combined draft. Edits stay separate. Neither is guaranteed correct. Reproduce using python ocr/benchmark.py data/validation extended.
+
+The experimental extended mode ran on the same 53 public images after validation selection. CER 11.21%, WER 34.77%, 49 flagged and 75.87 seconds. This is a repeated comparison with no independent holdout. No change to default worker behavior.

@@ -36,6 +36,8 @@ class Desk:
         self.path = None
         self.reader = Reader()
         self.pages = {}
+        self.extended = tk.BooleanVar(value=False)
+        self.mode = "word_vote"
         self.dirty = False
         root.title("Bangla • Handwriting review")
         root.geometry("1100x720")
@@ -50,6 +52,8 @@ class Desk:
                              padx=14, pady=7, cursor="hand2", font=("Segoe UI", 10, "bold"))
         tk.Label(header, text="Bangla   /   Handwriting review", bg=INK, fg="white",
                  font=("Segoe UI", 16, "bold")).pack(side="left")
+        ttk.Checkbutton(root, text="Use extra OCR views for the next document (slower, experimental)",
+                        variable=self.extended).pack(side="bottom", anchor="w", padx=20)
         button(header, "Save text…", self.save, "#126754").pack(side="right")
         button(header, "Open image or PDF…", self.open).pack(side="right", padx=10)
         nav = tk.Frame(root, bg=PAPER, padx=20, pady=12)
@@ -76,6 +80,7 @@ class Desk:
         self.lines.bind("<<ListboxSelect>>", lambda _: self.draw())
         self.detail = tk.Label(panel, text="Line preview", bg=PAPER, fg="#5c5873", height=3)
         self.detail.pack(fill="x", pady=8)
+        ttk.Button(panel, text="Compare original reading", command=self.compare).pack(anchor="w")
         tk.Label(panel, text="Editable draft  ·  Review every line", bg="white", fg=INK,
                  font=("Segoe UI", 10, "bold")).pack(anchor="w")
         self.text = tk.Text(panel, wrap="word", undo=True, font=("Nirmala UI", 14), padx=8,
@@ -83,6 +88,13 @@ class Desk:
         self.text.pack(fill="both", expand=True, pady=5)
         self.text.bind("<<Modified>>", self.changed)
         self.text.configure(state="disabled")
+
+    def compare(self):
+        selected = self.lines.curselection()
+        if self.path and selected:
+            row = self.rows[selected[0]]
+            messagebox.showinfo("Selected line", "First view\n" + row["rawText"] +
+                                "\n\nCombined reading\n" + row["text"])
 
     def changed(self, _):
         if self.text.edit_modified():
@@ -116,12 +128,14 @@ class Desk:
         self.root.update_idletasks()
         try:
             image, count = page_image(path, index)
-            _, rows = self.reader.read(np.asarray(image))
+            mode = ("extended" if self.extended.get() else "word_vote") if fresh else self.mode
+            _, rows = self.reader.read(np.asarray(image), mode)
         except Exception as error:
             self.status.config(text=prior)
             messagebox.showerror("Cannot read page", str(error))
             return
         if fresh:
+            self.mode = mode
             self.pages.clear()
             self.dirty = False
         self.image, self.rows, self.count, self.index, self.path = image, rows, count, index, path

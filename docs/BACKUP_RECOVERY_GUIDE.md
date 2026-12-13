@@ -1,0 +1,5 @@
+# Backup Recovery Guide
+
+Quiesce writes and workers. Snapshot Mongo data and index definitions with encrypted files and trust metadata at one checkpoint. Encrypt the archive, record its checksum and escrow the key separately. Test in an isolated replica set with no outbound providers. Verify counts, file hashes, approvals, appeals, revocations and signatures using independently trusted keys. Restore writes only after reconciliation. For rollback stop the new app, snapshot new writes, verify the previous reader against the current schema and reconcile every intervening approval before cutover. Never overwrite later grades with a stale snapshot.
+
+Windows QA only — python qa/rc_drill.py expects the separate synthetic rehearsal archive, reference bundles, old jar and tools in the sibling product33 checkout, a built candidate jar and prior mobile API harness. Use an empty qa/runtime/upgrade and qa/runtime/recovery-reference. See [results](../qa/evidence/rc-rollback.json). Proposed recovery point 15 minutes and recovery time 2 hours require owner approval and full-scale rehearsal.

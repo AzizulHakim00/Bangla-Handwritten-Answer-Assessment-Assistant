@@ -103,6 +103,11 @@ class Reader:
         return readings
 
     def read(self, gray, mode="word_vote"):
+        # Optional slower research profile selected on validation only.
+        scales = (1.18, 1.32)
+        if mode == "extended":
+            scales = (1.12, 1.25, 1.36, 1.48)
+            mode = "word_vote"
         if mode not in {"word_vote", "balanced", "padded", "auto", "contrast", "crop"}:
             raise ValueError("Unsupported reading mode")
         if gray is None or gray.ndim != 2 or gray.size > 20000000 or min(gray.shape) < 8:
@@ -150,7 +155,7 @@ class Reader:
                         continue
                     # Bound the extra work to one line at a time.
                     wider = [cv2.resize(c, (min(4096, round(c.shape[1]*scale)), c.shape[0]))
-                             for scale in (1.18, 1.32) for c in crops[offset:offset+len(margins)]]
+                             for scale in scales for c in crops[offset:offset+len(margins)]]
                     extra[offset] = self.checked_read(wider)
             for i, b in enumerate(batch):
                 variants = readings[i*len(margins):(i+1)*len(margins)]
@@ -168,7 +173,7 @@ class Reader:
                     box = [bound((x0-pad)/original_w), bound((y0-pad)/original_h),
                            bound((x1-pad)/original_w), bound((y1-pad)/original_h)]
                     rows.append(dict(text=" ".join(text.splitlines()).strip(), confidence=round(confidence*100, 1),
-                                     box=box))
+                                     box=box, rawText=variants[0][0]))
         return gray, rows
 
 

@@ -1,5 +1,14 @@
 # Product 33 · Bangla Handwritten Answer Assessment Assistant
 
+## Integrated release candidate
+
+[Draft review](https://github.com/AzizulHakim00/Bangla-Handwritten-Answer-Assessment-Assistant/pull/8) · [Local installation](docs/INSTALLATION_GUIDE.md) · [Release decision](qa/FINAL_RELEASE_READINESS.md) · [Traceability](qa/FINAL_PRODUCT33_COMPLIANCE.md)
+
+On eligible login screens, **Enable demo login** shows or hides Teacher, Marker and Moderator shortcuts together. Web changes are enforced for that session and survive refresh. Mobile changes apply on the current sign-in screen. Set ASSESSMENT_DISABLE_DEMO=true and recreate the server to block all new demo sign-ins across clients. End existing sessions separately. Use only synthetic data in demo mode.
+
+For uploads with a uniform identity header, confirm the same top percentage is safe on every page. [Read the limitations](docs/TEACHER_GUIDE.md). [Commercial restrictions](docs/COMMERCIAL_OCR_STRATEGY.md) apply. Institutional release remains on hold.
+
+
 Academic assessment prototype for Southeast University’s Cryptography and Network Security course. Teachers prepare exams and publish signed rubrics. Assigned markers review the handwriting and submit criterion marks. Assigned moderators independently approve, return or resolve an appeal.
 
 ## Free local handwriting review

@@ -1,0 +1,53 @@
+[
+  {
+    "dataset": "ashrafulsohan/bengali-handwritten-text",
+    "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+    "split": "validation",
+    "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+    "mode": "word_vote",
+    "cases": 49,
+    "writers": 46,
+    "edits": 506,
+    "characters": 4701,
+    "cer": 0.1076366730482876,
+    "wer": 0.34987277353689566,
+    "empty": 0,
+    "flagged": 46,
+    "seconds": 57.6,
+    "scales": "1.10, 1.23, 1.36"
+  },
+  {
+    "dataset": "ashrafulsohan/bengali-handwritten-text",
+    "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+    "split": "validation",
+    "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+    "mode": "word_vote",
+    "cases": 49,
+    "writers": 46,
+    "edits": 492,
+    "characters": 4701,
+    "cer": 0.10465858328015316,
+    "wer": 0.3460559796437659,
+    "empty": 0,
+    "flagged": 48,
+    "seconds": 55.59,
+    "scales": "1.20, 1.40, 1.55"
+  },
+  {
+    "dataset": "ashrafulsohan/bengali-handwritten-text",
+    "revision": "f3dc369ea79c80619d6c8e1a8ad1e00160320e72",
+    "split": "validation",
+    "orus": "61c1d7dd5a320a62adfc5d22ac9ee45a351b1f05",
+    "mode": "word_vote",
+    "cases": 49,
+    "writers": 46,
+    "edits": 493,
+    "characters": 4701,
+    "cer": 0.10487130397787704,
+    "wer": 0.33969465648854963,
+    "empty": 0,
+    "flagged": 48,
+    "seconds": 65.06,
+    "scales": "1.12, 1.25, 1.36, 1.48"
+  }
+]

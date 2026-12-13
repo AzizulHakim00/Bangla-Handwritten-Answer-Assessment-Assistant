@@ -68,6 +68,16 @@ class ReaderTest(unittest.TestCase):
         self.assertEqual("বাংলা।", rows[0]["text"])
         reader.rec.read_crops.assert_called_once()
 
+    @patch.object(recognize, "estimate_skew", return_value=0)
+    def test_extended_preserves_first_view_and_bounds_retries(self, _):
+        reader = self.reader([(0, 0, 100, 50)], [])
+        reader.rec.read_crops.side_effect = [
+            [("বাংলা ।", .9)]*4 + [("বালা", .7)], [("বাংলা।", .9)]*20]
+        _, rows = reader.read(np.full((100, 100), 255, dtype=np.uint8), "extended")
+        self.assertEqual("বাংলা ।", rows[0]["rawText"])
+        self.assertEqual("বাংলা।", rows[0]["text"])
+        self.assertEqual(2, reader.rec.read_crops.call_count)
+
     def test_invalid_confidence_is_rejected(self):
         for confidence in (float("nan"), float("inf"), -1, 1.1):
             with self.subTest(confidence=confidence):
